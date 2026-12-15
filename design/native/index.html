@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkday</title>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="native.css?v=14">
+<script>
+  const q = new URLSearchParams(location.search);
+  const root = document.documentElement;
+  root.dataset.theme = q.get('t') === 'dark' ? 'dark' : 'light';
+  root.dataset.states = q.get('s') === '0' ? 'off' : 'on';
+  root.dataset.view = ['books', 'rules', 'lists'].includes(q.get('v')) ? q.get('v') : 'today';
+  if (q.get('still') === '1') root.dataset.still = '';
+  if (q.get('k') === '1') root.dataset.k = '';
+</script>
+</head>
+<body>
+<div class="desk">
+  <div class="window">
+    <aside class="sidebar">
+      <div class="lights"><i></i><i></i><i></i></div>
+
+      <nav class="group">
+        <a class="row" data-for="today"><i class="ph ph-sun-horizon"></i><span>今天</span><b class="pie" style="--p:.33"></b></a>
+        <a class="row"><i class="ph ph-kanban"></i><span>看板</span><em>4</em></a>
+      </nav>
+
+      <nav class="group">
+        <h6>日记</h6>
+        <a class="row day"><span class="d">14</span><span>周一</span><b class="pie" style="--p:.33"></b></a>
+        <a class="row day"><span class="d">13</span><span>周日</span><b class="pie" style="--p:.83"></b></a>
+        <a class="row day"><span class="d">12</span><span>周六</span><b class="pie" style="--p:.66"></b></a>
+      </nav>
+
+      <nav class="group">
+        <h6>清单<a class="h-act" data-for="rules" aria-label="规则"><i class="ph ph-sliders-horizontal"></i></a></h6>
+        <a class="row" data-for="lists"><i class="ph ph-squares-four"></i><span>全部</span><em>19</em></a>
+        <a class="row kind" data-for="books" style="--h:70"><i class="ph-fill ph-book"></i><span>书单</span><em>13</em></a>
+        <a class="row kind" style="--h:350"><i class="ph-fill ph-film-slate"></i><span>影单</span><em>9</em></a>
+        <a class="row kind" style="--h:295"><i class="ph-fill ph-vinyl-record"></i><span>歌单</span><em>23</em></a>
+        <a class="row kind" style="--h:175"><i class="ph-fill ph-bag"></i><span>购物</span><em>2</em></a>
+        <a class="row kind" style="--h:160"><i class="ph-fill ph-map-pin"></i><span>想去</span><em>11</em></a>
+      </nav>
+
+      <nav class="group">
+        <h6>标签</h6>
+        <a class="row tagrow" style="--h:265"><b class="hash">#</b><span>Inkday</span><em>12</em></a>
+        <a class="row tagrow" style="--h:150"><b class="hash">#</b><span>健康</span><em>5</em></a>
+      </nav>
+
+      <footer class="sync">
+        <i class="ph ph-git-commit"></i><span>已同步</span><code>a3f9c1</code><time>3 分钟前</time>
+      </footer>
+    </aside>
+
+    <main class="main">
+      <header class="toolbar">
+        <div class="nav">
+          <button aria-label="前一天"><i class="ph ph-caret-left"></i></button>
+          <button aria-label="后一天"><i class="ph ph-caret-right"></i></button>
+        </div>
+        <div class="tools">
+          <button aria-label="搜索"><i class="ph ph-magnifying-glass"></i></button>
+        </div>
+      </header>
+
+      <!-- ================= today ================= -->
+      <article class="doc view" data-name="today">
+        <header class="title">
+          <div class="title-line">
+            <h1>12月14日</h1>
+            <span>星期一</span>
+          </div>
+          <ol class="week" aria-label="最近七天">
+            <li><span>8</span><b class="pie" style="--p:.5"></b></li>
+            <li><span>9</span><b class="pie full" style="--p:1"></b></li>
+            <li><span>10</span><b class="pie full" style="--p:1"></b></li>
+            <li class="gap"><span>11</span><b class="pie" style="--p:0"></b></li>
+            <li><span>12</span><b class="pie" style="--p:.66"></b></li>
+            <li><span>13</span><b class="pie" style="--p:.83"></b></li>
+            <li class="today"><span>14</span><b class="pie" style="--p:.33"></b></li>
+          </ol>
+        </header>
+
+        <section class="block first">
+          <h2>最重要的事</h2>
+          <ul>
+            <li class="task doing" style="--p:.5">
+              <b class="box"></b>
+              <div class="body">
+                <p class="line">发布 Inkday 原型 <a class="tok tag" style="--h:265"><b>#</b>Inkday</a> <span class="tok live"><i class="pulse"></i>1:24</span></p>
+                <ul class="subs">
+                  <li class="sub done"><b class="box"></b><span>打包 dmg</span></li>
+                  <li class="sub done"><b class="box"></b><span>写 README</span></li>
+                  <li class="sub"><b class="box"></b><span>录一段 30 秒演示</span></li>
+                  <li class="sub"><b class="box"></b><span>推到 <a class="tok link"><i class="ph-fill ph-github-logo"></i>inkday/inkday</a></span></li>
+                </ul>
+              </div>
+            </li>
+            <li class="task">
+              <b class="box"></b>
+              <div class="body">
+                <p class="line">和 <a class="tok who duo"><i class="av" style="--h:20">L</i><i class="av" style="--h:320">M</i>Leo、Mia</a> 过一遍 Q1 计划 <span class="tok time"><i class="ph ph-clock"></i>14:00</span></p>
+              </div>
+            </li>
+            <li class="task">
+              <b class="box"></b>
+              <div class="body">
+                <p class="line">跑步 5 公里 <a class="tok tag" style="--h:150"><b>#</b>健康</a> <span class="tok carry"><i class="ph ph-arrow-u-down-left"></i>周日</span></p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="block second">
+          <h2>次重要的事</h2>
+          <ul>
+            <li class="task done"><b class="box"></b><div class="body"><p class="line">回复 <a class="tok who"><i class="av" style="--h:20">L</i>Leo</a> 的邮件</p></div></li>
+            <li class="task"><b class="box"></b><div class="body"><p class="line">预约牙医 <span class="tok date"><i class="ph ph-calendar-blank"></i>周三 12/16</span></p></div></li>
+            <li class="task doing" style="--p:.62"><b class="box"></b><div class="body"><p class="line">读 <a class="tok work" style="--h:70"><i class="ph-fill ph-book"></i><cite>置身事内</cite></a> 20 页 <span class="tok count"><b class="pie" style="--p:.62"></b>124/200</span></p></div></li>
+            <li class="task"><b class="box"></b><div class="body"><p class="line">买 <a class="tok work" style="--h:175"><i class="ph-fill ph-bag"></i>咖啡豆</a> <span class="tok money">¥98</span></p></div></li>
+            <li class="task ghost" aria-label="添加"><b class="box"></b></li>
+          </ul>
+        </section>
+
+        <section class="block notes">
+          <h2>随记</h2>
+          <p>晚上下雨，没去跑步，改到 <span class="tok date"><i class="ph ph-calendar-blank"></i>明天</span> <span class="tok time"><i class="ph ph-clock"></i>07:00</span>。</p>
+          <p><a class="tok who"><i class="av" style="--h:20">L</i>Leo</a> 推荐了 <span class="anchor"><a class="tok work is-open" style="--h:350"><i class="ph-fill ph-film-slate"></i><cite>海街日记</cite></a>
+            <span class="pop cls" role="dialog">
+              <span class="types">
+                <i class="ph-fill ph-book" style="--h:70"></i>
+                <i class="ph-fill ph-film-slate is-on" style="--h:350"></i>
+                <i class="ph-fill ph-vinyl-record" style="--h:295"></i>
+                <i class="ph-fill ph-microphone" style="--h:200"></i>
+                <i class="ph-fill ph-game-controller" style="--h:120"></i>
+              </span>
+              <span class="sep"></span>
+              <span class="opt dest" style="--h:350"><i class="ph-fill ph-film-slate"></i><b>影单</b><span class="state"><b class="box"></b></span><i class="ph ph-arrow-up-right go"></i></span>
+            </span>
+          </span>，听着坂本龙一的 <a class="tok work" style="--h:295"><i class="ph-fill ph-vinyl-record"></i><cite>12</cite></a> 写完了这一页。<span class="caret"></span></p>
+        </section>
+      </article>
+
+      <!-- ================= books ================= -->
+      <article class="doc wide view" data-name="books">
+        <header class="title">
+          <div class="title-line">
+            <h1>书单</h1>
+          </div>
+          <ol class="year" aria-label="2026 每月读完">
+            <li><b></b></li><li><b></b><b></b></li><li></li><li><b></b></li><li><b></b><b></b></li><li><b></b></li>
+            <li></li><li><b></b></li><li><b></b><b></b><b></b></li><li><b></b></li><li></li><li class="now"><b class="hollow"></b></li>
+          </ol>
+        </header>
+
+        <section class="block">
+          <h2><b class="box half"></b>在读</h2>
+          <div class="reading">
+            <div class="cover" style="--h:70"><cite>置身<br>事内</cite><small>兰小欢</small></div>
+            <div class="r-body">
+              <p class="r-title"><cite>置身事内</cite><span>兰小欢</span></p>
+              <div class="r-meter"><i style="--p:.62"></i></div>
+              <p class="r-foot">
+                <span class="trail" aria-label="最近 14 天每天读的页数">
+                  <i style="--v:.0"></i><i style="--v:.4"></i><i style="--v:.6"></i><i style="--v:0"></i><i style="--v:.3"></i><i style="--v:.8"></i><i style="--v:.5"></i>
+                  <i style="--v:0"></i><i style="--v:0"></i><i style="--v:.7"></i><i style="--v:1"></i><i style="--v:.4"></i><i style="--v:.6"></i><i style="--v:.5" class="today"></i>
+                </span>
+                <span class="num">124<i>/</i>200</span>
+              </p>
+            </div>
+            <a class="src"><span class="tok date"><i class="ph ph-calendar-blank"></i>12/02</span><i class="av" style="--h:20">L</i></a>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2><b class="box"></b>想读</h2>
+          <ul class="shelf">
+            <li class="spine" style="--h:200;--w:34px;--t:165px"><cite>额尔古纳河右岸</cite><small>迟子建</small></li>
+            <li class="spine dark" style="--h:250;--w:28px;--t:140px"><cite>我与地坛</cite><small>史铁生</small></li>
+            <li class="spine is-lift" style="--h:350;--w:30px;--t:130px"><cite>局外人</cite><small>加缪</small>
+              <span class="lift"><span class="tok date"><i class="ph ph-calendar-blank"></i>12/14</span><i class="av" style="--h:320">M</i></span>
+            </li>
+            <li class="spine" style="--h:110;--w:40px;--t:150px"><cite>人类简史</cite><small>赫拉利</small></li>
+            <li class="spine dark" style="--h:30;--w:24px;--t:156px"><cite>夜晚的潜水艇</cite><small>陈春成</small></li>
+          </ul>
+        </section>
+
+        <section class="block">
+          <h2><b class="box done-box"></b>读过</h2>
+          <ul class="shelf past">
+            <li class="spine" style="--h:60;--w:26px;--t:110px"><cite>活着</cite><small>余华</small></li>
+            <li class="spine dark" style="--h:230;--w:38px;--t:130px"><cite>三体</cite><small>刘慈欣</small></li>
+            <li class="spine" style="--h:160;--w:24px;--t:104px"><cite>悉达多</cite><small>黑塞</small></li>
+            <li class="spine" style="--h:20;--w:28px;--t:124px"><cite>长安的荔枝</cite><small>马伯庸</small></li>
+            <li class="spine dark" style="--h:300;--w:26px;--t:134px"><cite>平原上的摩西</cite><small>双雪涛</small></li>
+            <li class="spine" style="--h:90;--w:32px;--t:128px"><cite>撒哈拉的故事</cite><small>三毛</small></li>
+            <li class="spine" style="--h:190;--w:22px;--t:126px"><cite>小王子</cite><small>圣埃克苏佩里</small></li>
+          </ul>
+        </section>
+      </article>
+
+      <!-- ================= lists overview ================= -->
+      <article class="doc wide view" data-name="lists">
+        <header class="title"><div class="title-line"><h1>清单</h1></div></header>
+
+        <section class="block">
+          <h2>读 · 看 · 听 · 玩</h2>
+          <div class="tiles">
+            <a class="tile" style="--h:70"><span class="ic"><i class="ph-fill ph-book"></i></span><span class="n">13</span><b>书单</b>
+              <span class="viz spines"><i style="--v:.8"></i><i style="--v:1"></i><i style="--v:.7"></i><i style="--v:.9"></i><i style="--v:.6"></i><i style="--v:.85"></i><i style="--v:.75"></i></span></a>
+            <a class="tile" style="--h:350"><span class="ic"><i class="ph-fill ph-film-slate"></i></span><span class="n">9</span><b>影单</b>
+              <span class="viz dots"><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i></span></a>
+            <a class="tile" style="--h:20"><span class="ic"><i class="ph-fill ph-television-simple"></i></span><span class="n">3</span><b>剧集</b>
+              <span class="viz meter"><span style="--p:.25"><i></i></span></span></a>
+            <a class="tile" style="--h:295"><span class="ic"><i class="ph-fill ph-vinyl-record"></i></span><span class="n">23</span><b>歌单</b>
+              <span class="viz bars"><i style="--v:.3"></i><i style="--v:.6"></i><i style="--v:1"></i><i style="--v:.5"></i><i style="--v:.8"></i><i style="--v:.4"></i><i style="--v:.7"></i><i style="--v:.9"></i><i style="--v:.35"></i><i style="--v:.6"></i><i style="--v:.45"></i><i style="--v:.8"></i></span></a>
+            <a class="tile" style="--h:200"><span class="ic"><i class="ph-fill ph-microphone"></i></span><span class="n">7</span><b>播客</b>
+              <span class="viz meter"><span style="--p:.6"><i></i></span></span></a>
+            <a class="tile" style="--h:120"><span class="ic"><i class="ph-fill ph-game-controller"></i></span><span class="n">2</span><b>游戏</b>
+              <span class="viz text"><b class="pie" style="--p:.7;--c:oklch(var(--tag-l) 0.13 120)"></b>38 h</span></a>
+            <a class="tile" style="--h:320"><span class="ic"><i class="ph-fill ph-ticket"></i></span><span class="n">2</span><b>展演</b>
+              <span class="viz text"><i class="ph ph-calendar-blank"></i>12/20</span></a>
+            <a class="tile" style="--h:240"><span class="ic"><i class="ph-fill ph-article"></i></span><span class="n">31</span><b>稍后读</b>
+              <span class="viz bars"><i style="--v:.2"></i><i style="--v:.4"></i><i style="--v:.3"></i><i style="--v:.9"></i><i style="--v:.5"></i><i style="--v:.6"></i><i style="--v:.3"></i></span></a>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>去 · 吃 · 买</h2>
+          <div class="tiles">
+            <a class="tile" style="--h:160"><span class="ic"><i class="ph-fill ph-map-pin"></i></span><span class="n">11</span><b>想去</b>
+              <span class="viz dots"><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></a>
+            <a class="tile" style="--h:45"><span class="ic"><i class="ph-fill ph-fork-knife"></i></span><span class="n">6</span><b>餐厅</b>
+              <span class="viz dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></a>
+            <a class="tile" style="--h:90"><span class="ic"><i class="ph-fill ph-cooking-pot"></i></span><span class="n">5</span><b>菜谱</b>
+              <span class="viz text">做过 3 次</span></a>
+            <a class="tile" style="--h:175"><span class="ic"><i class="ph-fill ph-bag"></i></span><span class="n">¥98</span><b>购物</b>
+              <span class="viz bars"><i style="--v:.4"></i><i style="--v:.2"></i><i style="--v:.8"></i><i style="--v:.3"></i><i style="--v:1"></i><i style="--v:.5"></i></span></a>
+            <a class="tile" style="--h:280"><span class="ic"><i class="ph-fill ph-arrows-clockwise"></i></span><span class="n">¥146<small>/月</small></span><b>订阅</b>
+              <span class="viz text"><i class="ph ph-calendar-blank"></i>12/18 续费</span></a>
+            <a class="tile" style="--h:215"><span class="ic"><i class="ph-fill ph-airplane-tilt"></i></span><span class="n">1</span><b>旅行</b>
+              <span class="viz text">京都 · 1/23</span></a>
+            <a class="tile" style="--h:5"><span class="ic"><i class="ph-fill ph-gift"></i></span><span class="n">2</span><b>礼物</b>
+              <span class="viz text"><i class="av" style="--h:320">M</i>还有 9 天</span></a>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>身体 · 记忆</h2>
+          <div class="tiles">
+            <a class="tile" style="--h:150"><span class="ic"><i class="ph-fill ph-sneaker-move"></i></span><span class="n">18<small>km</small></span><b>运动</b>
+              <span class="viz bars"><i style="--v:.5"></i><i style="--v:0"></i><i style="--v:.8"></i><i style="--v:.5"></i><i style="--v:0"></i><i style="--v:1"></i><i style="--v:0"></i></span></a>
+            <a class="tile" style="--h:260"><span class="ic"><i class="ph-fill ph-moon-stars"></i></span><span class="n">7.2<small>h</small></span><b>睡眠</b>
+              <span class="viz bars"><i style="--v:.8"></i><i style="--v:.7"></i><i style="--v:.9"></i><i style="--v:.6"></i><i style="--v:.85"></i><i style="--v:.75"></i><i style="--v:.9"></i></span></a>
+            <a class="tile" style="--h:60"><span class="ic"><i class="ph-fill ph-quotes"></i></span><span class="n">42</span><b>摘抄</b>
+              <span class="viz text"><cite>置身事内</cite> · 8</span></a>
+            <a class="tile" style="--h:340"><span class="ic"><i class="ph-fill ph-cake"></i></span><span class="n">5</span><b>纪念日</b>
+              <span class="viz text"><i class="av" style="--h:320">M</i>12/23</span></a>
+          </div>
+        </section>
+      </article>
+      <!-- ================= rules ================= -->
+      <article class="doc view" data-name="rules">
+        <header class="title">
+          <div class="title-line"><h1>规则</h1></div>
+          <span class="switch on" aria-label="自动归类"></span>
+        </header>
+
+        <section class="block">
+          <ul class="rules">
+            <li class="rule open">
+              <p class="sent">
+                <span class="w">读</span><span class="w">重读</span><span class="w">读完</span>
+                <span class="slot">《&thinsp;》</span>
+                <i class="ph ph-arrow-right arrow"></i>
+                <span class="tok work" style="--h:70"><i class="ph-fill ph-book"></i>书单</span>
+              </p>
+              <span class="n">17</span><span class="switch on"></span>
+              <ul class="hits">
+                <li><time>12/14</time><span><mark>读</mark> <mark>《置身事内》</mark>20 页</span></li>
+                <li><time>12/09</time><span>午饭后<mark>读完</mark>了<mark>《长安的荔枝》</mark></span></li>
+              </ul>
+            </li>
+            <li class="rule">
+              <p class="sent">
+                <span class="w">看</span><span class="w">刷</span><span class="w">补</span>
+                <span class="slot">《&thinsp;》</span>
+                <span class="w soft">集</span><span class="w soft">季</span>
+                <i class="ph ph-arrow-right arrow"></i>
+                <span class="tok work" style="--h:350"><i class="ph-fill ph-film-slate"></i>影单</span>
+              </p>
+              <span class="n">9</span><span class="switch on"></span>
+            </li>
+            <li class="rule">
+              <p class="sent">
+                <span class="w">听</span>
+                <span class="slot">《&thinsp;》</span>
+                <i class="ph ph-arrow-right arrow"></i>
+                <span class="tok work" style="--h:295"><i class="ph-fill ph-vinyl-record"></i>歌单</span>
+              </p>
+              <span class="n">23</span><span class="switch on"></span>
+            </li>
+            <li class="rule">
+              <p class="sent">
+                <span class="w">买</span>
+                <span class="slot yen">¥</span>
+                <i class="ph ph-arrow-right arrow"></i>
+                <span class="tok work" style="--h:175"><i class="ph-fill ph-bag"></i>购物</span>
+              </p>
+              <span class="n">6</span><span class="switch on"></span>
+            </li>
+            <li class="rule">
+              <p class="sent">
+                <span class="w link"><i class="ph ph-link-simple"></i>book.douban.com</span>
+                <i class="ph ph-arrow-right arrow"></i>
+                <span class="tok work" style="--h:70"><i class="ph-fill ph-book"></i>书单</span>
+              </p>
+              <span class="n">4</span><span class="switch on"></span>
+            </li>
+            <li class="rule off">
+              <p class="sent">
+                <span class="w">跑步</span><span class="w">游泳</span>
+                <span class="slot">公里</span>
+                <i class="ph ph-arrow-right arrow"></i>
+                <span class="tok tag" style="--h:150"><b>#</b>健康</span>
+              </p>
+              <span class="n">12</span><span class="switch"></span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="block">
+          <h2><i class="ph ph-sparkle"></i></h2>
+          <ul class="learned">
+            <li>
+              <cite>三体</cite>
+              <span class="flip"><i class="ph-fill ph-film-slate was" style="--h:350"></i><i class="ph ph-arrow-right"></i><i class="ph-fill ph-book" style="--h:70"></i></span>
+              <time>12/03</time>
+              <button aria-label="撤销"><i class="ph ph-arrow-counter-clockwise"></i></button>
+            </li>
+            <li>
+              <cite>12</cite>
+              <span class="flip"><i class="ph-fill ph-book was" style="--h:70"></i><i class="ph ph-arrow-right"></i><i class="ph-fill ph-vinyl-record" style="--h:295"></i></span>
+              <time>11/28</time>
+              <button aria-label="撤销"><i class="ph ph-arrow-counter-clockwise"></i></button>
+            </li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <div class="scrim"></div>
+    <div class="palette" role="dialog" aria-label="搜索">
+      <div class="p-in">
+        <i class="ph ph-magnifying-glass"></i>
+        <span class="q">海<span class="caret"></span></span>
+        <span class="seg">
+          <i class="ph ph-stack is-on"></i>
+          <i class="ph ph-notebook"></i>
+          <i class="ph-fill ph-book"></i>
+        </span>
+      </div>
+
+      <div class="p-group">
+        <div class="p-head"><i class="ph ph-notebook"></i><span class="cnt">38</span></div>
+        <a class="p-row is-on"><time>12/14</time><span><i class="av" style="--h:20">L</i> 推荐了《<mark>海</mark>街日记》</span><span class="end"><kbd>↩</kbd></span></a>
+        <a class="p-row"><time>11/02</time><span>去 <mark>海</mark>边看日落，风很大</span></a>
+      </div>
+
+      <div class="p-group">
+        <div class="p-head"><i class="ph ph-hard-drives"></i><span class="cnt">2,341</span></div>
+        <a class="p-row"><span class="wi" style="--h:350"><i class="ph-fill ph-film-slate"></i></span><cite><mark>海</mark>街日记</cite><span class="meta">是枝裕和 · 2015</span><span class="end"><b class="box"></b></span></a>
+        <a class="p-row"><span class="wi" style="--h:70"><i class="ph-fill ph-book"></i></span><cite><mark>海</mark>边的卡夫卡</cite><span class="meta">村上春树</span><span class="end"><span class="add"><i class="ph ph-plus"></i></span></span></a>
+        <a class="p-row"><span class="wi" style="--h:295"><i class="ph-fill ph-vinyl-record"></i></span><cite><mark>海</mark>阔天空</cite><span class="meta">Beyond · 1993</span><span class="end"><span class="add"><i class="ph ph-plus"></i></span></span></a>
+        <a class="p-row net"><span class="wi"><i class="ph ph-globe-simple"></i></span><span>Open Library · TMDB · MusicBrainz</span><span class="end"><i class="spin"></i></span></a>
+      </div>
+
+      <div class="p-foot"><span><kbd>↑</kbd><kbd>↓</kbd></span><span><kbd>⌘</kbd><kbd>↩</kbd><i class="ph ph-plus"></i></span><span><kbd>⇥</kbd><i class="ph ph-stack"></i></span></div>
+    </div>  </div>
+</div>
+<script>
+  document.querySelectorAll('[data-for]').forEach(el => {
+    if (el.dataset.for === root.dataset.view) el.classList.add('is-active');
+  });
+</script>
+</body>
+</html>

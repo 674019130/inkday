@@ -1,0 +1,38 @@
+import { useLayoutEffect, useRef } from 'react';
+import { S, useApp } from '../app/store';
+import { $$ } from './fx';
+import { cx } from './bits';
+import { TodayPage } from './pages/Today';
+import { BoardPage } from './pages/Board';
+import { ListsPage } from './pages/Lists';
+import { PeoplePage } from './pages/People';
+import { ProjectPage } from './pages/Project';
+import { GitPage } from './pages/Git';
+import { SettingsPage } from './pages/Settings';
+
+const PAGES = { today: TodayPage, board: BoardPage, lists: ListsPage, people: PeoplePage, project: ProjectPage, git: GitPage, settings: SettingsPage };
+
+export function Page() {
+  const { ui } = useApp();
+  const ref = useRef<HTMLDivElement>(null);
+  const boot = useRef(true);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    $$('[data-enter]', el).forEach((e, i) => e.style.setProperty('--i', String(i + (boot.current ? 3 : 0))));
+    if (!boot.current) {
+      const dir = S.ui.dir;
+      const cls = dir > 0 ? 'day-swap-next' : dir < 0 ? 'day-swap-prev' : 'view-in';
+      el.classList.add(cls);
+      const done = () => el.classList.remove(cls);
+      el.addEventListener('animationend', done, { once: true });
+    }
+    boot.current = false;
+  }, [ui.nav]);
+  const P = PAGES[ui.view] ?? TodayPage;
+  return (
+    <div ref={ref} key={ui.nav} id="page" className={cx('page', ['lists', 'git', 'board', 'people', 'settings'].includes(ui.view) && 'wide', ui.view === 'board' && 'xwide')}>
+      <P />
+    </div>
+  );
+}
