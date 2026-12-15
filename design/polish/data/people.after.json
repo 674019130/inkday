@@ -1,0 +1,112 @@
+[
+  {
+    "id": "leo",
+    "name": "Leo",
+    "aliases": [
+      "李昂"
+    ],
+    "py": [
+      "liang"
+    ],
+    "avatar": "data/avatars/leo.jpg",
+    "org": "Inkday · 设计",
+    "birthday": "03-21",
+    "tags": [
+      "同事"
+    ],
+    "note": "喜欢是枝裕和，冬天总推荐电影。"
+  },
+  {
+    "id": "mia",
+    "name": "Mia",
+    "aliases": [
+      "米娅"
+    ],
+    "py": [
+      "miya"
+    ],
+    "avatar": "data/avatars/mia.jpg",
+    "org": "Inkday · 前端",
+    "tags": [
+      "同事"
+    ],
+    "note": ""
+  },
+  {
+    "id": "zhou",
+    "name": "老周",
+    "aliases": [
+      "周叔",
+      "周建国"
+    ],
+    "py": [
+      "laozhou",
+      "lz",
+      "zhoushu",
+      "zhoujianguo"
+    ],
+    "avatar": "data/avatars/zhou.jpg",
+    "org": "鸟鸣书店 店主",
+    "tags": [
+      "朋友"
+    ],
+    "note": "店里周三进旧书。"
+  },
+  {
+    "id": "xiaoyu",
+    "name": "小雨",
+    "aliases": [
+      "林小雨"
+    ],
+    "py": [
+      "xiaoyu",
+      "xy",
+      "linxiaoyu",
+      "lxy"
+    ],
+    "avatar": "data/avatars/xiaoyu.jpg",
+    "org": "大学同学",
+    "tags": [
+      "朋友"
+    ],
+    "note": ""
+  },
+  {
+    "id": "mom",
+    "name": "妈妈",
+    "aliases": [
+      "妈",
+      "老妈"
+    ],
+    "py": [
+      "mama",
+      "mm",
+      "laoma"
+    ],
+    "avatar": "data/avatars/mom.jpg",
+    "org": "",
+    "birthday": "08-02",
+    "tags": [
+      "家人"
+    ],
+    "note": "每周日晚上打电话。"
+  },
+  {
+    "id": "ajie",
+    "name": "阿杰",
+    "aliases": [
+      "陈杰"
+    ],
+    "py": [
+      "ajie",
+      "aj",
+      "chenjie"
+    ],
+    "avatar": "data/avatars/ajie.jpg",
+    "org": "攀岩馆教练",
+    "tags": [
+      "朋友"
+    ],
+    "note": "周六上午一起攀岩。"
+  }
+]

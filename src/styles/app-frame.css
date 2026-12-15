@@ -1,0 +1,239 @@
+/* =====================================================================
+   Inkday · real window
+   app.css comes from the prototype, which drew a fake window on a desk.
+   Here the webview is the window: it fills the frame, the system draws the
+   traffic lights, and the top strip drags the window.
+   ===================================================================== */
+
+body { background: var(--canvas); -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable], .notes-ed, .say, .diff, .mono, code { -webkit-user-select: text; user-select: text; }
+#root { height: 100%; }
+
+.desk { display: block; background: var(--canvas); }
+.window {
+  width: 100%; height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.booting .window { animation: none; }
+.booting .main { animation: frame-in 520ms var(--ease-emph) both; }
+@keyframes frame-in { from { opacity: 0; translate: 0 6px; } }
+
+/* traffic lights sit at (18, 22); the sidebar head and the collapsed toolbar make room */
+.sb-head { height: 52px; -webkit-app-region: drag; }
+.toolbar { -webkit-app-region: drag; }
+.toolbar button, .toolbar input, .toolbar .today-chip { -webkit-app-region: no-drag; }
+.window.no-sb .toolbar { padding-left: 86px; }
+
+/* palettes are chosen in Settings; the floating prototype switch is gone */
+.pal-switch { display: none; }
+
+.mono { font-family: var(--mono); font-size: 12px; }
+.ic-code { font-family: var(--mono); font-size: 0.86em; line-height: 1; padding: 1px 5px; border-radius: 6px; background: var(--fill-2); }
+
+/* ---------- welcome ---------- */
+.window.welcome { display: grid; grid-template-columns: 1fr; place-items: center; }
+.wl-drag { position: absolute; inset: 0 0 auto; height: 52px; -webkit-app-region: drag; }
+.wl-in { width: min(520px, 100% - 64px); display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.wl-in h1 { font: 700 64px/1 -apple-system, "SF Pro Display", "PingFang SC", sans-serif; letter-spacing: -0.04em; }
+.wl-lead { font: 500 21px/30px var(--font); color: var(--ink); text-wrap: balance; }
+.wl-sub { font: var(--t-body); color: var(--ink-2); text-wrap: pretty; max-width: 440px; }
+.wl-acts { display: flex; gap: 10px; margin-top: 14px; }
+.wl-acts .btn { height: 40px; padding: 0 18px; font-size: 14px; }
+.wl-in [data-enter] { animation: wl-in 700ms var(--ease-emph) both; }
+.wl-in [data-enter]:nth-child(2) { animation-delay: 70ms; }
+.wl-in [data-enter]:nth-child(3) { animation-delay: 140ms; }
+.wl-in [data-enter]:nth-child(4) { animation-delay: 210ms; }
+@keyframes wl-in { from { opacity: 0; translate: 0 14px; filter: blur(6px); } }
+
+/* ---------- settings ---------- */
+.settings { display: flex; flex-direction: column; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; box-shadow: inset 0 -0.5px 0 var(--hair); }
+.set-row:last-child { box-shadow: none; }
+.set-row.stack { flex-direction: column; align-items: stretch; gap: 14px; }
+.set-l { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.set-l b { font: 600 15px/20px var(--font); }
+.set-l small { font: var(--t-small); color: var(--ink-3); overflow-wrap: anywhere; }
+.set-acts { display: flex; gap: 6px; margin-left: -10px; }
+.set-row.about .set-l b { font-weight: 500; color: var(--ink-2); }
+
+.pal-pick { display: flex; gap: 4px; }
+.pal-pick button {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px;
+  font: 500 13px/1 var(--font); color: var(--ink-2);
+  transition: color var(--d1) var(--ease), background-color var(--d2) var(--ease), scale var(--d1) var(--ease);
+}
+.pal-pick button:hover { color: var(--ink); }
+.pal-pick button:active { scale: 0.95; }
+.pal-pick button.on { color: var(--ink); background: var(--fill-2); }
+.pal-pick i { width: 14px; height: 14px; border-radius: 50%; background: #2f6bdf; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); transition: scale var(--d3) var(--ease-emph); }
+.pal-pick button.on i { scale: 1.15; }
+.pal-pick [data-pal="summer"] i { background: conic-gradient(#1f6fff 0 50%, #ffb627 0 75%, #ec3326 0); }
+.pal-pick [data-pal="rain"] i { background: conic-gradient(#96bdd6 0 50%, #3f97cc 0 75%, #f2bf45 0); }
+
+.g-remote { display: flex; align-items: center; gap: 10px; height: 40px; color: var(--ink-3); }
+.g-remote > i { font-size: 16px; }
+.g-remote input {
+  flex: 1; min-width: 0; height: 36px; border: 0; background: none;
+  font: 400 13px/1 var(--mono); color: var(--ink); caret-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--hair); transition: box-shadow var(--d2) var(--ease);
+}
+.g-remote input:focus { box-shadow: inset 0 -1.5px 0 var(--accent); }
+.g-remote input::placeholder { color: var(--ink-4); }
+
+/* ---------- sync page extras ---------- */
+.g-sums { display: flex; gap: 14px; font: 500 12px/1 var(--round); color: var(--ink-3); }
+.g-sums .plus { color: var(--ok); }
+.g-sums .minus { color: var(--bad); }
+.g-conflict-file { display: flex; align-items: center; gap: 10px; padding: 12px 0; box-shadow: inset 0 -0.5px 0 var(--hair); }
+.g-conflict-file .path { flex: 1; min-width: 0; font: 500 13px/18px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.carry-btn { margin-top: 8px; color: var(--accent); }
+
+/* ---------- notes: one Markdown document per day ----------
+   No boxes anywhere: the caret, the selection tint and the type itself say where you are. */
+.notes-ed { --nlh: 30px; position: relative; min-height: calc(var(--nlh) * 3); cursor: text; font: 400 16px/var(--nlh) var(--font); color: var(--ink); }
+.n-doc { outline: none; caret-color: var(--accent); padding-bottom: 6px; text-wrap: pretty; overflow-wrap: anywhere; font-variant-ligatures: none; }
+.n-doc:focus, .n-doc:focus-visible { outline: none; }
+.n-doc p { margin: 0; min-height: var(--nlh); }
+.n-doc > * + *, .n-doc blockquote > * + * { margin-top: 6px; }
+.n-doc p.is-ph::before { content: var(--ph); float: left; height: 0; color: var(--ink-3); pointer-events: none; }
+
+.n-doc h1, .n-doc h2, .n-doc h3, .n-doc h4, .n-doc h5, .n-doc h6 { margin: 0; text-wrap: balance; }
+.n-doc h1 { font: 700 24px/36px var(--font); letter-spacing: -0.015em; }
+.n-doc h2 { font: 650 20px/32px var(--font); letter-spacing: -0.01em; }
+.n-doc h3, .n-doc h4, .n-doc h5, .n-doc h6 { font: 600 17px/var(--nlh) var(--font); }
+.n-doc > :is(h1, h2) + *, .n-doc > * + :is(h1, h2) { margin-top: 12px; }
+.n-doc > :is(h1, h2):first-child { margin-top: 2px; }
+
+.n-doc :is(ul, ol) { margin: 0; padding-left: 24px; }
+.n-doc :is(ul, ol) :is(ul, ol) { margin-top: 0; }
+.n-doc li { position: relative; }
+.n-doc li > * + * { margin-top: 0; }
+.n-doc ul { list-style: none; }
+.n-doc ul > li:not(.n-task)::before {
+  content: ""; position: absolute; left: -15px; top: calc(var(--nlh) / 2 - 2.5px);
+  width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3);
+}
+.n-doc ul ul > li:not(.n-task)::before { background: none; box-shadow: inset 0 0 0 1.25px var(--ink-3); }
+.n-doc ol { list-style: decimal; }
+.n-doc ol > li { padding-left: 2px; }
+.n-doc ol > li.n-task { list-style: none; }
+.n-doc ol > li::marker { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 0.94em; }
+
+/* a checked item: the app's own checkbox sits where the dot would be */
+.n-doc li.n-task { --lh: var(--nlh); --s: 17px; }
+.n-doc li.n-task > .box { position: absolute; left: -24px; top: 0; }
+.n-doc li.n-task > .n-body > p { transition: color var(--d2) var(--ease); }
+.n-doc li.n-task.st-2 > .n-body > p { color: var(--ink-3); text-decoration: line-through 1px var(--ink-4); }
+.n-doc li.n-task.st-2 > .n-body > p :is(.n-tok, .n-qm) { color: inherit; }
+.n-doc li.n-task.st-2 > .n-body > p .n-at { opacity: 0.6; }
+
+.n-doc blockquote { position: relative; margin: 0; padding-left: 16px; color: var(--ink-2); }
+.n-doc blockquote::before {
+  content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 99px;
+  background: color-mix(in oklab, var(--accent) 30%, var(--ink-4));
+}
+
+.n-doc hr {
+  height: var(--nlh); margin: 6px 0 0; border: 0;
+  background: linear-gradient(90deg, transparent, var(--ink-4) 18%, var(--ink-4) 82%, transparent) center / 100% 1px no-repeat;
+}
+
+.n-doc pre {
+  padding: 12px 16px; border-radius: 14px; background: var(--fill-1);
+  font: 400 13px/21px var(--mono); color: var(--ink); white-space: pre-wrap; tab-size: 2;
+}
+.n-doc pre code { font: inherit; }
+.n-doc strong { font-weight: 650; }
+.n-doc a { color: inherit; text-decoration: none; }
+
+/* ProseMirror marks a selected block with a hard blue outline; here it is a soft tint */
+.n-doc .ProseMirror-selectednode { outline: none; border-radius: 10px; background-color: color-mix(in oklab, var(--accent) 10%, transparent); }
+.n-doc li.ProseMirror-selectednode::after { display: none; }
+.n-doc hr.ProseMirror-selectednode { background-color: transparent; background-image: linear-gradient(90deg, transparent, var(--accent) 18%, var(--accent) 82%, transparent); }
+.n-doc .ProseMirror-gapcursor::after { border-top-color: var(--accent); }
+
+/* Inkday's words, drawn over the plain text; ⌘-click follows them */
+.n-tok { border-radius: 4px; transition: color var(--d1) var(--ease), opacity var(--d2) var(--ease); }
+.n-tag { font-weight: 600; color: oklch(var(--tag-l) 0.13 var(--h)); }
+.n-sg { opacity: 0.5; }
+.n-who { font-weight: 500; }
+.n-who.n-sg { opacity: 1; color: var(--ink-3); }
+.n-at {
+  position: relative; display: inline-block; width: 18px; height: 18px; margin: 0 4px 0 1px; vertical-align: -3px;
+  border-radius: 50%; overflow: hidden; color: transparent; line-height: 18px;
+  background: linear-gradient(160deg, oklch(0.74 0.13 var(--h)), oklch(0.58 0.15 calc(var(--h) + 18)));
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+.n-at::after { content: var(--ini); position: absolute; inset: 0; display: grid; place-items: center; font: 600 9.5px/1 var(--round); color: #fff; }
+.n-at.img { background: var(--well) var(--av) 50% 45% / 112% no-repeat; }
+.n-at.img::after { content: none; }
+.n-work.n-qm { color: oklch(var(--tag-l) 0.13 var(--h)); font-feature-settings: "halt"; }
+.n-work[data-work="place"], .n-proj { font-weight: 500; color: oklch(var(--tag-l) 0.13 var(--h)); }
+.n-meta { font-size: 0.86em; font-weight: 500; color: var(--ink-3); }
+.n-meta.hot { color: var(--accent); }
+.n-link { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--accent) 35%, transparent); }
+.notes-ed :is(.n-who, .n-tag, .n-work, .n-proj, .n-link, .n-meta[data-day]):hover { cursor: var(--follow, text); }
+.notes-ed.cmd { --follow: pointer; }
+
+/* math: drawn until the caret comes near, then the source */
+.n-off { display: none; }
+.n-tex { font-family: var(--mono); font-size: 0.88em; color: var(--ink-2); background: var(--fill-1); border-radius: 6px; padding: 2px 0; }
+.n-tex.err { color: var(--bad); }
+.n-math { cursor: text; border-radius: 8px; transition: background-color var(--d1) var(--ease); }
+.n-math:hover { background: var(--fill-1); }
+.n-math.block { display: block; padding: 6px 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+.n-math .katex { font-size: 1.05em; }
+.math { display: inline; }
+.math-src { font-family: var(--mono); font-size: 0.9em; color: var(--ink-2); }
+.math-src.err { color: var(--bad); text-decoration: underline wavy color-mix(in oklab, var(--bad) 50%, transparent); }
+.katex { font-size: 1.05em; }
+
+/* ---------- a task line being edited ----------
+   The line itself takes the caret: no field, no ring, nothing moves. People, tags and dates stay
+   drawn as on the page; only the one under the caret opens up to show its Markdown. */
+.task > .body > p.line { width: fit-content; max-width: 100%; cursor: text; }
+.sub > span.line { cursor: text; }
+.line a.tok, .line .tok[data-tip] { cursor: pointer; }
+.t-line { flex: 1; min-width: 0; cursor: text; }
+.t-ed { outline: none; caret-color: var(--accent); overflow-wrap: anywhere; }
+.t-ed:focus, .t-ed:focus-visible { outline: none; }
+.t-ed p { margin: 0; min-height: var(--lh); }
+.t-ed p.is-ph::before { content: attr(data-ph); float: left; height: 0; color: var(--ink-3); white-space: nowrap; pointer-events: none; }
+
+.t-ed .n-tok { border-radius: 0; }
+.t-ed :is(.n-tok, .n-mk) { line-height: 1; }
+.t-ed .n-tag { font-size: 0.8em; }
+.t-ed .n-tag.n-sg { margin-left: 4px; }
+.t-ed .t-sep { font-weight: 500; }
+.t-ed .n-work[data-work="place"], .t-ed .n-proj { color: inherit; }
+.t-ed .n-work[data-work="place"] { font-weight: inherit; }
+.t-ed .n-meta, .t-ed .n-link { font-size: 0.8em; font-weight: 500; color: var(--ink-3); text-decoration: none; }
+.t-ed .n-meta.hot { color: var(--accent); }
+.t-ed .n-money { margin-left: 4px; }
+.t-ed .n-b { font-weight: bolder; }
+.t-ed .n-i { font-style: italic; }
+.t-ed .n-mk { color: var(--ink-4); }
+.t-ed .tok { cursor: text; }
+.t-ed p > :is(.tok.time, .tok.date):first-child { margin-left: 0; }
+.task.st-2 .t-ed .n-tok { filter: grayscale(1); opacity: 0.6; }
+
+/* ---------- small inline editors ---------- */
+/* A note or a field turns into its editor where it stands: same type, same colour, same place. */
+.pp-note, .pp-kv dd { cursor: text; }
+.pp-note-ed {
+  display: block; width: 100%; margin-bottom: 4px; overflow: hidden; resize: none; border: 0; background: none;
+  font: 400 15px/24px var(--font); color: var(--ink-2); caret-color: var(--accent);
+}
+.pp-note-ed::placeholder { color: var(--ink-3); }
+dd.ph { color: var(--ink-3); }
+dd input { display: block; width: 100%; border: 0; background: none; font: inherit; color: var(--ink); caret-color: var(--accent); }
+dd input::placeholder { color: var(--ink-3); }
+.w-add { display: flex; align-items: center; gap: 8px; height: 34px; color: var(--ink-3); transition: color var(--d1) var(--ease); }
+.w-add:hover { color: var(--ink-2); }
+.w-add.ph { font-style: normal; }
+.w-add input { flex: 1; border: 0; background: none; font: inherit; color: var(--ink); caret-color: var(--accent); }
+.row.proj.new input { border: 0; background: none; font: inherit; color: var(--ink); caret-color: var(--accent); }
+.row.proj.new input::placeholder { color: var(--ink-3); }
