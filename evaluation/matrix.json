@@ -1,0 +1,16122 @@
+[
+ {
+  "text": "和Vivian去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了1公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了1元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价1元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算1元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了2公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了2元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价2元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算2元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了3公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了3元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价3元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算3元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了4公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了4元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价4元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算4元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了5公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了5元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价5元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算5元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了6公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了6元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价6元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算6元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了7公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了7元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价7元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算7元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了8公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了8元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价8元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算8元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了9公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了9元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价9元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算9元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了10公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了10元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价10元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算10元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了11公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了11元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价11元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算11元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了12公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了12元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价12元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算12元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了13公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了13元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价13元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算13元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了14公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了14元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价14元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算14元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了15公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了15元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价15元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算15元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了16公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了16元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价16元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算16元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了17公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了17元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价17元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算17元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了18公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了18元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价18元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算18元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了19公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了19元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价19元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算19元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Vivian去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Vivian想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了20公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了20元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价20元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算20元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了21公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了21元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价21元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算21元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了22公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了22元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价22元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算22元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了23公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了23元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价23元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算23元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了24公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了24元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价24元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算24元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了25公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了25元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价25元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算25元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了26公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了26元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价26元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算26元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了27公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了27元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价27元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算27元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了28公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了28元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价28元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算28元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了29公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了29元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价29元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算29元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了30公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了30元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价30元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算30元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了31公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了31元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价31元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算31元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了32公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了32元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价32元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算32元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了33公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了33元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价33元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算33元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了34公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了34元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价34元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算34元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了35公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了35元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价35元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算35元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了36公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了36元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价36元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算36元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了37公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了37元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价37元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算37元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了38公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了38元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价38元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算38元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了39公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了39元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价39元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算39元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Mia去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Mia想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了40公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了40元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价40元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算40元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了41公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了41元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价41元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算41元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了42公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了42元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价42元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算42元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了43公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了43元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价43元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算43元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了44公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了44元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价44元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算44元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了45公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了45元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价45元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算45元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了46公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了46元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价46元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算46元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了47公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了47元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价47元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算47元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了48公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了48元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价48元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算48元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了49公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了49元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价49元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算49元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了50公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了50元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价50元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算50元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了51公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了51元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价51元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算51元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了52公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了52元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价52元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算52元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了53公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了53元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价53元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算53元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了54公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了54元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价54元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算54元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了55公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了55元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价55元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算55元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了56公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了56元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价56元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算56元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了57公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了57元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价57元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算57元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了58公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了58元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价58元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算58元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了59公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了59元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价59元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算59元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Leo去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Leo想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了60公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了60元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价60元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算60元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了61公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了61元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价61元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算61元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了62公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了62元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价62元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算62元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了63公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了63元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价63元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算63元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了64公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了64元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价64元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算64元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了65公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了65元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价65元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算65元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了66公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了66元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价66元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算66元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了67公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了67元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价67元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算67元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了68公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了68元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价68元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算68元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了69公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了69元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价69元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算69元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了70公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了70元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价70元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算70元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了71公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了71元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价71元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算71元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了72公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了72元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价72元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算72元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了73公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了73元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价73元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算73元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了74公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了74元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价74元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算74元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了75公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了75元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价75元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算75元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了76公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了76元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价76元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算76元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了77公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了77元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价77元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算77元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了78公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了78元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价78元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算78元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了79公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了79元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价79元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算79元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Amy去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Amy想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了80公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了80元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价80元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算80元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了81公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了81元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价81元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算81元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了82公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了82元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价82元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算82元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了83公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了83元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价83元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算83元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了84公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了84元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价84元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算84元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了85公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了85元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价85元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算85元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了86公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了86元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价86元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算86元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了87公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了87元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价87元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算87元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了88公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了88元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价88元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算88元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了89公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了89元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价89元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算89元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了90公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了90元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价90元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算90元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了91公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了91元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价91元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算91元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了92公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了92元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价92元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算92元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了93公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了93元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价93元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算93元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了94公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了94元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价94元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算94元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了95公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了95元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价95元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算95元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了96公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了96元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价96元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算96元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了97公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了97元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价97元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算97元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了1公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了1元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价1元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算1元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了2公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了2元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价2元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算2元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Daniel去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Daniel想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了3公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了3元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价3元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算3元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了4公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了4元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价4元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算4元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了5公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了5元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价5元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算5元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了6公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了6元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价6元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算6元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了7公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了7元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价7元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算7元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了8公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了8元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价8元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算8元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了9公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了9元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价9元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算9元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了10公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了10元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价10元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算10元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了11公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了11元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价11元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算11元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了12公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了12元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价12元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算12元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了13公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了13元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价13元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算13元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了14公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了14元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价14元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算14元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了15公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了15元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价15元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算15元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了16公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了16元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价16元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算16元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了17公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了17元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价17元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算17元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了18公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了18元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价18元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算18元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了19公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了19元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价19元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算19元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了20公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了20元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价20元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算20元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了21公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了21元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价21元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算21元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了22公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了22元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价22元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算22元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Alice去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Alice想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了23公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了23元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价23元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算23元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了24公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了24元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价24元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算24元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了25公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了25元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价25元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算25元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了26公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了26元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价26元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算26元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了27公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了27元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价27元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算27元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了28公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了28元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价28元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算28元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了29公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了29元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价29元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算29元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了30公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了30元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价30元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算30元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了31公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了31元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价31元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算31元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了32公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了32元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价32元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算32元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了33公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了33元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价33元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算33元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了34公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了34元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价34元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算34元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了35公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了35元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价35元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算35元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了36公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了36元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价36元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算36元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了37公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了37元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价37元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算37元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了38公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了38元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价38元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算38元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了39公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了39元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价39元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算39元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了40公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了40元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价40元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算40元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了41公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了41元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价41元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算41元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了42公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了42元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价42元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算42元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Emma去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Emma想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了43公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了43元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价43元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算43元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了44公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了44元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价44元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算44元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了45公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了45元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价45元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算45元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了46公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了46元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价46元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算46元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了47公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了47元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价47元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算47元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了48公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了48元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价48元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算48元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了49公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了49元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价49元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算49元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了50公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了50元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价50元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算50元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了51公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了51元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价51元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算51元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了52公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了52元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价52元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算52元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了53公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了53元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价53元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算53元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了54公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了54元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价54元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算54元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了55公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了55元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价55元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算55元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了56公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了56元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价56元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算56元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了57公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了57元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价57元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算57元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了58公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了58元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价58元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算58元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了59公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了59元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价59元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算59元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了60公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了60元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价60元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算60元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了61公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了61元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价61元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算61元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了62公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了62元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价62元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算62元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Peter去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Peter想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了63公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了63元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价63元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算63元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了64公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了64元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价64元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算64元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了65公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了65元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价65元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算65元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了66公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了66元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价66元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算66元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了67公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了67元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价67元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算67元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了68公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了68元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价68元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算68元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了69公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了69元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价69元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算69元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了70公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了70元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价70元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算70元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了71公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了71元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价71元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算71元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了72公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了72元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价72元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算72元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了73公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了73元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价73元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算73元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了74公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了74元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价74元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算74元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了75公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了75元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价75元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算75元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了76公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了76元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价76元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算76元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了77公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了77元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价77元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算77元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了78公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了78元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价78元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算78元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了79公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了79元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价79元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算79元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了80公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了80元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价80元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算80元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了81公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了81元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价81元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算81元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了82公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了82元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价82元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算82元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和Kevin去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "Kevin想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了83公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了83元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价83元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算83元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了84公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了84元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价84元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算84元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了85公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了85元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价85元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算85元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了86公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了86元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价86元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算86元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了87公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了87元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价87元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算87元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了88公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了88元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价88元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算88元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了89公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了89元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价89元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算89元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了90公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了90元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价90元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算90元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了91公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了91元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价91元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算91元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了92公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了92元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价92元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算92元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了93公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了93元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价93元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算93元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了94公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了94元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价94元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算94元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了95公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了95元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价95元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算95元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了96公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了96元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价96元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算96元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了97公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了97元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价97元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算97元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了1公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了1元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价1元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算1元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了2公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了2元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价2元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算2元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了3公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了3元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价3元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算3元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了4公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了4元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价4元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算4元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了5公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了5元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价5元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算5元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和David去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "David想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了6公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了6元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价6元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算6元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了7公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了7元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价7元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算7元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了8公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了8元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价8元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算8元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了9公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了9元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价9元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算9元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了10公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了10元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价10元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算10元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了11公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了11元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价11元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算11元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了12公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了12元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价12元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算12元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了13公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了13元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价13元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算13元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了14公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了14元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价14元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算14元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了15公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了15元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价15元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算15元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了16公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了16元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价16元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算16元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了17公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了17元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价17元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算17元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了18公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了18元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价18元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算18元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了19公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了19元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价19元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算19元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了20公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了20元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价20元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算20元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了21公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了21元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价21元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算21元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了22公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了22元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价22元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算22元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了23公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了23元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价23元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算23元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了24公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了24元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价24元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算24元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了25公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了25元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价25元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算25元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和张姐去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "张姐想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了26公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了26元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价26元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算26元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了27公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了27元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价27元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算27元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了28公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了28元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价28元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算28元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了29公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了29元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价29元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算29元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了30公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了30元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价30元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算30元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了31公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了31元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价31元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算31元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了32公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了32元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价32元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算32元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了33公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了33元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价33元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算33元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了34公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了34元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价34元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算34元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了35公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了35元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价35元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算35元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了36公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了36元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价36元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算36元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了37公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了37元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价37元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算37元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了38公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了38元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价38元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算38元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了39公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了39元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价39元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算39元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了40公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了40元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价40元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算40元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了41公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了41元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价41元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算41元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了42公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了42元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价42元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算42元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了43公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了43元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价43元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算43元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了44公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了44元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价44元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算44元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了45公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了45元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价45元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算45元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和李老师去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "李老师想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了46公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了46元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价46元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算46元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了47公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了47元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价47元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算47元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了48公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了48元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价48元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算48元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了49公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了49元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价49元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算49元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了50公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了50元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价50元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算50元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了51公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了51元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价51元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算51元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了52公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了52元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价52元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算52元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了53公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了53元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价53元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算53元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了54公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了54元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价54元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算54元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了55公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了55元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价55元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算55元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了56公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了56元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价56元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算56元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了57公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了57元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价57元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算57元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了58公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了58元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价58元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算58元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了59公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了59元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价59元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算59元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了60公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了60元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价60元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算60元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了61公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了61元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价61元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算61元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了62公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了62元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价62元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算62元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了63公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了63元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价63元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算63元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了64公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了64元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价64元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算64元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了65公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了65元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价65元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算65元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和阿明去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "阿明想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了66公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了66元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价66元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算66元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了67公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了67元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价67元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算67元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了68公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了68元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价68元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算68元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了69公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了69元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价69元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算69元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了70公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了70元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价70元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算70元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了71公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了71元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价71元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算71元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了72公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了72元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价72元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算72元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了73公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了73元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价73元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算73元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了74公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了74元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价74元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算74元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了75公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了75元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价75元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算75元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了76公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了76元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价76元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算76元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了77公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了77元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价77元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算77元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了78公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了78元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价78元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算78元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了79公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了79元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价79元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算79元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了80公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了80元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价80元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算80元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了81公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了81元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价81元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算81元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了82公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了82元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价82元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算82元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了83公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了83元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价83元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算83元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了84公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了84元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价84元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算84元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了85公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了85元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价85元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算85元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和妈妈去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "妈妈想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了86公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了86元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价86元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算86元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了87公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了87元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价87元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算87元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了88公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了88元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价88元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算88元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了89公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了89元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价89元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算89元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了90公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了90元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价90元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算90元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了91公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了91元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价91元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算91元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了92公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了92元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价92元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算92元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了93公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了93元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价93元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算93元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了94公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了94元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价94元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算94元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了95公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了95元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价95元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算95元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了96公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了96元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价96元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算96元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了97公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了97元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价97元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算97元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了1公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了1元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价1元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算1元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了2公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了2元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价2元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算2元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了3公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了3元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价3元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算3元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了4公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了4元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价4元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算4元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了5公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了5元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价5元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算5元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了6公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了6元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价6元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算6元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了7公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了7元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价7元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算7元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了8公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了8元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价8元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算8元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和小王去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "小王想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了9公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了9元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价9元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算9元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了10公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了10元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价10元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算10元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了11公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了11元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价11元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算11元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了12公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了12元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价12元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算12元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了13公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了13元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价13元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算13元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了14公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了14元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价14元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算14元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了15公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了15元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价15元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算15元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了16公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了16元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价16元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算16元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了17公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了17元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价17元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算17元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了18公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了18元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价18元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算18元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了19公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了19元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价19元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算19元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了20公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了20元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价20元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算20元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了21公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了21元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价21元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算21元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了22公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了22元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价22元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算22元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了23公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了23元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价23元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算23元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了24公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了24元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价24元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算24元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了25公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了25元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价25元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算25元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了26公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了26元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价26元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算26元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了27公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了27元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价27元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算27元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了28公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了28元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价28元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算28元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和老周去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "老周想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了29公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了29元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价29元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算29元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了30公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了30元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价30元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算30元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了31公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了31元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价31元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算31元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了32公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了32元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价32元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算32元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了33公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了33元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价33元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算33元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了34公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了34元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价34元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算34元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了35公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了35元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价35元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算35元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了36公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了36元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价36元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算36元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了37公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了37元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价37元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算37元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了38公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了38元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价38元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算38元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了39公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了39元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价39元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算39元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了40公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了40元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价40元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算40元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了41公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了41元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价41元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算41元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了42公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了42元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价42元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算42元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了43公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了43元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价43元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算43元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了44公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了44元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价44元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算44元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了45公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了45元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价45元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算45元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了46公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了46元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价46元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算46元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了47公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了47元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价47元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算47元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了48公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了48元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价48元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算48元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和爸爸去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "爸爸想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了49公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了49元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价49元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算49元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了50公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了50元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价50元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算50元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了51公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了51元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价51元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算51元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了52公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了52元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价52元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算52元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了53公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了53元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价53元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算53元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了54公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了54元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价54元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算54元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了55公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了55元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价55元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算55元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了56公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了56元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价56元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算56元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了57公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了57元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价57元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算57元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了58公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了58元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价58元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算58元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了59公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了59元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价59元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算59元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了60公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了60元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价60元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算60元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了61公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了61元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价61元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算61元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了62公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了62元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价62元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算62元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了63公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了63元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价63元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算63元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了64公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了64元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价64元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算64元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了65公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了65元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价65元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算65元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了66公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了66元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价66元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算66元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了67公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了67元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价67元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算67元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了68公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了68元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价68元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算68元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和王老师去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "王老师想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了69公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了69元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价69元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算69元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了70公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了70元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价70元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算70元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了71公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了71元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价71元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算71元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了72公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了72元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价72元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算72元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了73公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了73元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价73元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算73元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了74公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了74元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价74元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算74元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了75公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了75元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价75元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算75元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了76公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了76元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价76元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算76元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了77公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了77元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价77元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算77元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了78公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了78元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价78元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算78元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了79公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了79元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价79元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算79元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了80公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了80元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价80元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算80元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了81公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了81元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价81元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算81元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了82公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了82元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价82元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算82元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了83公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了83元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价83元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算83元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了84公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了84元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价84元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算84元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了85公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了85元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价85元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算85元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了86公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了86元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价86元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算86元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了87公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了87元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价87元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算87元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了88公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了88元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价88元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算88元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和陈姐去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "陈姐想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了89公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了89元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价89元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算89元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了深圳湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去深圳湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳湾跑了90公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳湾吃了午饭，花了90元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳湾的酒店报价90元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳湾，预算90元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了香港",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去香港，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在香港跑了91公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在香港吃了午饭，花了91元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "香港的酒店报价91元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去香港，预算91元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了深圳",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去深圳，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在深圳跑了92公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在深圳吃了午饭，花了92元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "深圳的酒店报价92元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去深圳，预算92元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了京都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去京都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在京都跑了93公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在京都吃了午饭，花了93元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "京都的酒店报价93元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去京都，预算93元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了东京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去东京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在东京跑了94公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在东京吃了午饭，花了94元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "东京的酒店报价94元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去东京，预算94元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了北京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去北京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在北京跑了95公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在北京吃了午饭，花了95元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "北京的酒店报价95元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去北京，预算95元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了上海",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去上海，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在上海跑了96公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在上海吃了午饭，花了96元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "上海的酒店报价96元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去上海，预算96元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了台北",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去台北，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在台北跑了97公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在台北吃了午饭，花了97元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "台北的酒店报价97元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去台北，预算97元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了南山",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去南山，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南山跑了1公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南山吃了午饭，花了1元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南山的酒店报价1元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南山，预算1元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了福田",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去福田，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在福田跑了2公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在福田吃了午饭，花了2元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "福田的酒店报价2元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去福田，预算2元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了铜锣湾",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去铜锣湾，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在铜锣湾跑了3公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在铜锣湾吃了午饭，花了3元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "铜锣湾的酒店报价3元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去铜锣湾，预算3元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了西九龙",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去西九龙，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西九龙跑了4公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西九龙吃了午饭，花了4元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西九龙的酒店报价4元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西九龙，预算4元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了广州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去广州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在广州跑了5公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在广州吃了午饭，花了5元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "广州的酒店报价5元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去广州，预算5元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了成都",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去成都，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在成都跑了6公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在成都吃了午饭，花了6元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "成都的酒店报价6元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去成都，预算6元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了重庆",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去重庆，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在重庆跑了7公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在重庆吃了午饭，花了7元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "重庆的酒店报价7元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去重庆，预算7元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了西安",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去西安，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在西安跑了8公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在西安吃了午饭，花了8元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "西安的酒店报价8元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去西安，预算8元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了杭州",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去杭州，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在杭州跑了9公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在杭州吃了午饭，花了9元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "杭州的酒店报价9元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去杭州，预算9元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了澳门",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去澳门，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在澳门跑了10公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在澳门吃了午饭，花了10元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "澳门的酒店报价10元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去澳门，预算10元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了南京",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去南京，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在南京跑了11公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在南京吃了午饭，花了11元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "南京的酒店报价11元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去南京，预算11元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "和哥哥去了首尔",
+  "expected": [
+   "person",
+   "place"
+  ]
+ },
+ {
+  "text": "哥哥想去首尔，我没去",
+  "expected": [
+   "person"
+  ]
+ },
+ {
+  "text": "在首尔跑了12公里",
+  "expected": [
+   "place",
+   "exercise"
+  ]
+ },
+ {
+  "text": "在首尔吃了午饭，花了12元",
+  "expected": [
+   "place",
+   "food",
+   "expense"
+  ]
+ },
+ {
+  "text": "首尔的酒店报价12元，没订",
+  "expected": []
+ },
+ {
+  "text": "计划去首尔，预算12元",
+  "expected": [
+   "place",
+   "budget"
+  ]
+ },
+ {
+  "text": "看完了《三体》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《三体》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《三体》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《三体》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《三体》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《三体》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《三体》",
+  "expected": []
+ },
+ {
+  "text": "没读过《三体》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《三体》",
+  "expected": []
+ },
+ {
+  "text": "不想看《三体》",
+  "expected": []
+ },
+ {
+  "text": "看完了《沙丘》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《沙丘》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《沙丘》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《沙丘》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《沙丘》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《沙丘》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《沙丘》",
+  "expected": []
+ },
+ {
+  "text": "没读过《沙丘》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《沙丘》",
+  "expected": []
+ },
+ {
+  "text": "不想看《沙丘》",
+  "expected": []
+ },
+ {
+  "text": "看完了《活着》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《活着》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《活着》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《活着》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《活着》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《活着》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《活着》",
+  "expected": []
+ },
+ {
+  "text": "没读过《活着》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《活着》",
+  "expected": []
+ },
+ {
+  "text": "不想看《活着》",
+  "expected": []
+ },
+ {
+  "text": "看完了《乱世佳人》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《乱世佳人》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《乱世佳人》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《乱世佳人》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《乱世佳人》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《乱世佳人》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《乱世佳人》",
+  "expected": []
+ },
+ {
+  "text": "没读过《乱世佳人》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《乱世佳人》",
+  "expected": []
+ },
+ {
+  "text": "不想看《乱世佳人》",
+  "expected": []
+ },
+ {
+  "text": "看完了《黑镜》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《黑镜》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《黑镜》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《黑镜》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《黑镜》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《黑镜》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《黑镜》",
+  "expected": []
+ },
+ {
+  "text": "没读过《黑镜》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《黑镜》",
+  "expected": []
+ },
+ {
+  "text": "不想看《黑镜》",
+  "expected": []
+ },
+ {
+  "text": "看完了《流浪地球》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《流浪地球》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《流浪地球》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《流浪地球》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《流浪地球》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《流浪地球》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《流浪地球》",
+  "expected": []
+ },
+ {
+  "text": "没读过《流浪地球》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《流浪地球》",
+  "expected": []
+ },
+ {
+  "text": "不想看《流浪地球》",
+  "expected": []
+ },
+ {
+  "text": "看完了《红楼梦》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《红楼梦》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《红楼梦》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《红楼梦》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《红楼梦》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《红楼梦》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《红楼梦》",
+  "expected": []
+ },
+ {
+  "text": "没读过《红楼梦》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《红楼梦》",
+  "expected": []
+ },
+ {
+  "text": "不想看《红楼梦》",
+  "expected": []
+ },
+ {
+  "text": "看完了《小王子》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《小王子》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《小王子》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《小王子》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《小王子》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《小王子》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《小王子》",
+  "expected": []
+ },
+ {
+  "text": "没读过《小王子》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《小王子》",
+  "expected": []
+ },
+ {
+  "text": "不想看《小王子》",
+  "expected": []
+ },
+ {
+  "text": "看完了《星际穿越》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《星际穿越》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《星际穿越》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《星际穿越》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《星际穿越》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《星际穿越》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《星际穿越》",
+  "expected": []
+ },
+ {
+  "text": "没读过《星际穿越》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《星际穿越》",
+  "expected": []
+ },
+ {
+  "text": "不想看《星际穿越》",
+  "expected": []
+ },
+ {
+  "text": "看完了《海边的曼彻斯特》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "想看《海边的曼彻斯特》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "正在读《海边的曼彻斯特》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "已经读完《海边的曼彻斯特》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "刚开始看《海边的曼彻斯特》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "终于看完了《海边的曼彻斯特》",
+  "expected": [
+   "work"
+  ]
+ },
+ {
+  "text": "还没看《海边的曼彻斯特》",
+  "expected": []
+ },
+ {
+  "text": "没读过《海边的曼彻斯特》",
+  "expected": []
+ },
+ {
+  "text": "朋友看完了《海边的曼彻斯特》",
+  "expected": []
+ },
+ {
+  "text": "不想看《海边的曼彻斯特》",
+  "expected": []
+ }
+]

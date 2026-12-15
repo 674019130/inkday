@@ -40,7 +40,7 @@
 
 ## 安装
 
-1. 从 [最新版本](https://github.com/674019130/inkday/releases/latest) 下载 `Inkday_1.0.0_universal.dmg`。
+1. 从 [最新版本](https://github.com/674019130/inkday/releases/latest) 下载 `Inkday_2.0.0_universal.dmg`。
 2. 打开后把 **Inkday** 拖进 **应用程序**。
 3. 应用暂未公证，第一次打开需要多一步：在“应用程序”里右键 Inkday 选 **打开**，或者运行：
 
@@ -73,12 +73,14 @@ npm run tauri dev       # 运行
 npm run tauri build     # 打包 Inkday.app 和 .dmg
 ```
 
+正式安装包还会带上本地识别程序，用来在普通句子里认出人、时间和地点。它由本地模型工作区（`ml/`，不在本仓库里）构建，
+所以 `npm run release:mac` 只能在有这个工作区的机器上运行。不带识别程序的构建和 Intel Mac 会退回规则识别。
+
 ## 路线图
 
-- **1.1**：不写 `@` 也能认出句子里的人、时间和地点（本地模型，见 [docs/ML_HANDOFF_1.1.md](docs/ML_HANDOFF_1.1.md)）
-- 天气主题更宽阔的天空
+- 识别程序改为原生运行，不再作为附带程序，让 Intel Mac 也能用（见 [docs/ML_HANDOFF_1.1.md](docs/ML_HANDOFF_1.1.md)）
 - 公证签名的安装包
 
 ## 许可
 
-[MIT](LICENSE)。图标来自 [MingCute](https://github.com/Richard9394/MingCute)（Apache 2.0），公式渲染使用 [KaTeX](https://katex.org)（MIT）。
+[MIT](LICENSE)。图标为 Inkday 自绘，随项目同一许可发布；公式渲染使用 [KaTeX](https://katex.org)（MIT）。

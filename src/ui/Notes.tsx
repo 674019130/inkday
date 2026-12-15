@@ -8,7 +8,7 @@ import { Fragment, Slice } from 'prosemirror-model';
 import 'prosemirror-view/style/prosemirror.css';
 import 'prosemirror-gapcursor/style/gapcursor.css';
 import { S, L } from '../app/store';
-import { setNotes } from '../app/actions';
+import { addTask, setNotes } from '../app/actions';
 import { parseMd, schema, toMd } from './editor/markdown';
 import { itemView, plugins } from './editor/setup';
 import { follow } from './editor/tokens';
@@ -133,6 +133,17 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
       ref={host}
       className={cx('notes-ed', empty && 'is-empty')}
       style={vars({ '--ph': JSON.stringify(empty ? L('或者，先随便写几句…', 'Or just write a few lines…') : L('写点什么…', 'Write something…')) })}
+      onKeyDownCapture={e => {
+        const state = view.current?.state;
+        if (!state || e.nativeEvent.isComposing || !e.metaKey || !e.shiftKey || e.key !== 'Enter') return;
+        const { from, to } = state.selection;
+        const text = state.doc.textBetween(from, to, ' ').trim();
+        if (!text) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const task = addTask(date, 'first', text);
+        requestAnimationFrame(() => document.querySelector(`[data-id="${task.id}"]`)?.scrollIntoView({ block: 'nearest' }));
+      }}
       onMouseDown={e => {
         if (e.target !== e.currentTarget) return;
         e.preventDefault();

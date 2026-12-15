@@ -4,7 +4,7 @@ import { setMode, setRemote } from '../../app/sync';
 import { openUrl } from '../open';
 import { Seg } from './Git';
 import { Head } from './Today';
-import { cx } from '../bits';
+import { cx, Icon } from '../bits';
 
 const isTauri = () => '__TAURI_INTERNALS__' in window;
 
@@ -25,7 +25,7 @@ export function SettingsPage() {
   };
   return (
     <>
-      <Head title={L('设置', 'Settings')} sub="Inkday 1.0.0" />
+      <Head title={L('设置', 'Settings')} sub="Inkday 2.0.0" />
       <div className="settings">
         <section className="set-row" data-enter="">
           <div className="set-l"><b>{L('语言', 'Language')}</b><small>{L('界面与新日记的标题', 'Interface and headings of new days')}</small></div>
@@ -50,7 +50,7 @@ export function SettingsPage() {
         <section className="set-row stack" data-enter="">
           <div className="set-l"><b>{L('远端仓库', 'Remote')}</b><small>{L('GitHub、Gitea 或任何 Git 服务器；用你电脑上已有的 SSH 钥匙', 'GitHub, Gitea or any Git server, using the SSH keys already on this Mac')}</small></div>
           <div className="g-remote">
-            <i className="mgc_link_line" />
+            <Icon n="link" />
             <input value={remote} onChange={e => setRemoteVal(e.target.value)} placeholder="git@github.com:you/journal.git" spellCheck={false} disabled={!S.backend}
               onKeyDown={e => { if (e.key === 'Enter') void setRemote(remote.trim() || null); }} />
             <button className="btn ghost" disabled={remote.trim() === (s.sync.remote ?? '')} onClick={() => void setRemote(remote.trim() || null)}>{remote.trim() ? L('保存', 'Save') : L('断开', 'Disconnect')}</button>
@@ -59,13 +59,13 @@ export function SettingsPage() {
         <section className="set-row stack" data-enter="">
           <div className="set-l"><b>{L('日记库', 'Vault')}</b><small className="mono">{s.vaultPath ?? '—'}</small></div>
           <div className="set-acts">
-            {isTauri() && <button className="btn ghost" onClick={() => void reveal()}><i className="mgc_folder_open_line" />{L('在访达中显示', 'Show in Finder')}</button>}
-            {isTauri() && <button className="btn ghost" onClick={() => void change()}><i className="mgc_transfer_line" />{L('换一个文件夹', 'Choose another folder')}</button>}
+            {isTauri() && s.backend?.kind === 'tauri' && <button className="btn ghost" onClick={() => void reveal()}><Icon n="folder-open" />{L('在访达中显示', 'Show in Finder')}</button>}
+            {isTauri() && <button className="btn ghost" onClick={() => void change()}><Icon n="transfer" />{L('换一个文件夹', 'Choose another folder')}</button>}
           </div>
         </section>
         <section className="set-row about" data-enter="">
-          <div className="set-l"><b>Inkday 1.0.0</b><small>{L('MIT 开源 · 你的日记只是一堆 Markdown 文件', 'MIT licensed · your journal is just Markdown files')}</small></div>
-          <button className="btn ghost" onClick={() => void openUrl('https://github.com/674019130/inkday')}><i className="mgc_github_line" />GitHub</button>
+          <div className="set-l"><b>Inkday 2.0.0</b><small>{L('日记以 Markdown 文件保存（MIT 开源）', 'Markdown journals (MIT license)')}</small></div>
+          <button className="btn ghost" onClick={() => void openUrl('https://github.com/674019130/inkday')}><Icon n="github" />GitHub</button>
         </section>
       </div>
     </>

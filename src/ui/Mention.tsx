@@ -7,7 +7,7 @@ import type { EditorView } from 'prosemirror-view';
 import { mentionsOf } from '../core/derive';
 import { S, L } from '../app/store';
 import { addPerson } from '../app/actions';
-import { Avatar, cx, vars } from './bits';
+import { Avatar, cx, vars, Icon } from './bits';
 import { toast } from './toast';
 import { $ } from './fx';
 
@@ -42,7 +42,7 @@ export function pickPerson(view: EditorView, from: number, to: number, x: MItem)
   if (x.create) {
     const p = addPerson(x.create);
     name = p.name;
-    toast({ type: 'ok', icon: 'mgc_user_add', title: L(`已新建联系人 · ${name}`, `New contact · ${name}`), sub: L('拖一张照片到头像上就能换掉字母', 'Drop a photo on the avatar to replace the letter') });
+    toast({ type: 'ok', icon: 'user-add', title: L(`已新建联系人 · ${name}`, `New contact · ${name}`), sub: L('拖一张照片到头像上就能换掉字母', 'Drop a photo on the avatar to replace the letter') });
   } else {
     name = S.vault.people.find(p => p.id === x.id)?.name ?? '';
   }
@@ -146,7 +146,7 @@ function MentionPop({ at, i, items, onPick }: { at: Anchor; i: number; items: MI
           </button>
         ) : (
           <button key="new" className={cx('opt new', j === i && 'is-on')} style={vars({ '--i': j })} onClick={() => onPick(x)}>
-            <span className="plus-av"><i className="mgc_user_add_line" /></span><b>{L(`新建「${x.create}」`, `New “${x.create}”`)}</b>
+            <span className="plus-av"><Icon n="user-add" /></span><b>{L(`新建「${x.create}」`, `New “${x.create}”`)}</b>
           </button>
         );
       }) : <div className="m-none">{L('没有叫这个名字的人', 'Nobody by that name')}</div>}

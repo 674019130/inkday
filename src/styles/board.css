@@ -1,0 +1,28 @@
+/* Board: three open columns; cards are separated by space, not boxes. */
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; align-items: start; }
+.col { min-height: 320px; }
+.col-h { display: flex; align-items: center; gap: 7px; height: 44px; margin-bottom: 4px; padding: 0 2px; font: 650 15px/1 var(--font); }
+.col-h i { font-size: 15px; color: var(--ink-3); }
+.st-col-1 .col-h i { color: var(--accent-soft); }
+.st-col-2 .col-h i { color: oklch(0.74 0.14 150); }
+.col-h .num { margin-left: auto; font: 500 12px/1 var(--font); color: var(--ink-3); }
+.col-body { display: flex; flex-direction: column; gap: 2px; margin: 0 -10px; }
+
+.card {
+  --lh: 21px;
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 10px;
+  font: 400 14.5px/21px var(--font);
+  transition: box-shadow var(--d2) var(--ease), translate var(--d2) var(--ease);
+}
+.card:hover { background: var(--light); }
+.card.is-focus { background: var(--light-on); }
+.card .box { --s: 16px; }
+.card .body { flex: 1; min-width: 0; }
+.card-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 500 11px/1 var(--font); color: var(--ink-3); }
+.dot-1, .dot-2 { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.dot-2 { background: var(--ink-4); }
+
+.col-empty { display: grid; place-items: center; height: 96px; border-radius: 14px; font-size: 22px; color: var(--ink-4); }
+.col-more { display: grid; place-items: center; height: 32px; border-radius: 12px; font: 500 12px/1 var(--font); color: var(--ink-3); }
+.col-more:hover { color: var(--ink); }

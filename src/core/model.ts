@@ -20,6 +20,7 @@ export interface TaskFmt {
 }
 
 export interface Task {
+  forwarded?: string;
   id: string;
   st: St;
   /** Raw markdown after the checkbox, e.g. "和 @Leo 过一遍 Q1 计划 14:00". */

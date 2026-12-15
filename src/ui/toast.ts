@@ -1,9 +1,10 @@
 /* Toast stack. Imperative so a toast can morph in place (spinner → result) without remounting. */
 import { $ } from './fx';
+import { iconEl, type IconName } from './icons';
 
 export interface ToastOpts {
   type?: 'info' | 'ok' | 'warn' | 'bad';
-  icon?: string;
+  icon?: IconName;
   spin?: boolean;
   title: string;
   sub?: string;
@@ -28,7 +29,7 @@ function fill(t: Item) {
   host.style.setProperty('--life', (o.life ?? 4200) + 'ms');
   host.replaceChildren();
   const ic = el('span', 't-ic');
-  ic.append(o.spin ? el('i', 'spin') : el('i', `${o.icon || 'mgc_information'}_fill`));
+  ic.append(o.spin ? el('i', 'spin') : iconEl(o.icon || 'info', { solid: true, className: 'draw' }));
   const msg = el('span', 't-msg');
   msg.append(el('span', undefined, o.title));
   if (o.sub || o.code) {

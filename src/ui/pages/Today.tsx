@@ -4,10 +4,11 @@ import { allTasks, dayProgress, heatStats, heatVal } from '../../core/derive';
 import { addDays, dayNum, fmtMonthDay, fmtWeekday, toDate } from '../../core/dates';
 import { S, L, emit, useApp } from '../../app/store';
 import { carryOver, carryable, go, plainOf, setStatus, toggleHeat } from '../../app/actions';
-import { Pie, cx, vars } from '../bits';
+import { Pie, cx, vars, Icon } from '../bits';
 import { AddInput, TaskRow } from '../Task';
 import { Say } from '../Say';
 import { NotesEditor } from '../Notes';
+import { Footnotes } from './Records';
 import { Rain } from '../Rain';
 
 export function Head({ title, sub, right }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode }) {
@@ -24,19 +25,19 @@ function WeekStrip() {
   const lang = S.settings.lang;
   const near = Math.abs(toDate(ui.day).getTime() - toDate(today).getTime()) <= 3 * 864e5;
   const base = near ? today : ui.day;
-  const strip = Array.from({ length: 7 }, (_, i) => addDays(base, i - (near ? 5 : 3)));
+  const strip = Array.from({ length: 7 }, (_, i) => addDays(base, i - 3));
   return (
     <div className="week">
       {strip.map(k => {
         const d = vault.days[k];
         const has = !!d && allTasks(d).length > 0;
         return (
-          <button key={k} className={cx(k === ui.day && 'is-sel', k === today && 'is-today', !has && 'gap')} data-day={k} data-tip={`${fmtWeekday(k, lang)} · ${fmtMonthDay(k, lang)}`} onClick={() => go('today', { day: k })}>
+          <button key={k} className={cx(k === ui.day && 'is-sel', k === today && 'is-today', !has && 'gap')} data-day={k} data-tip={`${fmtWeekday(k, lang)} ${fmtMonthDay(k, lang)}${has ? L(`，进度 ${Math.round(dayProgress(d)*100)}%`, `, progress ${Math.round(dayProgress(d)*100)}%`) : ""}`} onClick={() => go('today', { day: k })}>
             <span>{dayNum(k)}</span><Pie p={has ? dayProgress(d) : 0} />
           </button>
         );
       })}
-      <button className={cx('wk-more', ui.heat && 'on')} data-tip={ui.heat ? L('收起', 'Fold') : L('展开半年', 'Unfold half a year')} data-kbd="Y" onClick={() => toggleHeat()}><i className="mgc_down_line" /></button>
+      <button className={cx('wk-more', ui.heat && 'on')} data-tip={ui.heat ? L('收起', 'Fold') : L('展开半年', 'Unfold half a year')} data-kbd="Y" onClick={() => toggleHeat()}><Icon n="chevron-down" /></button>
     </div>
   );
 }
@@ -119,7 +120,6 @@ function Heat() {
 /* ---------- sky ---------- */
 const WIRE = [34, 74, 26];
 const wireY = (x: number) => { const t = x / 100; return (1 - t) ** 2 * WIRE[0] + 2 * (1 - t) * t * WIRE[1] + t * t * WIRE[2]; };
-const TIES = ['#4fa3d9', '#f0b64a', '#e8798a'];
 const GLORY = ['#2d6bff', '#e6397f', '#8a4dff'];
 const lobes = (cx0: number, cy: number, R: number) => {
   let d = '';
@@ -133,8 +133,8 @@ const lobes = (cx0: number, cy: number, R: number) => {
 const rays = (cx0: number, cy: number, R: number) => [0, 1, 2, 3, 4].map(k => { const a = ((k * 72 - 90) * Math.PI) / 180; return `M${cx0} ${cy}L${(cx0 + Math.cos(a) * R).toFixed(1)} ${(cy + Math.sin(a) * R).toFixed(1)}`; }).join('');
 const PETAL = lobes(24, 38, 15), STAR = rays(24, 38, 13);
 
-const Teru = ({ i }: { i: number }) => (
-  <svg className="teru" viewBox="0 0 40 66" style={vars({ '--tie': TIES[i % 3] })}>
+const Teru = () => (
+  <svg className="teru" viewBox="0 0 40 66">
     <path className="str" d="M20 0V12" />
     <path className="cloth" d="M11.5 29C9 39 7 49 4 58q5-3 8 1 4-4 8 1 4-5 8-1 3-4 8-1c-3-9-5-19-7.5-29z" />
     <circle className="head" cx="20" cy="22" r="11" />
@@ -153,22 +153,39 @@ const Glory = ({ i }: { i: number }) => (
   </svg>
 );
 
+const NightLight = ({ paper }: { paper: boolean }) => (
+  <svg className="night-light" viewBox="0 0 36 74" aria-hidden="true">
+    <path d="M18 0V20" stroke="currentColor" strokeWidth=".8" />
+    {paper ? <>
+      <path d="M18 47V59m-2-6v8m4-8v8" stroke="currentColor" />
+      <rect className="lit" x="6" y="20" width="24" height="28" rx="10" />
+      <path d="M8 26h20M6 31h24M6 36h24M8 41h20M12 20h12M12 48h12" stroke="var(--canvas)" opacity=".45" />
+      <path d="M13 19h10M13 49h10" stroke="currentColor" strokeWidth="3" />
+    </> : <>
+      <path className="lit" d="M18 18Q20 31 30 33Q20 35 18 48Q16 35 6 33Q16 31 18 18Z" />
+      <circle cx="18" cy="54" r="1.5" fill="currentColor" />
+    </>}
+  </svg>
+);
+
 function Sky({ first }: { first: Task[] }) {
   const pal = S.settings.pal;
   if (pal === 'base') return null;
-  const F = first.slice(0, 3), done = F.filter(t => t.st === 2).length;
+  const F = first.slice(0, 3), done = first.filter(t => t.st === 2).length;
   const xs = [[], [72], [62, 80], [55, 69, 83]][F.length];
+  const stars = [[], [52], [42, 55], [33, 45, 57]][F.length];
   const Draw = pal === 'rain' ? Teru : Glory;
   return (
-    <div className={cx('sky', F.length > 0 && done === F.length && 'clear')} style={vars({ '--clear': F.length ? done / F.length : 0 })} data-enter="">
-      <i className="sky-a" /><i className="sky-b" />{pal === 'rain' && <Rain amount={F.length ? 1 - done / F.length : 1} />}<i className="rays" />
+    <div className={cx('sky', F.length > 0 && done === first.length && 'clear')} style={vars({ '--clear': F.length ? done / first.length : 0 })} data-enter="">
+      {pal === 'rain' && <Rain amount={F.length ? 1 - done / first.length : 1} />}<i className="rays" />
       <svg className="sky-line" viewBox="0 0 100 230" preserveAspectRatio="none">
         <path className={pal === 'rain' ? 'wire' : 'vine'} d={`M0 ${WIRE[0]}Q50 ${WIRE[1]} 100 ${WIRE[2]}`} />
       </svg>
       {F.map((t, i) => (
-        <button key={t.id} className={`charm st-${t.st}`} data-tid={t.id} data-tip={plainOf(t)} style={vars({ '--x': `${xs[i]}%`, '--y': `${wireY(xs[i]).toFixed(1)}px`, '--i': i })}
-          onClick={() => setStatus(t.id, t.st === 2 ? 0 : 2)}>
+        <button key={t.id} className={`charm st-${t.st}`} data-tid={t.id} aria-label={plainOf(t)} aria-pressed={t.st === 2} data-tip={plainOf(t)} style={vars({ '--x': `${xs[i]}%`, '--y': `${wireY(xs[i]) / 2.3}%`, '--i': i, '--star-x': `${stars[i]}%`, '--star-y': `${wireY(stars[i]) / 4.6}%` })}
+          disabled={!!t.forwarded} onClick={() => setStatus(t.id, t.st === 2 ? 0 : 2)}>
           <Draw i={i} />
+          <NightLight paper={pal === 'rain'} />
         </button>
       ))}
     </div>
@@ -178,19 +195,23 @@ function Sky({ first }: { first: Task[] }) {
 /* ---------- page ---------- */
 function Block({ sec, label, list, date }: { sec: SecKey; label: string; list: Task[]; date: string }) {
   const adding = S.ui.adding?.sec === sec && S.ui.adding.date === date;
+  if (!list.length && !adding) return (
+    <button className="quiet-add" data-sec={sec} onClick={() => { S.ui.adding = { sec, date }; emit(); }}>
+      <Icon n="add" />{sec === 'first' ? L('重点任务', 'Priority task') : L('任务', 'Task')}
+    </button>
+  );
   const allDone = sec === 'first' && list.length > 0 && list.every(t => t.st === 2);
   const open = () => { S.ui.adding = { sec, date }; emit(); };
   return (
     <section className={cx('block dcard', sec, allDone && 'all-done')} data-enter="" data-sec={sec}>
-      <h2 className="sec-label">{label}{sec === 'first' && <i className="mgc_check_circle_fill done-mark" />}</h2>
+      <h2 className="sec-label">{label}{sec === 'first' && <Icon n="check-circle" solid className="done-mark" />}{list.length > 0 && <span className="sec-count num">{list.filter(t => t.st === 2).length}/{list.length}</span>}</h2>
       <ul className={`tasks ${sec}`} data-sec={sec}>
         {list.map(t => <TaskRow key={t.id} t={t} date={date} />)}
         {adding && <AddInput date={date} sec={sec} onClose={() => { S.ui.adding = null; emit(); }} />}
       </ul>
-      <footer className="card-f">
-        <button className="add-row" onClick={open}><span className="plus"><i className="mgc_add_line" /></span>{L('新的一件', 'Add one')}</button>
-        <span className="sec-count num">{list.filter(t => t.st === 2).length}/{list.length}</span>
-      </footer>
+      {!adding && <footer className="card-f">
+        <button className="add-row" onClick={open}><span className="plus"><Icon n="add" /></span>{L('新的一件', 'Add one')}</button>
+      </footer>}
     </section>
   );
 }
@@ -205,12 +226,12 @@ export function TodayPage() {
   const isFuture = k > today;
   const streak = heatStats(s.vault, today).streak.length;
   const empty = !first.length && !second.length && !d?.notes.trim() && !ui.adding;
-  const carry = empty && k >= today ? carryable(k) : null;
+  const carry = k === today ? carryable(k) : [];
   const sub = (
     <>
-      {fmtWeekday(k, lang)}{k === today && L(' · 今天', ' · Today')}
+      {fmtWeekday(k, lang)}{k === today && L('，今天', ', Today')}
       {k === today && streak >= 3 && (
-        <> <button className="streak" data-tip={L('连续写日记的天数', 'Days written in a row')} onClick={() => toggleHeat()}><i className="mgc_fire_fill" /><b className="n">{streak}</b>{L(' 天', streak > 1 ? ' days' : ' day')}</button></>
+        <> <button className="streak" data-tip={L('连续写日记的天数', 'Days written in a row')} onClick={() => toggleHeat()}><Icon n="fire" solid /><b className="n">{streak}</b>{L(' 天', streak > 1 ? ' days' : ' day')}</button></>
       )}
     </>
   );
@@ -219,25 +240,27 @@ export function TodayPage() {
       <Sky first={first} />
       <Head title={fmtMonthDay(k, lang)} sub={sub} right={<WeekStrip />} />
       <Heat />
+      {carry.length > 0 && <details className="backlog" key={k}>
+        <summary>{L(`之前还有 ${carry.length} 件未完成`, `${carry.length} unfinished from earlier days`)}</summary>
+        {carry.map(x => <button key={x.t.id} onClick={() => carryOver(k, x.t.id)}>
+          <time>{x.k}</time><span>{plainOf(x.t)}</span><strong>{L('带到今天', 'Bring to today')}</strong>
+        </button>)}
+      </details>}
       {empty ? (
         <div className="empty" data-enter="">
-          <div className="art"><i className={`mgc_${isFuture ? 'sunrise' : 'moon_stars'}_line`} /></div>
+          <div className="art"><Icon n={isFuture ? 'sunrise' : 'moon-stars'} className="draw" /></div>
           <div className="hint"><kbd>N</kbd>{isFuture ? L('写下这天最重要的事', 'Write what matters most that day') : L('写下这天最重要的事', 'Write what matters most today')}</div>
-          {carry && carry.open.length > 0 && (
-            <button className="btn ghost carry-btn" onClick={() => carryOver(k)}>
-              <i className="mgc_corner_down_left_line" />{L(`把 ${fmtMonthDay(carry.from, 'zh')} 没做完的 ${carry.open.length} 件带过来`, `Bring over ${carry.open.length} unfinished from ${fmtMonthDay(carry.from, 'en')}`)}
-            </button>
-          )}
           <NotesEditor date={k} empty />
         </div>
       ) : (
         <>
           <Say k={'day:' + k} />
           <Block sec="first" label={L('最重要的事', 'Most important')} list={first} date={k} />
-          <Block sec="second" label={L('次重要的事', 'Also')} list={second} date={k} />
+          <Block sec="second" label={L('其他任务', 'Other tasks')} list={second} date={k} />
           <section className="block dcard notes" data-enter="">
             <h2 className="sec-label">{L('随记', 'Notes')}</h2>
             <NotesEditor date={k} />
+            <Footnotes date={k}/>
           </section>
         </>
       )}

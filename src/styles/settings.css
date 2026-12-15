@@ -1,0 +1,34 @@
+/* Settings: plain rows, a weather palette picker and the remote field. */
+.settings { display: flex; flex-direction: column; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; box-shadow: inset 0 -0.5px 0 var(--hair); }
+.set-row:last-child { box-shadow: none; }
+.set-row.stack { flex-direction: column; align-items: stretch; gap: 14px; }
+.set-l { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.set-l b { font: 600 15px/20px var(--font); }
+.set-l small { font: var(--t-small); color: var(--ink-3); overflow-wrap: anywhere; }
+.set-acts { display: flex; gap: 6px; margin-left: -10px; }
+.set-row.about .set-l b { font-weight: 500; color: var(--ink-2); }
+
+.pal-pick { display: flex; gap: 4px; }
+.pal-pick button {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px;
+  font: 500 13px/1 var(--font); color: var(--ink-2);
+  transition: color var(--d1) var(--ease), background-color var(--d2) var(--ease), scale var(--d1) var(--ease);
+}
+.pal-pick button:hover { color: var(--ink); }
+.pal-pick button:active { scale: 0.95; }
+.pal-pick button.on { color: var(--ink); background: var(--fill-2); }
+.pal-pick i { width: 14px; height: 14px; border-radius: 50%; background: #2f6bdf; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); transition: scale var(--d3) var(--ease-emph); }
+.pal-pick button.on i { scale: 1.15; }
+.pal-pick [data-pal="summer"] i { background: conic-gradient(#1f6fff 0 50%, #ffb627 0 75%, #ec3326 0); }
+.pal-pick [data-pal="rain"] i { background: conic-gradient(#96bdd6 0 50%, #3f97cc 0 75%, #f2bf45 0); }
+
+.g-remote { display: flex; align-items: center; gap: 10px; height: 40px; color: var(--ink-3); }
+.g-remote > i { font-size: 16px; }
+.g-remote input {
+  flex: 1; min-width: 0; height: 36px; border: 0; background: none;
+  font: 400 13px/1 var(--mono); color: var(--ink); caret-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--hair); transition: box-shadow var(--d2) var(--ease);
+}
+.g-remote input:focus { box-shadow: inset 0 -1.5px 0 var(--accent); }
+.g-remote input::placeholder { color: var(--ink-4); }

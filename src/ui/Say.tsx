@@ -1,14 +1,17 @@
+import { timeline } from '../core/journalIndex';
+import { useRecords } from '../app/records';
+import type { Entry } from '../core/records';
 /* One-sentence summaries. Glue words stay light; only the facts are dark, and every fact can be pressed.
    At most three facts so the sentence never runs past two lines. */
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { allTasks, heatStats, mentionsOf, nextBirthday, projData, shopItems } from '../core/derive';
+import { allTasks, heatStats, nextBirthday, projData, shopItems } from '../core/derive';
 import { addDays, fmtMonthDay, fmtWeekday } from '../core/dates';
 import { tokenize } from '../core/inline';
 import { S, L, personOf } from '../app/store';
 import { go, jumpList, lex, setFocus } from '../app/actions';
 import { $, ping, roll } from './fx';
 import { Proj, Who, Work } from './Tok';
-import { cx } from './bits';
+import { cx, Icon } from './bits';
 
 function Num({ v, k }: { v: number; k: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -63,7 +66,8 @@ function sayDay(k: string): Said | null {
     if (F.length) {
       shape = fd === F.length ? 'all' : fd ? 'some' : fi ? 'doing' : 'zero';
       facts.push(
-        fd === F.length ? <>{L('最重要的 ', 'the ')}<Num v={F.length} k="fl" />{L(' 件，', ' that matter most are ')}<Sv on={go1} cheer>{L('都做完了', 'all done')}</Sv></>
+        F.length === 1 ? <Sv on={go1} cheer={fd === 1}>{fd ? L('最重要的事完成了', 'Your top priority is done') : fi ? L('最重要的事正在进行中', 'Your top priority is underway') : L('专注这一件事', 'Focus on one thing')}</Sv>
+        : fd === F.length ? <>{L('最重要的 ', 'the ')}<Num v={F.length} k="fl" />{L(' 件，', ' that matter most are ')}<Sv on={go1} cheer>{L('都做完了', 'all done')}</Sv></>
         : fd ? <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', '')}</Sv>{L('做完了 ', '')}<Sv on={go1}><Num v={fd} k="fd" />{L(' 件', ' done')}</Sv>{L('', ' of the ones that matter most')}</>
         : fi ? <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', ' important things, ')}</Sv>{L('，', '')}<Sv on={go1}><Num v={fi} k="fi" />{L(' 件', ' under way')}</Sv>{L('正在做', '')}</>
         : <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', ' important things')}</Sv>{L('都还在等你', ' are waiting')}</>,
@@ -75,7 +79,7 @@ function sayDay(k: string): Said | null {
       const tm = toks.find(x => x.t === 'time')!;
       shape += '+' + ev.id;
       const bare = toks.filter(x => !['time', 'date', 'money', 'carry', 'tag', 'url', 'link'].includes(x.t));
-      facts.push(<><Sv on={() => { setFocus(ev.id); ping($(`#page [data-id="${ev.id}"]`)); }}><i className="mgc_time_line" />{(tm as { v: string }).v}</Sv> {renderBare(bare)}</>);
+      facts.push(<><Sv on={() => { setFocus(ev.id); ping($(`#page [data-id="${ev.id}"]`)); }}><Icon n="time" />{(tm as { v: string }).v}</Sv> {renderBare(bare)}</>);
     }
     const shop = shopItems(S.vault).filter(x => x.st !== 2).length;
     if (shop) { shape += '+shop'; facts.push(<>{L('还有 ', '')}<Sv on={() => jumpList('l-shop')}><Num v={shop} k="shop" />{L(' 件', ' to buy')}</Sv>{L('要买', '')}</>); }
@@ -119,10 +123,10 @@ function sayProj(id: string): Said | null {
   return { shape: o ? 'open' : 'done', facts };
 }
 
-function sayPerson(id: string): Said | null {
+function sayPerson(id: string, rows:Entry[]): Said | null {
   const p = personOf(id);
   if (!p) return null;
-  const ms = mentionsOf(S.vault, p.id), month = ms.filter(m => m.date.slice(0, 7) === S.today.slice(0, 7)).length;
+  const ms = timeline(S.vault,p,rows), month = ms.filter(m => m.date.slice(0, 7) === S.today.slice(0, 7)).length;
   const facts: ReactNode[] = [month
     ? <>{L(`这个月写到 ${p.name} `, 'mentioned ')}<Sv on={toSel('#pp-ms')}><Num v={month} k="m" />{L(' 次', month > 1 ? ' times' : ' time')}</Sv>{L('', ' this month')}</>
     : <>{L(`这个月还没写到 ${p.name}`, 'not mentioned this month')}</>];
@@ -158,15 +162,16 @@ function sayHeat(): Said {
 }
 
 export function Say({ k }: { k: string }) {
+  const {rows}=useRecords();
   const i = k.indexOf(':'), kind = k.slice(0, i), id = k.slice(i + 1);
-  const s = kind === 'day' ? sayDay(id) : kind === 'proj' ? sayProj(id) : kind === 'person' ? sayPerson(id) : kind === 'heat' ? sayHeat() : null;
+  const s = kind === 'day' ? sayDay(id) : kind === 'proj' ? sayProj(id) : kind === 'person' ? sayPerson(id,rows) : kind === 'heat' ? sayHeat() : null;
   const ref = useRef<HTMLParagraphElement>(null);
   const prev = useRef<string | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !s) return;
     if (prev.current != null && prev.current !== s.shape) {
-      el.animate([{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(4px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
     }
     prev.current = s.shape;
   });

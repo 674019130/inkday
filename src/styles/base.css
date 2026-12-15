@@ -1,0 +1,127 @@
+/* Reset, element defaults, shared keyframes and motion utilities. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  overflow: hidden;
+  font: var(--t-small); color: var(--ink); background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none;
+}
+input, textarea, [contenteditable], .notes-ed, .say, .diff, .mono, code { -webkit-user-select: text; user-select: text; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: default; }
+a { color: inherit; text-decoration: none; cursor: default; }
+ul, ol { list-style: none; }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent); outline-offset: 2px; }
+/* Where you type, the caret is the focus; a ring around words is a form, not a page. */
+:is(input, textarea, [contenteditable]):focus-visible { outline: none; }
+:is(button, summary, a, [tabindex]):focus-visible { outline: 1px solid var(--cue); }
+::selection { background: var(--edge); }
+
+.num { font-family: var(--font); }
+.num, .cnt, .sec-count, kbd, .tok.money { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.ic-code { padding: 1px 5px; border-radius: 6px; font-family: var(--mono); font-size: 0.86em; line-height: 1; background: var(--fill-2); }
+
+/* Icons: inline SVG from ui/icons.ts, sized by font-size and coloured by currentColor. */
+.ico { display: inline-block; flex: none; width: 1em; height: 1em; line-height: 1; vertical-align: -0.125em; }
+.ico svg {
+  display: block; width: 100%; height: 100%; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+.ico .f { fill: currentColor; fill-opacity: 0; transition: fill-opacity var(--d2) var(--ease); }
+.ico.solid .f { fill-opacity: 0.22; }
+.ico .h { fill: currentColor; stroke: none; }
+
+/* Draw-on: each stroke traces itself, one after another, then the tint settles in. */
+.ico.draw svg > * { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: ic-draw 560ms var(--ease-emph) forwards; }
+.ico.draw svg > :nth-child(2) { animation-delay: 120ms; }
+.ico.draw svg > :nth-child(3) { animation-delay: 220ms; }
+.ico.draw svg > :nth-child(n + 4) { animation-delay: 300ms; }
+.ico.draw .f { animation: ic-draw 560ms var(--ease-emph) forwards, ic-tint 360ms 380ms var(--ease) backwards; }
+.ico.draw .h { stroke-dasharray: none; animation: ic-tint 320ms 260ms var(--ease) backwards; }
+@keyframes ic-draw { to { stroke-dashoffset: 0; } }
+@keyframes ic-tint { from { fill-opacity: 0; } }
+
+/* Small motions that say what a button will do. */
+.ico svg { transition: rotate var(--d3) var(--ease-emph), translate var(--d2) var(--ease-emph), scale var(--d2) var(--ease-emph); }
+:is(button, a, [role="button"], .go, .act):hover > .ico[data-i="refresh"] svg { rotate: 180deg; }
+:is(button, a, .go, .act):hover > .ico[data-i="add"] svg { rotate: 90deg; }
+:is(button, a, .side-f, .c-restore):hover > .ico:is([data-i="arrow-right"], [data-i="forward"]) svg { translate: 2px 0; }
+:is(button, a, .c-restore):hover > .ico:is([data-i="undo"], [data-i="history"]) svg { rotate: -40deg; }
+button:hover > .ico[data-i="chevron-left"] svg { translate: -1.5px 0; }
+button:hover > .ico[data-i="chevron-right"] svg { translate: 1.5px 0; }
+button:hover > .ico:is([data-i="settings"]) svg { rotate: 60deg; }
+button:hover > .ico:is([data-i="trash"], [data-i="edit"], [data-i="calendar"], [data-i="calendar-month"]) svg { scale: 1.1; }
+@media (prefers-reduced-motion: reduce) {
+  .ico.draw svg > * { animation: none; stroke-dashoffset: 0; }
+  .ico svg { transition: none; }
+}
+
+kbd {
+  display: inline-grid; place-items: center;
+  min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px;
+  font: 600 10.5px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-2);
+  background: var(--fill-2); box-shadow: inset 0 -0.5px 0 var(--hair);
+}
+.kbd-group { display: inline-flex; gap: 2px; }
+
+.spin {
+  width: 16px; height: 16px; border-radius: 99px;
+  background: conic-gradient(currentColor 0.3turn, transparent 0);
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+          mask: radial-gradient(circle closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: turn 0.9s linear infinite;
+}
+
+/* progress ring used by the week strip, the sidebar and counts */
+.pie {
+  --c: var(--ink-3); --s: 12px;
+  flex: none; width: var(--s); height: var(--s); border-radius: 50%;
+  box-shadow: inset 0 0 0 1.25px var(--c);
+  background: conic-gradient(var(--c) calc(var(--p) * 1turn), transparent 0);
+  -webkit-mask: radial-gradient(circle closest-side, #000 calc(100% - 2.6px), transparent calc(100% - 2.4px) calc(100% - 1.4px), #000 calc(100% - 1.2px));
+          mask: radial-gradient(circle closest-side, #000 calc(100% - 2.6px), transparent calc(100% - 2.4px) calc(100% - 1.4px), #000 calc(100% - 1.2px));
+  transition: --p var(--d4) var(--ease-emph), scale var(--d2) var(--ease);
+}
+.pie.full { --c: var(--accent); -webkit-mask: none; mask: none; box-shadow: none; scale: 0.84; }
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* ---------- motion ---------- */
+@keyframes turn { to { rotate: 1turn; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes enter { from { opacity: 0; translate: 0 8px; } }
+@keyframes reading-in { from { opacity: 0; translate: 0 3px; } }
+@keyframes reading-next { from { opacity: 0; translate: 7px 0; } }
+@keyframes reading-prev { from { opacity: 0; translate: -7px 0; } }
+@keyframes born { from { opacity: 0; translate: 0 -6px; scale: 0.99; } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 35%, transparent); } 60% { box-shadow: 0 0 0 5px transparent; } }
+@keyframes m-pop { from { opacity: 0; translate: 0 6px; scale: 0.82; } }
+@keyframes m-av { from { scale: 0.2; opacity: 0; } }
+@keyframes av-in { from { scale: 0.6; opacity: 0; } }
+@keyframes shake { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -2.5px 0; } 80% { translate: 1.5px 0; } }
+@keyframes morph { 0% { scale: 0.985; } 50% { scale: 1.015; } 100% { scale: 1; } }
+@keyframes flash { from { background-color: color-mix(in oklab, var(--accent) 16%, transparent); } to { background-color: transparent; } }
+@keyframes ping { 0%, 35% { background-color: color-mix(in oklab, var(--accent) 12%, transparent); } }
+
+.booting [data-enter], .page.view-in { animation: reading-in 180ms ease-out; }
+.page.day-swap-next { animation: reading-next 180ms ease-out; }
+.page.day-swap-prev { animation: reading-prev 180ms ease-out; }
+.shake { animation: shake 360ms var(--ease); }
+.morph { animation: morph var(--d3) var(--ease-emph); }
+.flash { animation: flash 1.4s var(--ease); }
+.ping { animation: ping 1s var(--ease) both; }
+.task.born { animation: born var(--d4) var(--ease-emph); }
+.task.removing { opacity: 0; scale: 0.98; padding-block: 0 !important; overflow: hidden; transition: height var(--d2) var(--ease), opacity var(--d1) var(--ease), scale var(--d2) var(--ease), padding var(--d2) var(--ease); }
+.block.removing { opacity: 0; scale: 0.99; padding-block: 0 !important; margin-block: 0 !important; overflow: hidden; transition: height var(--d2) var(--ease), opacity var(--d1) var(--ease), margin var(--d2) var(--ease), scale var(--d2) var(--ease); }
+.growing { overflow: hidden; transition: height 340ms var(--ease-emph), padding 340ms var(--ease-emph); }
+.growing.grow-0 { padding-block: 0 !important; transition: none; }
+.theming, .theming *, .theming *::before, .theming *::after { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: var(--ease); }
+
+[data-still] *, [data-still] *::before, [data-still] *::after { animation-play-state: paused !important; animation-delay: -10s !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

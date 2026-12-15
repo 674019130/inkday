@@ -12,6 +12,7 @@ import type { WorkKind } from '../../core/model';
 import { openUrl } from '../open';
 import { KINDS, tagHue } from '../Tok';
 import { katexNow, loadKatex } from '../math';
+import { iconEl, type IconName } from '../icons';
 
 /** A paragraph that is nothing but `$$…$$` is one rendered block of math. */
 const DISPLAY = /^\s*\$\$([^$]+)\$\$\s*$/;
@@ -60,12 +61,8 @@ const lead = (at: number, cls: string, fill: (el: HTMLElement) => void, key: str
     return el;
   }, { side: 1, key: `${cls}:${key}:${h ?? ''}` });
 
-const icon = (at: number, cls: string, ic: string, h?: number) =>
-  lead(at, cls, el => {
-    const i = document.createElement('i');
-    i.className = ic;
-    el.append(i);
-  }, ic, h);
+const icon = (at: number, cls: string, ic: IconName, h?: number, solid?: boolean) =>
+  lead(at, cls, el => el.append(iconEl(ic, { solid })), ic + (solid ? ':s' : ''), h);
 
 const faces = (at: number, ps: Array<{ name: string; url: string | null }>) =>
   lead(at, ps.length > 1 ? 'who duo' : 'who', el => {
@@ -187,14 +184,14 @@ function build(state: EditorState, today: string, focused: boolean, math: boolea
           /* A game reads as its icon and name; the 《》 come back when the caret does. */
           const game = plain && tk.kind === 'game';
           const qm = game && !near(from, to) ? 'n-off' : 'n-qm';
-          if (game) out.push(icon(from, 'work', `${KINDS.game.icon}_fill`, KINDS.game.h));
+          if (game) out.push(icon(from, 'work', KINDS.game.icon, KINDS.game.h, true));
           out.push(Decoration.inline(from, from + 1, { class: qm }));
           out.push(Decoration.inline(to - 1, to, { class: qm }));
           out.push(Decoration.inline(from, to, { class: 'n-tok n-work', style: `--h:${KINDS[tk.kind].h}`, 'data-work': tk.kind }));
           break;
         }
         case 'place':
-          if (plain) out.push(icon(from, 'work', `${KINDS.place.icon}_fill`, KINDS.place.h));
+          if (plain) out.push(icon(from, 'work', KINDS.place.icon, KINDS.place.h, true));
           out.push(Decoration.inline(from, to, { class: 'n-tok n-work', style: `--h:${KINDS.place.h}`, 'data-work': 'place' }));
           break;
         case 'proj': {
@@ -205,7 +202,7 @@ function build(state: EditorState, today: string, focused: boolean, math: boolea
         }
         case 'url': case 'link': {
           if (plain) {
-            out.push(icon(from, 'link', /github\.com/.test(tk.href) ? 'mgc_github_fill' : 'mgc_link_line'));
+            out.push((/github\.com/.test(tk.href) ? icon(from, 'link', 'github', undefined, true) : icon(from, 'link', 'link')));
             /* Away from the caret a link shows what the rendered line shows: its words, or the address without https://. */
             if (!near(from, to)) {
               if (tk.t === 'link') {
@@ -221,11 +218,11 @@ function build(state: EditorState, today: string, focused: boolean, math: boolea
           break;
         }
         case 'time':
-          if (plain) out.push(icon(from, hot ? 'time hot' : 'time', 'mgc_time_line'));
+          if (plain) out.push(icon(from, hot ? 'time hot' : 'time', 'time'));
           out.push(Decoration.inline(from, to, { class: hot ? `${META} n-time hot` : `${META} n-time` }));
           break;
         case 'date':
-          if (plain) out.push(icon(from, 'date', 'mgc_calendar_line'));
+          if (plain) out.push(icon(from, 'date', 'calendar'));
           out.push(Decoration.inline(from, to, tk.key ? { class: `${META} n-date`, 'data-day': tk.key } : { class: `${META} n-date` }));
           break;
         case 'money':
@@ -233,7 +230,7 @@ function build(state: EditorState, today: string, focused: boolean, math: boolea
           break;
         case 'carry':
           if (plain) {
-            out.push(icon(from, 'carry', 'mgc_corner_down_left_line'));
+            out.push(icon(from, 'carry', 'enter'));
             out.push(Decoration.inline(from, from + 1, { class: near(from, to) ? 'n-mk' : 'n-off' }));
           }
           out.push(Decoration.inline(from, to, { class: `${META} n-carry` }));

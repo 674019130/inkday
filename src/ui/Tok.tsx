@@ -4,16 +4,17 @@ import type { WorkKind } from '../core/model';
 import { tokenize, type Tok } from '../core/inline';
 import { S, L, personOf, projOf } from '../app/store';
 import { go, jumpList, lex, openPerson } from '../app/actions';
-import { Avatar, vars } from './bits';
+import { Avatar, vars, Icon } from './bits';
 import { openUrl } from './open';
+import type { IconName } from './icons';
 import { Math as TeX } from './math';
 
-export const KINDS: Record<WorkKind | 'place', { h: number; icon: string }> = {
-  book: { h: 70, icon: 'mgc_book_2' },
-  film: { h: 350, icon: 'mgc_clapperboard' },
-  music: { h: 295, icon: 'mgc_disc' },
-  game: { h: 120, icon: 'mgc_game_2' },
-  place: { h: 160, icon: 'mgc_location' },
+export const KINDS: Record<WorkKind | 'place', { h: number; icon: IconName }> = {
+  book: { h: 70, icon: 'book' },
+  film: { h: 350, icon: 'film' },
+  music: { h: 295, icon: 'disc' },
+  game: { h: 120, icon: 'game' },
+  place: { h: 160, icon: 'place' },
 };
 
 const stop = (fn: () => void) => (e: { stopPropagation(): void }) => { e.stopPropagation(); fn(); };
@@ -43,7 +44,7 @@ export function Work({ v, kind }: { v: string; kind: WorkKind | 'place' }) {
   const open = () => { if (kind !== 'place') S.ui.workKind = kind; jumpList(kind === 'place' ? 'l-place' : 'l-works'); };
   return (
     <a className="tok work" data-kind={kind} style={vars({ '--h': k.h })} onClick={stop(open)}>
-      {kind === 'place' || kind === 'game' ? <><i className={`${k.icon}_fill`} />{v}</> : <><span className="qm">《</span>{v}<span className="qm">》</span></>}
+      {kind === 'place' || kind === 'game' ? <><Icon n={k.icon} solid />{v}</> : <><span className="qm">《</span>{v}<span className="qm">》</span></>}
     </a>
   );
 }
@@ -55,14 +56,14 @@ function one(t: Tok, i: number, hotTime: boolean, math: boolean): ReactNode {
     case 'proj': return <Proj key={i} id={t.id} />;
     case 'work': return <Work key={i} v={t.v} kind={t.kind} />;
     case 'place': return <Work key={i} v={t.v} kind="place" />;
-    case 'time': return <span key={i} className={'tok time' + (hotTime ? ' hot' : '')}><i className="mgc_time_line" />{t.v}</span>;
-    case 'date': return <span key={i} className="tok date" onClick={t.key ? stop(() => go('today', { day: t.key! })) : undefined}><i className="mgc_calendar_line" />{t.v}</span>;
+    case 'time': return <span key={i} className={'tok time' + (hotTime ? ' hot' : '')}><Icon n="time" />{t.v}</span>;
+    case 'date': return <span key={i} className="tok date" onClick={t.key ? stop(() => go('today', { day: t.key! })) : undefined}><Icon n="calendar" />{t.v}</span>;
     case 'money': return <span key={i} className="tok money">{t.v}</span>;
-    case 'carry': return <span key={i} className="tok carry" data-tip={L(`从 ${t.v} 带过来`, `Carried over from ${t.v}`)}><i className="mgc_corner_down_left_line" />{t.v}</span>;
+    case 'carry': return <span key={i} className="tok carry" data-tip={L(`从 ${t.v} 带过来`, `Carried over from ${t.v}`)}><Icon n="enter" />{t.v}</span>;
     case 'url':
     case 'link': {
       const gh = /github\.com/.test(t.href);
-      return <a key={i} className="tok link" data-tip={t.href} onClick={stop(() => openUrl(t.href))}><i className={gh ? 'mgc_github_fill' : 'mgc_link_line'} />{t.t === 'url' ? t.v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : t.v}</a>;
+      return <a key={i} className="tok link" data-tip={t.href} onClick={stop(() => openUrl(t.href))}><Icon n={gh ? 'github' : 'link'} solid={gh} />{t.t === 'url' ? t.v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : t.v}</a>;
     }
     case 'math': return math ? <TeX key={i} src={t.v} /> : <Fragment key={i}>${t.v}$</Fragment>;
     case 'bold': return <strong key={i}>{t.v}</strong>;

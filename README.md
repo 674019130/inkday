@@ -61,7 +61,7 @@ pushes for you. Nothing leaves your Mac unless you point it at a remote.
 
 ## Install
 
-1. Download `Inkday_1.0.0_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
+1. Download `Inkday_2.0.0_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
 2. Open it and drag **Inkday** into **Applications**.
 3. The app is not notarized yet, so the first launch needs one extra step. Either right-click Inkday in Applications and
    choose **Open**, or run:
@@ -125,6 +125,10 @@ npm run tauri dev       # run the app
 npm run tauri build     # build Inkday.app and a .dmg
 ```
 
+Release builds also bundle the on-device recognizer that finds people, times and places in plain sentences.
+It is built from a local model workspace (`ml/`) that is not in this repository, so `npm run release:mac` only works
+where that workspace exists. Builds without it, and Intel Macs, fall back to the rule-based recognizer.
+
 `npm run dev` starts only the web UI on http://localhost:5199 with an in-memory sample journal, which is handy for UI work.
 
 Checks:
@@ -146,12 +150,11 @@ src-tauri       Rust: vault files, file watching, Git
 
 ## Roadmap
 
-- **1.1**: recognize people, times and places in plain sentences without `@` (on-device model, see
+- Run the recognizer natively instead of as a bundled helper, so Intel Macs get it too (see
   [docs/ML_HANDOFF_1.1.md](docs/ML_HANDOFF_1.1.md))
-- A wider sky for the weather themes
 - Notarized builds
 
 ## License
 
-[MIT](LICENSE). Icons from [MingCute](https://github.com/Richard9394/MingCute) (Apache 2.0). Math rendering by
+[MIT](LICENSE). Icons are drawn for Inkday and ship under the same license. Math rendering by
 [KaTeX](https://katex.org) (MIT).

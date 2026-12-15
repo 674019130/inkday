@@ -1,10 +1,11 @@
+import { useRecords } from '../../app/records';
+import { timeline } from '../../core/journalIndex';
 import { useRef, useState } from 'react';
 import type { Person } from '../../core/model';
-import { mentionsOf } from '../../core/derive';
 import { fmtShort } from '../../core/dates';
 import { S, L, emit, useApp } from '../../app/store';
 import { addPerson, go, setAvatar, updatePerson } from '../../app/actions';
-import { Avatar, cx } from '../bits';
+import { Avatar, cx, Icon } from '../bits';
 import { Line } from '../Tok';
 import { Say } from '../Say';
 import { Head } from './Today';
@@ -64,7 +65,7 @@ function Kv({ p, f, label }: { p: Person; f: Field; label: string }) {
 }
 
 function Detail({ p }: { p: Person }) {
-  const ms = mentionsOf(S.vault, p.id);
+  const ms = timeline(S.vault,p,useRecords().rows);
   const [over, setOver] = useState(false);
   const [noteEdit, setNoteEdit] = useState<number | null | false>(false);
   const file = useRef<HTMLInputElement>(null);
@@ -74,7 +75,7 @@ function Detail({ p }: { p: Person }) {
         onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={e => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) void setAvatar(p.id, f).then(() => restart($('.pp-detail'), 'flash', 1400)); }}>
         <Avatar p={p} size="xxl" />
-        <span className="pp-av-hint"><i className="mgc_pic_2_line" /></span>
+        <span className="pp-av-hint"><Icon n="image" /></span>
         <input ref={file} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void setAvatar(p.id, f); }} />
       </label>
       <h2 className="pp-name">{p.name}</h2>
@@ -110,16 +111,17 @@ export function PeoplePage() {
   const s = useApp();
   const [adding, setAdding] = useState(false);
   const people = s.vault.people;
+  const {rows}=useRecords();
   const cur = people.find(p => p.id === s.ui.person) ?? people[0];
   const pick = (id: string) => { if (s.ui.person === id) return; s.ui.person = id; emit(); restart($('.pp-detail'), 'swap', 400); };
   return (
     <>
-      <Head title={L('联系人', 'People')} sub={L(`${people.length} 人`, `${people.length} people`)} right={<button className="btn ghost" onClick={() => setAdding(true)}><i className="mgc_user_add_line" />{L('新建', 'New')}</button>} />
+      <Head title={L('联系人', 'People')} sub={L(`${people.length} 人`, `${people.length} people`)} right={<button className="btn ghost" onClick={() => setAdding(true)}><Icon n="user-add" />{L('新建', 'New')}</button>} />
       <div className="people">
         <ul className="pp-list" data-enter="">
           {adding && (
             <li className="pp-row pp-new born">
-              <i className="av xl"><i className="mgc_user_add_line" /></i>
+              <i className="av xl"><Icon n="user-add" /></i>
               <input autoFocus placeholder={L('名字，回车保存', 'Name, ↵ to save')} autoComplete="off" spellCheck={false}
                 onKeyDown={e => {
                   if (e.nativeEvent.isComposing) return;
@@ -143,7 +145,7 @@ export function PeoplePage() {
             <li key={p.id} className={cx('pp-row', p === cur && 'is-on')} data-pid={p.id} onClick={() => pick(p.id)}>
               <Avatar p={p} size="xl" />
               <span className="pp-tx"><b>{p.name}</b><small>{p.org || p.tags.join(' · ') || '—'}</small></span>
-              <span className="num pp-n">{mentionsOf(s.vault, p.id).length || ''}</span>
+              <span className="num pp-n">{timeline(S.vault,p,rows).length || ''}</span>
             </li>
           ))}
         </ul>

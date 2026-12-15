@@ -600,3 +600,51 @@ fn only_web_and_mail_urls_can_be_opened() {
         assert!(crate::system::validate_url(bad).is_err(), "{bad:?}");
     }
 }
+
+#[test]
+fn commit_on_another_remote_branch_still_pushes_to_main() {
+    let r = two_macs();
+    write(&r.a, "journal/2026-01-02.md", "new day");
+    git::commit(&r.a, "day two").unwrap();
+    git::git(&r.a, &["push", "origin", "HEAD:refs/heads/backup"]).unwrap();
+    let result = git::sync(&r.a).unwrap();
+    assert_eq!(result.pushed, 1);
+    assert!(git::sync(&r.b).unwrap().ok);
+    assert_eq!(read(&r.b, "journal/2026-01-02.md"), "new day");
+}
+
+#[test]
+fn mismatched_tracking_branch_does_not_rebase_main() {
+    let r = two_macs();
+    git::git(&r.a, &["push", "origin", "HEAD:refs/heads/backup"]).unwrap();
+    git::git(&r.a, &["branch", "--set-upstream-to=origin/backup"]).unwrap();
+    assert!(git::sync(&r.a).unwrap_err().contains("origin/backup"));
+}
+
+#[test]
+fn divergent_edits_in_different_files_survive_sync() {
+    let r = two_macs();
+    write(&r.a, "journal/2026-01-02.md", "from a");
+    write(&r.b, "journal/2026-01-03.md", "from b");
+    for root in [&r.a, &r.b] {
+        git::commit(root, "new day").unwrap();
+        assert!(git::sync(root).unwrap().ok);
+    }
+    assert!(git::sync(&r.a).unwrap().ok);
+    for root in [&r.a, &r.b] {
+        assert_eq!(read(root, "journal/2026-01-02.md"), "from a");
+        assert_eq!(read(root, "journal/2026-01-03.md"), "from b");
+    }
+}
+
+#[test]
+fn index_lock_keeps_conflict_and_working_copy_intact() {
+    let r = two_macs();
+    conflict(&r);
+    let rel = "journal/2026-01-01.md";
+    let before = read(&r.b, rel);
+    fs::write(r.b.join(".git/index.lock"), "").unwrap();
+    assert!(git::resolve(&r.b, rel, Side::Ours).is_err());
+    assert_eq!(read(&r.b, rel), before);
+    assert!(git::rebase_in_progress(&r.b));
+}

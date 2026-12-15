@@ -1,8 +1,9 @@
+import { agenda, forward } from '../core/planning';
 /* Every user change goes through here: mutate the vault, schedule the file write, record a change for
    the commit message, push an undo step, then let React re-render. */
 import { flushSync } from 'react-dom';
 import type { Person, SecKey, St, Task, WorkKind } from '../core/model';
-import { addDays, fmtWeekday, fmtMonthDay } from '../core/dates';
+import { addDays, fmtMonthDay } from '../core/dates';
 import { emptyDay, isEmptyDay, newTaskId, serializeDay } from '../core/day';
 import {
   dayPath, personPath, slugId, serializePerson, serializeWorks, serializePlaces, serializeProjects,
@@ -13,7 +14,7 @@ import { heatStats, lexicon } from '../core/derive';
 import { S, emit, L, locate, MARK, personOf, type View } from './store';
 import { scheduleSync } from './sync';
 import { toast } from '../ui/toast';
-import { $, $$, afterPaint, collapseOut, flip, growIn, restart, shake } from '../ui/fx';
+import { $, $$, afterPaint, flip, growIn, restart, shake } from '../ui/fx';
 
 export const lex = () => lexicon(S.vault);
 export const plainOf = (t: Task | string) => plainText(typeof t === 'string' ? t : t.text, lex());
@@ -26,7 +27,7 @@ let flushT: ReturnType<typeof setTimeout> | undefined;
 export function touch(path: string) {
   dirty.add(path);
   clearTimeout(flushT);
-  flushT = setTimeout(() => void flush(), 300);
+  flushT = setTimeout(() => void flush().catch(() => { /* reported by writePending */ }), 300);
 }
 
 function fileFor(path: string): string | null {
@@ -47,7 +48,17 @@ function fileFor(path: string): string | null {
   return null;
 }
 
+let writing: Promise<void> | undefined;
 export async function flush() {
+  clearTimeout(flushT);
+  if (writing) await writing;
+  if (!dirty.size) return;
+  writing = writePending().finally(() => { writing = undefined; });
+  await writing;
+}
+
+async function writePending() {
+  let failed = false;
   clearTimeout(flushT);
   const b = S.backend;
   if (!b || !dirty.size) return;
@@ -60,10 +71,12 @@ export async function flush() {
       await b.writeFile(p, content);
       known.add(p);
     } catch (e) {
+      failed = true;
       dirty.add(p);
-      toast({ type: 'bad', icon: 'mgc_warning', title: L('没能保存', 'Could not save'), sub: `${p} · ${String(e)}`, life: 6000 });
+      toast({ type: 'bad', icon: 'warning', title: L('没能保存', 'Could not save'), sub: `${p} · ${String(e)}`, life: 6000 });
     }
   }
+  if (failed) throw new Error(L('部分改动未能保存，已暂停同步', 'Save failed. Sync paused.'));
 }
 export const isDirty = (path: string) => dirty.has(path);
 
@@ -85,7 +98,7 @@ export function runUndo() {
   const u = S.undo.pop();
   if (!u) { shake($('#toolbar')); return; }
   u.fn();
-  toast({ type: 'info', icon: 'mgc_anticlockwise', title: L(`已撤销${u.label}`, `Undid ${u.label.toLowerCase()}`), life: 2400 });
+  toast({ type: 'info', icon: 'undo', title: L(`已撤销${u.label}`, `Undid ${u.label.toLowerCase()}`), life: 2400 });
 }
 
 /* ---------- days ---------- */
@@ -99,7 +112,7 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
   const f = locate(id);
   if (!f) return;
   const t = f.task, old = t.st;
-  if (old === st) return;
+  if (t.forwarded || f.parent?.forwarded || old === st) return;
   const commit = () => {
     t.st = st;
     if (f.parent && f.parent.st === 0 && st > 0) f.parent.st = 1;
@@ -130,11 +143,11 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
   if (allFirst) {
     const n = heatStats(S.vault, S.today).streak.length;
     toast({
-      type: 'ok', icon: 'mgc_sparkles', title: L('最重要的事，都做完了', 'Everything that mattered most is done'),
-      sub: f.date === S.today ? L(`连续第 ${n} 天 · ${first.length} 件`, `day ${n} in a row · ${first.length} things`) : `${fmtMonthDay(f.date, S.settings.lang)} · ${first.length}`,
+      type: 'ok', icon: 'sparkles', title: L('最重要的事，都做完了', 'Everything that mattered most is done'),
+      sub: f.date === S.today ? L(`连续记录 ${n} 天，${first.length} 件`, `${n} days of journaling, ${first.length} things`) : `${fmtMonthDay(f.date, S.settings.lang)} / ${first.length}`,
     });
   } else {
-    toast({ type: 'ok', icon: 'mgc_check_circle', title: `${L('完成', 'Done')} · ${plain}`, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+    toast({ type: 'ok', icon: 'check-circle', title: `${L('完成', 'Done')} · ${plain}`, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
   }
 }
 
@@ -156,14 +169,10 @@ export function addTask(date: string, sec: SecKey, raw: string, parentId?: strin
   record(dayPath(date), t.id, L(`新增「${plainOf(raw)}」`, `Added “${plainOf(raw)}”`));
   afterPaint(() => $(`#page [data-id="${t.id}"]`)?.classList.add('born'));
   undoable(L('新增', 'Add'), () => {
-    const drop = () => {
-      const i = list.indexOf(t);
-      if (i >= 0) list.splice(i, 1);
-      emit();
-      touch(dayPath(date));
-    };
-    const e = $(`#page [data-id="${t.id}"]`);
-    if (e) collapseOut(e, drop); else drop();
+    const i = list.indexOf(t);
+    if (i >= 0) list.splice(i, 1);
+    emit();
+    touch(dayPath(date));
   });
   return t;
 }
@@ -190,83 +199,70 @@ export function removeTask(id: string) {
   const { list, task: t, date } = f;
   const idx = list.indexOf(t);
   const plain = plainOf(t);
-  const done = () => {
-    const i = list.indexOf(t);
-    if (i >= 0) list.splice(i, 1);
-    if (S.ui.focus === id) S.ui.focus = null;
-    emit();
-    record(dayPath(date), id, L(`删除「${plain}」`, `Deleted “${plain}”`));
-  };
-  const el = $(`#page [data-id="${id}"]`);
-  if (el) collapseOut(el, done); else done();
+  list.splice(idx, 1);
+  if (S.ui.focus === id) S.ui.focus = null;
+  emit();
+  record(dayPath(date), id, L(`删除「${plain}」`, `Deleted “${plain}”`));
   undoable(L('删除', 'Delete'), () => {
     list.splice(Math.min(idx, list.length), 0, t);
     emit();
     touch(dayPath(date));
     afterPaint(() => growIn(id));
   });
-  toast({ type: 'bad', icon: 'mgc_delete_2', title: L('已删除', 'Deleted'), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+  toast({ type: 'bad', icon: 'trash', title: L('已删除', 'Deleted'), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
 
 export function moveTomorrow(id: string) {
+  moveToDay(id, addDays(S.today, 1));
+}
+
+export function moveToDay(id: string, nk: string) {
   const f = locate(id);
   if (!f || f.parent) return;
   const { list, task: t, sec, date } = f;
   const idx = list.indexOf(t);
-  const nk = addDays(date, 1);
+  if (date === nk || t.forwarded) return;
   const plain = plainOf(t);
-  const done = () => {
-    list.splice(list.indexOf(t), 1);
-    ensureDay(nk)[sec].unshift(t);
+  list.splice(idx, 1);
+  if (S.ui.focus === id) S.ui.focus = null;
+  ensureDay(nk)[sec].unshift(t);
+  emit();
+  record(dayPath(date), id, L(`移动「${plain}」`, `Moved “${plain}”`));
+  touch(dayPath(nk));
+  undoable(L('移动', 'Move'), () => {
+    const nl = ensureDay(nk)[sec];
+    const i = nl.indexOf(t);
+    if (i >= 0) nl.splice(i, 1);
+    list.splice(Math.min(idx, list.length), 0, t);
     emit();
-    record(dayPath(date), id, L(`顺延「${plain}」`, `Moved “${plain}”`));
-    touch(dayPath(nk));
-  };
-  const el = $(`#page [data-id="${id}"]`);
-  if (el) { el.classList.add('to-tomorrow'); collapseOut(el, done, 260); } else done();
-  undoable(L('顺延', 'Move'), () => {
-    const back = () => {
-      const nl = ensureDay(nk)[sec];
-      const i = nl.indexOf(t);
-      if (i >= 0) nl.splice(i, 1);
-      list.splice(Math.min(idx, list.length), 0, t);
-      emit();
-      touch(dayPath(date)); touch(dayPath(nk));
-      afterPaint(() => growIn(id, 'from-tomorrow'));
-    };
-    const e = S.ui.day === nk && $(`#page [data-id="${id}"]`);
-    if (e) collapseOut(e, back); else back();
+    touch(dayPath(date)); touch(dayPath(nk));
+    afterPaint(() => growIn(id, 'from-tomorrow'));
   });
-  toast({ type: 'info', icon: 'mgc_corner_up_right', title: L(`移到${fmtWeekday(nk, 'zh')}`, `Moved to ${fmtWeekday(nk, 'en')}`), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+  toast({ type: 'info', icon: 'forward', title: L(`移到${fmtMonthDay(nk, 'zh')}`, `Moved to ${fmtMonthDay(nk, 'en')}`), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
 
-/** Unfinished tasks of the last written day before `date`, which carry over with a ↩ mark. */
 export function carryable(date: string) {
-  const ks = Object.keys(S.vault.days).filter(k => k < date).sort();
-  for (let i = ks.length - 1; i >= 0 && i >= ks.length - 7; i--) {
-    const d = S.vault.days[ks[i]];
-    const open = [...d.first.map(t => ({ t, sec: 'first' as const })), ...d.second.map(t => ({ t, sec: 'second' as const }))].filter(x => x.t.st !== 2);
-    if (d.first.length || d.second.length) return { from: ks[i], open };
-  }
-  return null;
+  return agenda(S.vault.days, date).filter(x => x.k < date && x.t.st !== 2);
 }
-export function carryOver(date: string) {
-  const c = carryable(date);
-  if (!c?.open.length) return;
-  const d = ensureDay(date);
-  const mark = `↩${c.from.slice(5)}`;
-  const added: Task[] = [];
-  for (const { t, sec } of c.open) {
-    const text = t.text.replace(/\s*↩\d{2}-\d{2}/, '') + ' ' + mark;
-    const n: Task = { id: newTaskId(), st: t.st === 1 ? 1 : 0, text, subs: t.subs.map(s => ({ ...s, id: newTaskId() })) };
-    d[sec].push(n);
-    added.push(n);
-  }
+
+export function carryOver(date: string, id: string) {
+  const source = carryable(date).find(x => x.t.id === id);
+  if (!source) return;
+  const { t, sec, k } = source;
+  const list = ensureDay(date)[sec];
+  S.ui.focus = null;
+  const copy = forward(t, date);
+  list.push(copy);
   emit();
-  record(dayPath(date), 'carry:' + date, L(`带过来 ${added.length} 件`, `Carried over ${added.length}`));
+  touch(dayPath(k));
+  record(dayPath(date), copy.id, L('带过来', 'Carried over'));
   undoable(L('带过来', 'Carry over'), () => {
-    for (const n of added) for (const sec of ['first', 'second'] as const) { const i = d[sec].indexOf(n); if (i >= 0) d[sec].splice(i, 1); }
+    const i = list.indexOf(copy);
+    if (i < 0) return;
+    list.splice(i, 1);
+    delete t.forwarded;
     emit();
+    touch(dayPath(k));
     touch(dayPath(date));
   });
 }
@@ -315,7 +311,7 @@ export async function setAvatar(id: string, file: File) {
   await b.writeBinary(`people/${rel}`, new Uint8Array(await blob.arrayBuffer()));
   avatarBust.set(id, Date.now());
   updatePerson(id, { avatar: rel });
-  toast({ type: 'ok', icon: 'mgc_pic_2', title: L(`已更新 ${p.name} 的头像`, `Updated ${p.name}'s photo`), sub: `people/${rel} · 256×256`, life: 2600 });
+  toast({ type: 'ok', icon: 'image', title: L(`已更新 ${p.name} 的头像`, `Updated ${p.name}'s photo`), sub: `people/${rel} · 256×256`, life: 2600 });
 }
 const avatarBust = new Map<string, number>();
 export function avatarUrl(p: Person | undefined): string | null {
@@ -400,7 +396,7 @@ export function setFocus(id: string | null, scroll = true) {
   if (id && scroll) afterPaint(() => $(`#page [data-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
 export function moveFocus(n: number) {
-  const fs = $$('#page .task:not(.add-input), #page .card');
+  const fs = $$('#page .task[data-id]:not(.add-input), #page .card');
   if (!fs.length) return;
   const i = fs.findIndex(e => e.dataset.id === S.ui.focus);
   const j = i < 0 ? (n > 0 ? 0 : fs.length - 1) : Math.min(fs.length - 1, Math.max(0, i + n));

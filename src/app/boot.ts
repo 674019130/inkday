@@ -4,7 +4,7 @@ import { parseDay } from '../core/day';
 import { loadVault } from '../core/files';
 import { todayKey } from '../core/dates';
 import { S, emit, L } from './store';
-import { isDirty, known } from './actions';
+import { flush, isDirty, known } from './actions';
 import { startSync } from './sync';
 import { toast } from '../ui/toast';
 
@@ -22,13 +22,28 @@ async function readAll(b: Backend) {
 }
 
 export async function openVault(b: Backend, path: string) {
-  offChange?.();
-  S.backend = b;
+  if (S.sync.phase === 'syncing') throw new Error(L('正在同步，请稍后再切换日记库', 'Wait for sync to finish before switching journals.'));
+  await flush();
   const info = await b.openVault(path);
+  offChange?.();
+  // The native root has changed. Never leave the previous journal editable on read failure.
+  S.ready = false;
+  S.backend = null;
+  emit();
+  let contents: Record<string, string>;
+  try {
+    contents = await readAll(b);
+  } catch (error) {
+    emit();
+    throw error;
+  }
+  S.backend = b;
+  S.undo = [];
+  S.sync = { phase: 'local', mode: S.settings.mode, branch: 'main', remote: null, last: null, changes: [], conflicts: [], step: '' };
   S.vaultPath = info.path;
   if (b.kind === 'tauri') localStorage.setItem('inkday.vault', info.path);
   for (const k in files) delete files[k];
-  Object.assign(files, await readAll(b));
+  Object.assign(files, contents);
   known.clear();
   Object.keys(files).forEach(p => known.add(p));
   S.vault = loadVault(files);
@@ -49,6 +64,7 @@ export async function reload(paths: string[]) {
   for (const p of paths) {
     if (isDirty(p)) continue;
     const c = await b.readFile(p);
+    if (b !== S.backend || isDirty(p)) continue;
     if (c == null) { delete files[p]; known.delete(p); } else { files[p] = c; known.add(p); }
     const m = p.match(/^journal\/(\d{4}-\d{2}-\d{2})\.md$/);
     if (m) {
@@ -66,7 +82,7 @@ export async function reload(paths: string[]) {
     const names = v.people.filter(p => people.some(x => x.endsWith(`/${p.id}.md`))).map(p => p.name);
     if (names.length) {
       const added = v.people.filter(p => !before.has(p.id)).length > 0;
-      toast({ type: 'info', icon: 'mgc_user_follow', title: added ? L(`新增联系人 · ${names.join('、')}`, `New contact · ${names.join(', ')}`) : L(`已更新 · ${names.join('、')}`, `Updated · ${names.join(', ')}`), sub: L('联系人文件有改动，已即时载入', 'Picked up changes to contact files'), life: 4200 });
+      toast({ type: 'info', icon: 'user-check', title: added ? L(`新增联系人 · ${names.join('、')}`, `New contact · ${names.join(', ')}`) : L(`已更新 · ${names.join('、')}`, `Updated · ${names.join(', ')}`), sub: L('联系人文件有改动，已即时载入', 'Picked up changes to contact files'), life: 4200 });
     }
   }
   emit();
@@ -94,7 +110,7 @@ export function watchToday() {
     if (k === S.today) return;
     const wasToday = S.ui.day === S.today;
     S.today = k;
-    if (wasToday) S.ui.day = k;
+    if (wasToday && !S.ui.adding && !S.ui.editing && !document.activeElement?.closest('input, textarea, [contenteditable]')) S.ui.day = k;
     emit();
   }, 30_000);
 }

@@ -1,0 +1,6 @@
+{
+  "identifier":"app.inkday.records-preview",
+  "productName":"Inkday Preview",
+  "build":{"frontendDist":"target/records-ui","beforeBuildCommand":"npm run typecheck && vite build --outDir src-tauri/target/records-ui"},
+  "bundle":{"targets":["app"],"resources":{"target/ml/inkday-recognizer":"inkday-recognizer"}}
+}

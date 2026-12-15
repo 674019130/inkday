@@ -5,7 +5,7 @@ import type { Backend, Commit } from '../backend/types';
 import type { Day, Lang, Person, Project, SecKey, St, Task, Vault, WorkKind } from '../core/model';
 import { todayKey } from '../core/dates';
 
-export type View = 'today' | 'board' | 'lists' | 'people' | 'project' | 'git' | 'settings';
+export type View = 'records' | 'today' | 'board' | 'lists' | 'people' | 'project' | 'git' | 'settings';
 export type Pal = 'base' | 'summer' | 'rain';
 export type Theme = 'system' | 'light' | 'dark';
 export type SyncMode = 0 | 1 | 2;
@@ -14,6 +14,7 @@ export type SyncPhase = 'synced' | 'dirty' | 'syncing' | 'conflict' | 'offline' 
 export interface Change { path: string; key: string; summary: string }
 
 export interface UIState {
+  recordFilter?: {kind?: import('../core/records').Category; name?:string; date?:string};
   view: View;
   day: string;
   proj: string;
@@ -114,7 +115,7 @@ export function emit() {
   version++;
   subs.forEach(f => f());
 }
-const subscribe = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
+export const subscribe = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
 const snap = () => version;
 /** Re-renders the caller on every state change and returns the state. */
 export function useApp(): AppState {

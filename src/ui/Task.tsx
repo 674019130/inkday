@@ -3,8 +3,8 @@ import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import type { SecKey, Task } from '../core/model';
 import { S, L, emit, nextSt } from '../app/store';
-import { addTask, editTask, moveTomorrow, removeTask, setFocus, setStatus } from '../app/actions';
-import { Box, cx, vars } from './bits';
+import { addTask, editTask, moveToDay, moveTomorrow, removeTask, setFocus, setStatus } from '../app/actions';
+import { Box, cx, vars, Icon } from './bits';
 import { Line } from './Tok';
 import { useMention } from './Mention';
 import { lineAll, lineDoc, linePlugins, lineText } from './editor/line';
@@ -41,6 +41,9 @@ export function TaskRow({ t, date, meta, card }: { t: Task; date: string; meta?:
     setStatus(id, nextSt(st, alt && !sub && !t.subs.length));
   };
   const at = (id: string) => (clickAt?.id === id ? clickAt : undefined);
+  if (t.forwarded) return <li className="task forwarded"><Icon n="forward" />
+    <div className="body"><Line text={t.text} date={date} /> <small>{L('已带到', 'Carried to')} {t.forwarded}</small>
+      {t.subs.map(s => <p key={s.id}>{s.st === 2 ? '✓' : '○'} {s.text}</p>)}</div></li>;
   if (card) {
     return (
       <li className={cx('card', `st-${t.st}`, ui.focus === t.id && 'is-focus')} data-id={t.id} style={vars({ '--p': prog(t) })} onClick={() => setFocus(t.id, false)}>
@@ -76,9 +79,13 @@ export function TaskRow({ t, date, meta, card }: { t: Task; date: string; meta?:
       </div>
       {!editing && (
         <div className="acts">
-          <button onClick={e => { e.stopPropagation(); startEdit(t.id); }} data-tip={L('编辑', 'Edit')} data-kbd="↵"><i className="mgc_edit_2_line" /></button>
-          <button onClick={e => { e.stopPropagation(); moveTomorrow(t.id); }} data-tip={L('移到明天', 'Move to tomorrow')} data-kbd="⌘ →"><i className="mgc_corner_up_right_line" /></button>
-          <button onClick={e => { e.stopPropagation(); removeTask(t.id); }} data-tip={L('删除', 'Delete')} data-kbd="⌫"><i className="mgc_delete_2_line" /></button>
+          <button onClick={e => { e.stopPropagation(); startEdit(t.id); }} data-tip={L('编辑', 'Edit')} data-kbd="↵"><Icon n="edit" /></button>
+          {date !== S.today && <button data-tip={L('移到今天', 'Move to today')} onClick={e => { e.stopPropagation(); moveToDay(t.id, S.today); }}><Icon n="calendar" /></button>}
+          <label className="task-date" data-tip={L('更改日期', 'Change date')}><Icon n="calendar-month" />
+            <input type="date" value={date} aria-label={L('更改日期', 'Change date')} onChange={e => { if (e.target.value) moveToDay(t.id, e.target.value); }} />
+          </label>
+          <button onClick={e => { e.stopPropagation(); moveTomorrow(t.id); }} data-tip={L('移到明天', 'Move to tomorrow')} data-kbd="⌘ →"><Icon n="forward" /></button>
+          <button onClick={e => { e.stopPropagation(); removeTask(t.id); }} data-tip={L('删除', 'Delete')} data-kbd="⌫"><Icon n="trash" /></button>
         </div>
       )}
     </li>

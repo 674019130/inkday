@@ -3,6 +3,7 @@ import type { Person } from '../core/model';
 import { hue } from '../core/files';
 import { personOf, L } from '../app/store';
 import { avatarUrl } from '../app/actions';
+import { iconClass, svgOf, type IconName } from './icons';
 
 export const cx = (...xs: (string | false | null | undefined)[]) => xs.filter(Boolean).join(' ');
 export const vars = (o: Record<string, string | number>) => o as CSSProperties;
@@ -48,8 +49,8 @@ export function Kbd({ k }: { k: string }) {
   return <span className="kbd-group">{k.split(' ').map((x, i) => <kbd key={i}>{x}</kbd>)}</span>;
 }
 
-export function Icon({ n, ...rest }: { n: string; className?: string }) {
-  return <i className={cx(n, rest.className)} />;
+export function Icon({ n, solid, className }: { n: IconName; solid?: boolean; className?: string }) {
+  return <i className={iconClass(solid, className)} data-i={n} aria-hidden dangerouslySetInnerHTML={{ __html: svgOf(n) }} />;
 }
 
 export const Fragmented = ({ children }: { children: ReactNode }) => <>{children}</>;
