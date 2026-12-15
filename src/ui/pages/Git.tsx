@@ -6,7 +6,7 @@ import { runUndo, undoable } from '../../app/actions';
 import { commitMessage, resolveConflict, restoreTo, setMode, setRemote, syncNow } from '../../app/sync';
 import { ago } from '../Sidebar';
 import { toast } from '../toast';
-import { cx, vars } from '../bits';
+import { cx, vars, Icon } from '../bits';
 import { Head } from './Today';
 
 
@@ -56,7 +56,7 @@ function Packet({ dur, delay, back }: { dur: number; delay: number; back?: boole
 /* This Mac on the left, the remote on the right, a thread of dots between them that shows what sync is doing. */
 function Relay({ phase, pending, host, onGhost, onMid }: { phase: SyncPhase; pending: number; host: string; onGhost: () => void; onMid: () => void }) {
   const queue = phase === 'dirty' ? Math.min(Math.max(pending, 1), 5) : 0;
-  const mid = phase === 'offline' ? 'mgc_wifi_off_line' : phase === 'conflict' ? 'mgc_warning_line' : '';
+  const mid = phase === 'offline' ? 'offline' : phase === 'conflict' ? 'warning' : '';
   return (
     <div className="relay" data-enter="">
       <i className="relay-glow" />
@@ -68,24 +68,24 @@ function Relay({ phase, pending, host, onGhost, onMid }: { phase: SyncPhase; pen
         {Array.from({ length: queue }, (_, i) => { const [x, y] = bz(0.08 + i * 0.055); return <circle key={i} className="queued" cx={x} cy={y} r="3.4" style={{ animationDelay: `${i * 0.18}s` }} />; })}
       </svg>
       <div className="node mac">
-        <span className="disc"><i className="mgc_laptop_line" /></span>
+        <span className="disc"><Icon n="laptop" /></span>
         <b>{L('这台 Mac', 'This Mac')}</b>
         <small>{pending ? L(`${pending} 处待推送`, `${pending} to push`) : L('本地历史', 'Local history')}</small>
       </div>
       {phase === 'local' ? (
         <button className="node cloud ghost" onClick={onGhost}>
-          <span className="disc"><i className="mgc_add_line" /></span>
+          <span className="disc"><Icon n="add" /></span>
           <b>{L('连接远端', 'Add a remote')}</b>
           <small>{L('GitHub、Gitea…', 'GitHub, Gitea…')}</small>
         </button>
       ) : (
         <div className="node cloud">
-          <span className="disc"><i className={host.includes('github') ? 'mgc_github_line' : 'mgc_cloud_line'} /></span>
+          <span className="disc"><Icon n={host.includes('github') ? 'github' : 'cloud'} /></span>
           <b>{host.split('/')[0]}</b>
           <small>{host.split('/').slice(1).join('/') || L('远端仓库', 'Remote')}</small>
         </div>
       )}
-      {mid && <button className="relay-mid" style={{ left: `${(MID[0] / 640) * 100}%`, top: `${(MID[1] / 200) * 100}%` }} onClick={onMid}><i className={mid} /></button>}
+      {mid && <button className="relay-mid" style={{ left: `${(MID[0] / 640) * 100}%`, top: `${(MID[1] / 200) * 100}%` }} onClick={onMid}><Icon n={mid} /></button>}
     </div>
   );
 }
@@ -129,12 +129,12 @@ function CommitRow({ c, fresh, onRestore }: { c: Commit; fresh: boolean; onResto
     <li className={cx('commit', fresh && 'fresh', open && 'open')}>
       <button className="c-row" onClick={toggle}>
         <span className="c-dot" />
-        <span className="c-main"><b>{c.message.split('\n')[0]}</b><small><i className="mgc_user_3_line" />{c.author}<code>{c.short}</code>{Date.now() - c.time < 36e5 ? ago(c.time) : `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`}</small></span>
+        <span className="c-main"><b>{c.message.split('\n')[0]}</b><small><Icon n="user" />{c.author}<code>{c.short}</code>{Date.now() - c.time < 36e5 ? ago(c.time) : `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`}</small></span>
         <span className="c-stat"><span className="num plus">+{add}</span><span className="num minus">−{del}</span></span>
-        <span className="c-restore" data-tip={L('恢复到这个版本', 'Restore this version')} onClick={e => { e.stopPropagation(); onRestore(c); }}><i className="mgc_history_anticlockwise_line" /></span>
+        <span className="c-restore" data-tip={L('恢复到这个版本', 'Restore this version')} onClick={e => { e.stopPropagation(); onRestore(c); }}><Icon n="undo" /></span>
       </button>
       <div className="fold"><div>
-        <div className="c-files">{c.files.map(f => <span key={f.path} className="chip"><i className="mgc_file_line" />{f.path}</span>)}</div>
+        <div className="c-files">{c.files.map(f => <span key={f.path} className="chip"><Icon n="file" />{f.path}</span>)}</div>
         {diff && <Diff lines={diff} paths={c.files.map(x => x.path)} />}
       </div></div>
     </li>
@@ -151,22 +151,22 @@ export function GitPage() {
   const host = (sy.remote ?? '').replace(/^https?:\/\/|^git@|\.git$/g, '').replace(':', '/');
   useEffect(() => { void S.backend?.git.log(300).then(setLog).catch(() => setLog([])); }, [sy.last?.hash]);
   const hero = {
-    synced: ['mgc_check', L('一切都已同步', 'Everything is synced'), sy.last ? L(`最近一次 ${sy.last.short} · ${ago(sy.last.time)}`, `Last ${sy.last.short} · ${ago(sy.last.time)}`) : ''],
-    local: ['mgc_computer', L('都存在这台 Mac 上', 'Everything is on this Mac'), L('连上一个 Git 远端，就能在别的设备上看到', 'Connect a Git remote to see it on other devices')],
-    dirty: ['mgc_arrow_up', L(`${sy.changes.length || ''} 处改动等待保存`, `${sy.changes.length || ''} changes waiting`), s.settings.mode === 2 ? L('手动同步模式', 'Manual sync') : L('停止编辑几秒后自动保存', 'Saved a few seconds after you stop typing')],
+    synced: ['check', L('一切都已同步', 'Everything is synced'), sy.last ? L(`最近一次 ${sy.last.short} · ${ago(sy.last.time)}`, `Last ${sy.last.short} · ${ago(sy.last.time)}`) : ''],
+    local: ['laptop', L('都存在这台 Mac 上', 'Everything is on this Mac'), L('连上一个 Git 远端，就能在别的设备上看到', 'Connect a Git remote to see it on other devices')],
+    dirty: ['arrow-up', L(`${sy.changes.length || ''} 处改动等待保存`, `${sy.changes.length || ''} changes waiting`), s.settings.mode === 2 ? L('手动同步模式', 'Manual sync') : L('停止编辑几秒后自动保存', 'Saved a few seconds after you stop typing')],
     syncing: ['', L('正在同步…', 'Syncing…'), sy.step],
-    conflict: ['mgc_warning', L('两台设备改了同一处', 'Two devices changed the same lines'), L('选一个版本，Inkday 会替你合并', 'Pick a version and Inkday finishes the merge')],
-    offline: ['mgc_wifi_off', L('离线中', 'Offline'), L('改动保存在本地，联网后自动推送', 'Changes are kept locally and pushed when you are back online')],
+    conflict: ['warning', L('两台设备改了同一处', 'Two devices changed the same lines'), L('选一个版本，Inkday 会替你合并', 'Pick a version and Inkday finishes the merge')],
+    offline: ['offline', L('离线中', 'Offline'), L('改动保存在本地，联网后自动推送', 'Changes are kept locally and pushed when you are back online')],
   }[sy.phase];
   const modes = [L('保存后', 'On save'), L('每 5 分钟', 'Every 5 min'), L('仅手动', 'Manual')];
   const restore = async (c: Commit) => {
     const head = log[0]?.hash;
     try {
       const n = await restoreTo(c.hash);
-      toast({ type: 'info', icon: 'mgc_history_anticlockwise', title: L(`已恢复到 ${c.short}`, `Restored ${c.short}`), sub: L('作为一次新的提交，历史不会丢', 'Recorded as a new commit; history is kept'), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+      toast({ type: 'info', icon: 'undo', title: L(`已恢复到 ${c.short}`, `Restored ${c.short}`), sub: L('作为一次新的提交，历史不会丢', 'Recorded as a new commit; history is kept'), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
       if (head && n) undoable(L('恢复', 'Restore'), () => void restoreTo(head));
     } catch (e) {
-      toast({ type: 'bad', icon: 'mgc_warning', title: L('没能恢复', 'Could not restore'), sub: String(e).slice(0, 160) });
+      toast({ type: 'bad', icon: 'warning', title: L('没能恢复', 'Could not restore'), sub: String(e).slice(0, 160) });
     }
   };
   const groups = new Map<string, Commit[]>();
@@ -175,7 +175,7 @@ export function GitPage() {
   sy.changes.forEach(c => byFile.set(c.path, [...(byFile.get(c.path) ?? []), c.summary]));
   return (
     <>
-      <Head title={L('同步', 'Sync')} sub={<><i className="mgc_git_branch_line" /> {sy.branch}{log.length > 0 && L(` · ${log.length} 次提交`, ` · ${log.length} commit${log.length > 1 ? 's' : ''}`)}</>} />
+      <Head title={L('同步', 'Sync')} sub={<><Icon n="git-branch" /> {sy.branch}{log.length > 0 && L(` · ${log.length} 次提交`, ` · ${log.length} commit${log.length > 1 ? 's' : ''}`)}</>} />
       <section className="g-stage" data-enter="">
         <Relay phase={sy.phase} pending={sy.changes.length} host={host} onGhost={() => remoteRef.current?.focus()}
           onMid={() => document.querySelector('.g-conflict-file')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
@@ -184,11 +184,11 @@ export function GitPage() {
           <small>{hero[2]}</small>
         </div>
         <div className="g-act">
-          <button className={cx('btn', sy.phase !== 'conflict' && sy.phase !== 'offline' && 'primary')} disabled={sy.phase === 'syncing'} onClick={() => void syncNow(true)}><i className="mgc_refresh_2_line" />{L('立即同步', 'Sync now')}<kbd>⌘S</kbd></button>
+          <button className={cx('btn', sy.phase !== 'conflict' && sy.phase !== 'offline' && 'primary')} disabled={sy.phase === 'syncing'} onClick={() => void syncNow(true)}><Icon n="refresh" />{L('立即同步', 'Sync now')}<kbd>⌘S</kbd></button>
         </div>
         {!sy.remote && (
           <div className="g-remote">
-            <i className="mgc_link_line" />
+            <Icon n="link" />
             <input ref={remoteRef} value={remote} onChange={e => setRemoteVal(e.target.value)} placeholder="git@github.com:you/journal.git" spellCheck={false}
               onKeyDown={e => { if (e.key === 'Enter' && remote.trim()) void setRemote(remote.trim()); }} />
             <button className="btn ghost" disabled={!remote.trim()} onClick={() => void setRemote(remote.trim())}>{L('连接', 'Connect')}</button>
@@ -196,22 +196,22 @@ export function GitPage() {
         )}
         <div className="g-set">
           <span className="g-lbl">{L('自动同步', 'Auto sync')}</span>
-          <Seg items={modes} value={s.settings.mode} onPick={i => { setMode(i as SyncMode); toast({ type: 'info', icon: 'mgc_history', title: `${L('自动同步', 'Auto sync')} · ${modes[i]}`, life: 2200 }); }} />
+          <Seg items={modes} value={s.settings.mode} onPick={i => { setMode(i as SyncMode); toast({ type: 'info', icon: 'history', title: `${L('自动同步', 'Auto sync')} · ${modes[i]}`, life: 2200 }); }} />
         </div>
       </section>      {sy.conflicts.length > 0 && (
         <section className="block" data-enter="">
-          <h2 className="sec-label"><i className="mgc_warning_fill warn" />{L('冲突', 'Conflicts')}</h2>
+          <h2 className="sec-label"><Icon n="warning" solid className="warn" />{L('冲突', 'Conflicts')}</h2>
           {sy.conflicts.map(p => (
             <div key={p} className="g-conflict-file">
               <p className="path"><em>{p.split('/').slice(0, -1).join('/')}/</em>{p.split('/').pop()}</p>
               <div className="g-conflict">
                 <button className="side" onClick={() => void resolveConflict(p, 'ours')}>
-                  <span className="side-h"><i className="mgc_laptop_line" /><b>{L('这台 Mac', 'This Mac')}</b></span>
-                  <span className="side-f">{L('保留这个', 'Keep this')}<i className="mgc_arrow_right_line" /></span>
+                  <span className="side-h"><Icon n="laptop" /><b>{L('这台 Mac', 'This Mac')}</b></span>
+                  <span className="side-f">{L('保留这个', 'Keep this')}<Icon n="arrow-right" /></span>
                 </button>
                 <button className="side" onClick={() => void resolveConflict(p, 'theirs')}>
-                  <span className="side-h"><i className="mgc_cloud_line" /><b>{L('另一台设备', 'The other device')}</b></span>
-                  <span className="side-f">{L('保留这个', 'Keep this')}<i className="mgc_arrow_right_line" /></span>
+                  <span className="side-h"><Icon n="cloud" /><b>{L('另一台设备', 'The other device')}</b></span>
+                  <span className="side-f">{L('保留这个', 'Keep this')}<Icon n="arrow-right" /></span>
                 </button>
               </div>
             </div>
@@ -228,7 +228,7 @@ export function GitPage() {
                 <ul className="g-sums">{cs.map((c, i) => <li key={i}>{c}</li>)}</ul>
               </div>
             ))}
-            <div className="g-commit-box"><i className="mgc_git_commit_line" /><span className="msg">{commitMessage()}</span><span className="auto">{L('自动生成', 'Auto-written')}</span></div>
+            <div className="g-commit-box"><Icon n="git-commit" /><span className="msg">{commitMessage()}</span><span className="auto">{L('自动生成', 'Auto-written')}</span></div>
           </div>
         </section>
       )}

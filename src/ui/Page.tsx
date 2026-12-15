@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { S, useApp } from '../app/store';
 import { $$ } from './fx';
 import { cx } from './bits';
+import { RecordsPage } from './pages/Records';
 import { TodayPage } from './pages/Today';
 import { BoardPage } from './pages/Board';
 import { ListsPage } from './pages/Lists';
@@ -10,7 +11,7 @@ import { ProjectPage } from './pages/Project';
 import { GitPage } from './pages/Git';
 import { SettingsPage } from './pages/Settings';
 
-const PAGES = { today: TodayPage, board: BoardPage, lists: ListsPage, people: PeoplePage, project: ProjectPage, git: GitPage, settings: SettingsPage };
+const PAGES = { records: RecordsPage, today: TodayPage, board: BoardPage, lists: ListsPage, people: PeoplePage, project: ProjectPage, git: GitPage, settings: SettingsPage };
 
 export function Page() {
   const { ui } = useApp();
@@ -31,7 +32,7 @@ export function Page() {
   }, [ui.nav]);
   const P = PAGES[ui.view] ?? TodayPage;
   return (
-    <div ref={ref} key={ui.nav} id="page" className={cx('page', ['lists', 'git', 'board', 'people', 'settings'].includes(ui.view) && 'wide', ui.view === 'board' && 'xwide')}>
+    <div ref={ref} key={ui.nav} id="page" className={cx('page', ['records', 'lists', 'git', 'board', 'people', 'settings'].includes(ui.view) && 'wide', ui.view === 'board' && 'xwide')}>
       <P />
     </div>
   );

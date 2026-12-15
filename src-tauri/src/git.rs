@@ -561,6 +561,15 @@ pub fn sync(root: &Path) -> Result<SyncResult, String> {
     }
 
     let mut upstream = has_upstream(root);
+    if upstream {
+        let tracked = git(root, &["rev-parse", "--symbolic-full-name", "@{upstream}"])?;
+        if tracked.trim() != format!("refs/remotes/origin/{branch}") {
+            return Err(format!(
+                "Expected origin/{branch}, found {}",
+                tracked.trim()
+            ));
+        }
+    }
     let tracking = format!("refs/remotes/origin/{branch}");
     if !upstream && succeeds(root, &["rev-parse", "--verify", "-q", &tracking]) {
         let target = format!("origin/{branch}");
@@ -595,10 +604,14 @@ pub fn sync(root: &Path) -> Result<SyncResult, String> {
         }
     }
 
-    let ahead = count(
-        root,
-        &["rev-list", "--count", "HEAD", "--not", "--remotes=origin"],
-    );
+    let ahead = if upstream {
+        count(root, &["rev-list", "--count", "@{upstream}..HEAD"])
+    } else {
+        count(
+            root,
+            &["rev-list", "--count", "HEAD", "--not", "--remotes=origin"],
+        )
+    };
     let mut pushed = 0;
     if ahead > 0 || !upstream {
         let push = run(
@@ -614,19 +627,14 @@ pub fn sync(root: &Path) -> Result<SyncResult, String> {
     Ok(SyncResult::done(pulled, pushed))
 }
 
-/// Finishes a paused rebase. Commits that become empty after taking the remote side are skipped.
+/// Let Git handle empty resolutions. Never skip a commit on a failed continuation.
 fn continue_rebase(root: &Path) -> Result<(), String> {
-    for _ in 0..1000 {
-        if !rebase_in_progress(root) || !conflicts(root)?.is_empty() {
-            return Ok(());
-        }
-        let step = run(root, &with_ident(root, &["rebase", "--continue"]), None)?;
-        if step.ok || !rebase_in_progress(root) || !conflicts(root)?.is_empty() {
-            continue;
-        }
-        git(root, &["rebase", "--skip"])?;
+    let step = run(root, &with_ident(root, &["rebase", "--continue"]), None)?;
+    if step.ok || !conflicts(root)?.is_empty() {
+        Ok(())
+    } else {
+        Err(step.message())
     }
-    Err("Could not finish the sync".to_string())
 }
 
 pub fn resolve(root: &Path, path: &str, side: Side) -> Result<(), String> {
@@ -642,12 +650,20 @@ pub fn resolve(root: &Path, path: &str, side: Side) -> Result<(), String> {
         (Side::Ours, true) | (Side::Theirs, false) => "--theirs",
         (Side::Theirs, true) | (Side::Ours, false) => "--ours",
     };
-    let checkout = run(root, &["checkout", flag, "--", path], None)?;
-    if checkout.ok {
-        git(root, &["add", "--", path])?;
+    let stage = if flag == "--ours" { "2" } else { "3" };
+    let entries = git(root, &["--literal-pathspecs", "ls-files", "-u", "--", path])?;
+    if entries.is_empty() {
+        return Err("Missing conflict index entries".into());
+    }
+    if entries
+        .lines()
+        .any(|line| line.split_whitespace().nth(2) == Some(stage))
+    {
+        git(root, &["--literal-pathspecs", "checkout", flag, "--", path])?;
+        git(root, &["--literal-pathspecs", "add", "--", path])?;
     } else {
         // The chosen side deleted the file.
-        git(root, &["rm", "-q", "--", path])?;
+        git(root, &["--literal-pathspecs", "rm", "-q", "--", path])?;
     }
     if rebasing && conflicts(root)?.is_empty() {
         continue_rebase(root)?;

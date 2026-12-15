@@ -104,3 +104,12 @@ English headings `Books` / `Films` / `Music` / `Games` are accepted too.
 - Zen · 公司的搜索产品 · aliases: 禅
 - Inkday · 这个 app 本身
 ```
+
+### Carrying unfinished tasks
+
+When a task is carried into today, the source checkbox retains its state and
+ends with a reserved Markdown comment, for example
+`- [/] Draft <!--inkday:forwarded=2026-12-15-->`. The date records the handoff,
+even if the new task later moves. The source remains in the journal as a
+read-only snapshot. Only the new task is actionable. Undo restores both days.
+Older plain-text ↩ marks are preserved without guessing which entries match.

@@ -68,7 +68,7 @@ export function roll(e: HTMLElement, from: string) {
   const n = document.createElement('span'); n.className = 'r-n'; n.textContent = to;
   const o = document.createElement('span'); o.className = 'r-o'; o.textContent = from; o.setAttribute('aria-hidden', 'true');
   e.append(n, o);
-  o.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-dir * 0.6}em)`, opacity: 0, filter: 'blur(2px)' }], { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }).onfinish = () => { o.remove(); e.textContent = to; };
-  n.animate([{ transform: `translateY(${dir * 0.6}em)`, opacity: 0, filter: 'blur(2px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 460, delay: 70, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
+  o.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-dir * 0.6}em)`, opacity: 0 }], { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }).onfinish = () => { o.remove(); e.textContent = to; };
+  n.animate([{ transform: `translateY(${dir * 0.6}em)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, delay: 70, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
   restart(e.closest('.sv') || e, 'bump', 900);
 }

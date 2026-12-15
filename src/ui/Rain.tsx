@@ -67,7 +67,7 @@ export function Rain({ amount }: { amount: number }) {
     io.observe(cv);
     const vis = () => { on = !document.hidden; wake(); };
     document.addEventListener('visibilitychange', vis);
-    wakeRef.current = wake;
+    wakeRef.current = still ? () => draw(0, 0) : wake;
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); wakeRef.current = undefined; document.removeEventListener('visibilitychange', vis); };
   }, []);
   return <canvas ref={ref} className="rain" aria-hidden />;

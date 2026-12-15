@@ -1,18 +1,28 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './assets/mingcute/Mingcute.css';
-import './styles/app.css';
-import './styles/app-frame.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/shell.css';
+import './styles/today.css';
+import './styles/editor.css';
+import './styles/board.css';
+import './styles/lists.css';
+import './styles/people.css';
+import './styles/project.css';
+import './styles/git.css';
+import './styles/records.css';
+import './styles/settings.css';
+import './styles/welcome.css';
 import { useApp } from './app/store';
 import { watchToday } from './app/boot';
 import { App, useTheme } from './ui/App';
-import { Welcome } from './ui/Welcome';
+import { Welcome, Launch } from './ui/Welcome';
 import { start } from './main-boot';
 
 function Root() {
   const s = useApp();
   useTheme();
-  return s.ready ? <App /> : s.started ? <Welcome /> : null;
+  return s.ready ? <App /> : s.started ? <Welcome /> : <Launch />;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>);

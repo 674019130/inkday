@@ -11,6 +11,8 @@ export async function startDemo() {
   await openVault(createMemoryBackend(demoVault(todayKey(), S.settings.lang)), 'demo');
 }
 
+export let reopenFailed = false;
+
 export async function start() {
   try { await startInner(); } finally { S.started = true; emit(); }
 }
@@ -22,9 +24,9 @@ async function startInner() {
   if (!path) return;
   try {
     await openVault(createTauriBackend(), path);
-  } catch (e) {
-    localStorage.removeItem('inkday.vault');
-    toast({ type: 'bad', icon: 'mgc_warning', title: 'Could not open the vault', sub: String(e).slice(0, 160), life: 6000 });
+  } catch {
+    // The welcome screen has no toast host. Keep the path for a later retry.
+    reopenFailed = true;
   }
 }
 
@@ -38,6 +40,6 @@ export async function chooseVault() {
 }
 
 export async function switchVault() {
-  const ok = await chooseVault().catch(e => { toast({ type: 'bad', icon: 'mgc_warning', title: String(e).slice(0, 160) }); return false; });
+  const ok = await chooseVault().catch(e => { toast({ type: 'bad', icon: 'warning', title: String(e).slice(0, 160) }); return false; });
   if (ok) { S.ui.view = 'today'; S.ui.day = S.today; S.ui.nav++; emit(); }
 }

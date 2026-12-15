@@ -1,3 +1,4 @@
+mod recognizer;
 pub mod git;
 pub mod system;
 pub mod vault;
@@ -216,6 +217,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            recognizer::recognize,
             pick_vault,
             open_vault,
             list_files,

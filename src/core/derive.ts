@@ -94,7 +94,7 @@ export function shopItems(v: Vault): ShopItem[] {
   const out: ShopItem[] = [];
   for (const l of scan(v)) {
     const money = l.toks.find(k => k.t === 'money');
-    if (l.task && money?.t === 'money') out.push({ id: l.task.id, date: l.date, name: plainText(l.text, lex), price: money.amount, st: l.task.st });
+    if (!l.parent?.forwarded && l.task && !l.task.forwarded && money?.t === 'money') out.push({ id: l.task.id, date: l.date, name: plainText(l.text, lex), price: money.amount, st: l.task.st });
   }
   return out;
 }
@@ -118,8 +118,8 @@ export function placeItems(v: Vault): PlaceItem[] {
       if (!it) continue;
       if (!it.date) {
         it.date = l.date;
-        if (l.task) it.id = l.task.id;
       }
+      if (!it.id && l.task && !l.task.forwarded && !l.parent?.forwarded) it.id = l.task.id;
       if (l.task?.st === 2) it.st = 2;
     }
   }
@@ -137,6 +137,7 @@ export function tagLists(v: Vault): TagList[] {
   const lex = lexicon(v);
   const tags = new Map<string, TagList>();
   for (const l of scan(v)) {
+    if (l.task?.forwarded || l.parent?.forwarded) continue;
     for (const name of new Set(l.toks.flatMap(k => (k.t === 'tag' ? [k.v] : [])))) {
       if (!tags.has(name)) tags.set(name, { name, h: hue(name), items: [] });
       tags.get(name)!.items.push({ date: l.date, plain: plainText(l.text, lex), st: l.task?.st ?? null, ...(l.task ? { id: l.task.id } : {}) });
@@ -146,6 +147,7 @@ export function tagLists(v: Vault): TagList[] {
 }
 
 export interface MentionLine {
+  parent?: Task;
   date: string;
   text: string;
   task?: Task;
@@ -157,7 +159,7 @@ function linesWhere(v: Vault, test: (toks: Tok[]) => boolean): Array<MentionLine
   for (const l of scan(v)) {
     if (!test(l.toks)) continue;
     if (!byDay.has(l.date)) byDay.set(l.date, []);
-    byDay.get(l.date)!.push({ date: l.date, text: l.text, toks: l.toks, ...(l.task ? { task: l.task } : {}) });
+    byDay.get(l.date)!.push({ date: l.date, text: l.text, toks: l.toks, ...(l.parent ? { parent: l.parent } : {}), ...(l.task ? { task: l.task } : {}) });
   }
   return [...byDay.keys()].sort().reverse().flatMap(k => byDay.get(k)!);
 }
@@ -180,7 +182,7 @@ export function projData(v: Vault, id: string): ProjData | null {
   return {
     project,
     lines,
-    open: lines.filter(l => l.task && l.task.st !== 2),
+    open: lines.filter(l => l.task && !l.parent?.forwarded && !l.task.forwarded && l.task.st !== 2),
     people: [...tally].sort((a, b) => b[1] - a[1]).map(([pid, count]) => ({ id: pid, count })),
     last: lines[0]?.date ?? null,
   };

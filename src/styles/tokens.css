@@ -1,0 +1,112 @@
+/* Inkday design tokens.
+   Colors resolve per theme (light / dark) and weather palette (base / summer 盛夏 / rain 雨后);
+   every token lives on :root so derived tokens (--light-on, --hm*) pick up the final palette. */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --display: -apple-system, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --t-cap: 600 11px/14px var(--font);
+  --t-small: 400 13px/18px var(--font);
+  --t-body: 400 15px/24px var(--font);
+
+  --d1: 120ms; --d2: 200ms; --d3: 320ms; --d4: 480ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emph: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  --canvas: #fbfaf8;
+  --paper: #fff;
+  --surface: #fff;
+  --ink: #232327; --ink-2: #7a7a80; --ink-3: #60646c; --ink-4: #dcdce1;
+  --fill-1: rgb(0 0 0 / 0.035); --fill-2: rgb(0 0 0 / 0.06); --fill-3: rgb(0 0 0 / 0.09);
+  --hair: rgb(0 0 0 / 0.07);
+  --accent: #3b7cf2; --accent-ink: #fff; --accent-soft: oklch(0.7 0.13 258);
+  --live: #f2643a; --ok: #2fb457; --warn: #e8a317; --bad: #e5484d;
+  /* hue-driven marks: tags, icons, list objects (each element sets --h) */
+  --tint-l: 0.955; --tint-c: 0.03; --tag-l: 0.6;
+  --icon-l: 0.74; --icon-c: 0.12;
+  --obj-hi: 0.84; --obj-lo: 0.7; --obj-c: 0.075;
+  --glow-a: oklch(0.88 0.075 60 / 0.75); --glow-b: oklch(0.86 0.06 245 / 0.6); --glow-c: oklch(0.93 0.045 160 / 0.5);
+  --glass: rgb(255 255 255 / 0.62);
+  /* small floating marks that move: a dense fill instead of a live backdrop blur */
+  --veil: color-mix(in oklab, var(--canvas) 92%, transparent);
+  --glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.9), inset 0 0 0 0.5px rgb(255 255 255 / 0.35);
+  --e1: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04);
+  --e2: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.05), 0 14px 34px -8px rgb(0 0 0 / 0.18);
+  --e3: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 24px 60px -12px rgb(0 0 0 / 0.3);
+  --e-card: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px -6px rgb(0 0 0 / 0.08);
+  --well: var(--fill-1);
+  --light: radial-gradient(70% 160% at 0% 50%, var(--fill-2), transparent 72%);
+  --light-on: radial-gradient(75% 170% at 0% 50%, color-mix(in oklab, var(--accent) 15%, transparent), transparent 72%);
+  /* selection, hover and press tints (Radix Blue / Slate alphas) */
+  --pick: #0090ff16; --edge: #0090ff35; --cue: #0d74ce; --over: #00005506; --pressed: #00002f0f;
+  /* heat map steps */
+  --hm0: color-mix(in oklab, var(--ink) 5%, transparent);
+  --hm1: color-mix(in oklab, var(--accent-soft) 22%, transparent);
+  --hm2: color-mix(in oklab, var(--accent-soft) 40%, transparent);
+  --hm3: color-mix(in oklab, var(--accent-soft) 62%, transparent);
+  --hm4: color-mix(in oklab, var(--accent) 78%, transparent);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --canvas: #171719;
+  --paper: #1d1d1f;
+  --surface: #1d1d20;
+  --ink: #f2f2f4; --ink-2: #a0a0a7; --ink-3: #b0b4ba; --ink-4: #45454b;
+  --fill-1: rgb(255 255 255 / 0.04); --fill-2: rgb(255 255 255 / 0.07); --fill-3: rgb(255 255 255 / 0.11);
+  --hair: rgb(255 255 255 / 0.08);
+  --accent: #5b93ff; --accent-soft: oklch(0.74 0.12 258);
+  --live: #ff7a4f; --ok: #3ccf6a; --warn: #f0b429; --bad: #ff6369;
+  --tint-l: 0.29; --tint-c: 0.035; --tag-l: 0.8;
+  --icon-l: 0.78; --icon-c: 0.11;
+  --obj-hi: 0.62; --obj-lo: 0.46; --obj-c: 0.08;
+  --glow-a: oklch(0.42 0.06 50 / 0.55); --glow-b: oklch(0.4 0.07 255 / 0.5); --glow-c: oklch(0.42 0.05 165 / 0.3);
+  --glass: rgb(40 40 43 / 0.62);
+  --glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  --e1: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3);
+  --e2: 0 0 0 0.5px rgb(0 0 0 / 0.6), inset 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 14px 34px -8px rgb(0 0 0 / 0.6);
+  --e3: 0 0 0 0.5px rgb(0 0 0 / 0.7), inset 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 24px 60px -12px rgb(0 0 0 / 0.7);
+  --e-card: 0 0 0 0.5px rgb(0 0 0 / 0.6), inset 0 0.5px 0 rgb(255 255 255 / 0.07), 0 4px 14px -6px rgb(0 0 0 / 0.5);
+  --light-on: radial-gradient(75% 170% at 0% 50%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 72%);
+  --pick: #008df833; --edge: #009eff52; --cue: #70b8ff; --over: #d8f4f609; --pressed: #ddeaf814;
+  color-scheme: dark;
+}
+
+/* 盛夏: saturated sky blue, sunflower → vermilion heat; nights in Radix Indigo */
+:root[data-pal="summer"] {
+  --accent: #1f6fff; --accent-soft: oklch(0.66 0.18 258);
+  --live: #ff5a1f;
+  --hm1: #ffe27a; --hm2: #ffb627; --hm3: #ff7a1f; --hm4: #ec3326;
+}
+:root[data-pal="summer"]:not([data-theme="dark"]) {
+  --canvas: #fffdf7;
+  --ink: #18202e; --ink-2: #66707f; --ink-4: #c6cfdc;
+  --hm0: #f2efe6;
+  --glow-a: oklch(0.92 0.12 88 / 0.75); --glow-b: oklch(0.84 0.11 245 / 0.6); --glow-c: oklch(0.92 0.1 150 / 0.5);
+}
+:root[data-pal="summer"][data-theme="dark"] {
+  --canvas: #10111e;
+  --ink: #e0e7ff; --ink-2: #bdc8f0; --ink-3: #a3aad6;
+  --accent: #9eb1ff; --accent-soft: #849dff;
+  --hm0: rgb(255 255 255 / 0.06);
+  --glow-a: #30337480; --glow-b: #23437466; --glow-c: #3a3f8b66;
+}
+
+/* 雨后: misty Radix Sky and Slate, with sun only at the top heat step */
+:root[data-pal="rain"] {
+  --hm1: #cddce6; --hm2: #96bdd6; --hm3: #3f97cc; --hm4: #f2bf45;
+}
+:root[data-pal="rain"]:not([data-theme="dark"]) {
+  --canvas: #f8fafb;
+  --ink: #1c2024; --ink-2: #434e54; --ink-3: #53646d; --ink-4: #b7c3cb;
+  --accent: #00749e; --accent-soft: #00749e;
+  --hm0: #e5ebef;
+  --glow-a: #b8e6fe77; --glow-b: #c8eae166; --glow-c: #ffecbc66;
+}
+:root[data-pal="rain"][data-theme="dark"] {
+  --canvas: #0d1520;
+  --ink: #e1f4fd; --ink-2: #a9daed; --ink-3: #9db8c7;
+  --accent: #7ce2fe; --accent-soft: #75c7f0;
+  --hm0: rgb(255 255 255 / 0.06); --hm1: #2a3d4a; --hm2: #2f6587;
+  --glow-a: #10446880; --glow-b: #28211199; --glow-c: #113b2966;
+}

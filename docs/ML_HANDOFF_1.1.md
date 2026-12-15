@@ -3,6 +3,8 @@
 > 目标版本：1.1。范围：在日记行中，不依赖 `@`、`#`、`《》` 等显式语法，识别 person / time / activity / organization（project 仅来自用户登记）。
 > 原型位置：`/Users/xiangcong.meng/codex-workspace/inkday/ml/v5/`（依赖同目录下的 `v4/`、`v3/`、`v2/`、`common.py`、`predict.py`）。
 > 本文中的结构、命令和数字均已对照代码或实际运行核对；未运行的部分会明确标出。
+>
+> **2.0 的实际交付方式**（与下文第 4、7 节设想的 ORT/Rust 移植不同）：v5 管线用 PyInstaller 打成单文件 `inkday-recognizer`（`tools/build-recognizer.sh`，约 63 MB，仅 arm64），作为资源放进 `Inkday.app/Contents/Resources/`，由 `src-tauri/src/recognizer.rs` 以常驻子进程按行 JSON 调用。正式安装包用 `npm run release:mac`（`tools/release-mac.sh`）构建：带上识别程序、先签识别程序再签整个 app（ad-hoc）、校验后生成 universal `.dmg`。Intel Mac 和不带识别程序的 `npm run tauri build` 会自动退回规则识别。
 
 ## 1. 现状一句话
 

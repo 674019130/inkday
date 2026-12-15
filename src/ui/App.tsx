@@ -1,16 +1,19 @@
+import { useJournalIndex } from '../app/records';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { fmtMonthDay } from '../core/dates';
-import { S, L, emit, locate, projOf, useApp } from '../app/store';
+import { S, L, emit, locate, projOf, saveSettings, useApp } from '../app/store';
 import { go, moveFocus, moveTomorrow, removeTask, runUndo, setFocus, setStatus, stepDay, toggleHeat } from '../app/actions';
 import { syncNow } from '../app/sync';
+import { Backdrop } from './Backdrop';
 import { Sidebar } from './Sidebar';
 import { Overlay } from './Overlay';
 import { Page } from './Page';
 import { $, $$, shake } from './fx';
-import { cx } from './bits';
+import { cx, Icon } from './bits';
 
 const TITLES = () => ({
   today: fmtMonthDay(S.ui.day, S.settings.lang),
+  records: L('记录','Records'),
   board: L('看板', 'Board'),
   lists: L('清单', 'Lists'),
   git: L('同步', 'Sync'),
@@ -25,19 +28,20 @@ function Toolbar() {
   const setSb = () => { ui.sidebar = !ui.sidebar; emit(); };
   return (
     <header className="toolbar" id="toolbar" data-tauri-drag-region>
-      <button className="tb-btn" onClick={setSb} data-tip={ui.sidebar ? L('收起侧栏', 'Hide sidebar') : L('展开侧栏', 'Show sidebar')} data-kbd="⌘ \"><i className="mgc_layout_leftbar_open_line" /></button>
+      <button className="tb-btn" onClick={setSb} data-tip={ui.sidebar ? L('收起侧栏', 'Hide sidebar') : L('展开侧栏', 'Show sidebar')} data-kbd="⌘ \"><Icon n="sidebar" /></button>
       {isToday && (
         <div className="tb-seg">
-          <button className="tb-btn" onClick={() => stepDay(-1)} data-tip={L('前一天', 'Previous day')} data-kbd="⌘ ["><i className="mgc_left_line" /></button>
-          <button className="tb-btn" onClick={() => stepDay(1)} data-tip={L('后一天', 'Next day')} data-kbd="⌘ ]"><i className="mgc_right_line" /></button>
+          <button className="tb-btn" onClick={() => stepDay(-1)} data-tip={L('前一天', 'Previous day')} data-kbd="⌘ ["><Icon n="chevron-left" /></button>
+          <button className="tb-btn" onClick={() => stepDay(1)} data-tip={L('后一天', 'Next day')} data-kbd="⌘ ]"><Icon n="chevron-right" /></button>
         </div>
       )}
       <span className="tb-title" data-tauri-drag-region>{TITLES()[ui.view]}</span>
       <span className="sp" data-tauri-drag-region />
+      {S.backend?.kind === "memory" && "__TAURI_INTERNALS__" in window && <button className="today-chip demo-start" onClick={() => void import('../main-boot').then(({switchVault}) => switchVault())}>{L('示例不保存，选择日记文件夹', 'Unsaved sample, choose journal folder')}</button>}
       {isToday && <button className="today-chip" hidden={ui.day === today} onClick={() => go('today', { day: today })} data-tip={L('回到今天', 'Back to today')} data-kbd="T">{L('今天', 'Today')}</button>}
-      <button className="tb-btn" onClick={() => { ui.overlay = 'palette'; emit(); }} data-tip={L('搜索', 'Search')} data-kbd="⌘ K"><i className="mgc_search_line" /></button>
-      <button className="tb-btn" onClick={() => { ui.overlay = 'cheat'; emit(); }} data-tip={L('快捷键', 'Shortcuts')} data-kbd="?"><i className="mgc_keyboard_line" /></button>
-      <button className={cx('tb-btn', ui.view === 'settings' && 'on')} onClick={() => go('settings')} data-tip={L('设置', 'Settings')} data-kbd="⌘ ,"><i className="mgc_settings_3_line" /></button>
+      {!ui.sidebar && <button className="tb-btn" onClick={() => { ui.overlay = 'palette'; emit(); }} data-tip={L('搜索', 'Search')} data-kbd="⌘ K"><Icon n="search" /></button>}
+      <button className="tb-btn" onClick={() => { ui.overlay = 'cheat'; emit(); }} data-tip={L('快捷键', 'Shortcuts')} data-kbd="?"><Icon n="keyboard" /></button>
+      <button className={cx('tb-btn', ui.view === 'settings' && 'on')} onClick={() => go('settings')} data-tip={L('设置', 'Settings')} data-kbd="⌘ ,"><Icon n="settings" /></button>
     </header>
   );
 }
@@ -79,7 +83,7 @@ function useKeys() {
       const ui = S.ui;
       const mod = e.metaKey || e.ctrlKey, k = e.key;
       if (ui.overlay) return;
-      const typing = (e.target as HTMLElement).matches?.('input, textarea, [contenteditable]');
+      const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]');
       if (mod && k === 'k') { e.preventDefault(); ui.overlay = 'palette'; emit(); return; }
       if (mod && k === ',') { e.preventDefault(); go('settings'); return; }
       if (mod && k === 's') { e.preventDefault(); void syncNow(true); return; }
@@ -98,6 +102,12 @@ function useKeys() {
       if (k === 'k' || k === 'ArrowUp') { e.preventDefault(); moveFocus(-1); return; }
       if (k === 't') { go('today', { day: S.today }); return; }
       if (k === 'y') { toggleHeat(); return; }
+      if (k === 'm') {
+        e.preventDefault();
+        if (ui.view !== 'today') go('today', { day: S.today });
+        requestAnimationFrame(() => document.querySelector<HTMLElement>('.notes-ed .n-doc')?.focus());
+        return;
+      }
       if (k === 'n') {
         e.preventDefault();
         const sec = (document.activeElement?.closest?.('[data-sec]') as HTMLElement | null)?.dataset.sec === 'second' ? 'second' : 'first';
@@ -108,7 +118,7 @@ function useKeys() {
       }
       if (k === 'Escape') { setFocus(null); return; }
       if (!ui.focus) {
-        if (k === ' ' || k === 'x') { e.preventDefault(); const f = $$('#page .task:not(.add-input), #page .card')[0]; if (f) { setFocus(f.dataset.id || null); shake(f); } }
+        if (k === ' ' || k === 'x') { e.preventDefault(); const f = $$('#page .task[data-id]:not(.add-input), #page .card')[0]; if (f) { setFocus(f.dataset.id || null); shake(f); } }
         return;
       }
       const f = locate(ui.focus);
@@ -118,7 +128,7 @@ function useKeys() {
       if (k === 'Enter' || k === 'e') { e.preventDefault(); ui.editing = ui.focus; emit(); }
       if (k === 'Backspace' || k === 'Delete') {
         e.preventDefault();
-        const fs = $$('#page .task:not(.add-input), #page .card'), i = fs.findIndex(x => x.dataset.id === ui.focus);
+        const fs = $$('#page .task[data-id]:not(.add-input), #page .card'), i = fs.findIndex(x => x.dataset.id === ui.focus);
         const next = fs[i + 1] || fs[i - 1];
         removeTask(ui.focus);
         setTimeout(() => setFocus(next?.dataset.id || null, false), 300);
@@ -130,29 +140,49 @@ function useKeys() {
 }
 
 export function toggleTheme() {
+  saveSettings({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' });
+}
+
+/** A new theme or weather lands in one step. Left to themselves, hundreds of elements would fade
+    on their own durations while the sky photos swap at once, which reads as flicker; instead every
+    transition is held for the switch, and where the webview can, the whole window crossfades. */
+function restyle(apply: () => void) {
   const root = document.documentElement;
-  const dark = root.dataset.theme !== 'dark';
-  root.classList.add('theming');
-  import('../app/store').then(m => m.saveSettings({ theme: dark ? 'dark' : 'light' }));
-  setTimeout(() => root.classList.remove('theming'), 400);
+  const run = () => {
+    root.classList.add('theming');
+    apply();
+    void root.offsetWidth;
+    requestAnimationFrame(() => root.classList.remove('theming'));
+  };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) run();
+  else document.startViewTransition(run);
 }
 
 export function useTheme() {
   const { theme, pal, lang } = S.settings;
+  const shown = useRef(false);
   useLayoutEffect(() => {
     const root = document.documentElement;
     const mq = matchMedia('(prefers-color-scheme: dark)');
     const apply = () => { root.dataset.theme = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme; };
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    const want = () => theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
+    if (!shown.current || root.dataset.theme === want()) apply(); else restyle(apply);
+    const change = () => restyle(apply);
+    mq.addEventListener('change', change);
+    return () => mq.removeEventListener('change', change);
   }, [theme]);
-  useLayoutEffect(() => { document.documentElement.dataset.pal = pal; }, [pal]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const apply = () => { root.dataset.pal = pal; };
+    if (!shown.current || root.dataset.pal === pal) apply(); else restyle(apply);
+    shown.current = true;
+  }, [pal]);
   useLayoutEffect(() => { document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'; }, [lang]);
 }
 
 export function App() {
   const s = useApp();
+  useJournalIndex();
   useTooltip();
   useKeys();
   const scroller = useRef<HTMLDivElement>(null);
@@ -171,6 +201,7 @@ export function App() {
   return (
     <div className="desk">
       <div className={cx('window', !s.ui.sidebar && 'no-sb')} id="win" data-sync={s.sync.phase}>
+        <Backdrop />
         <Sidebar />
         <main className="main" id="main">
           <Toolbar />

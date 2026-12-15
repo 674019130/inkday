@@ -40,6 +40,11 @@ function parseTasks(body: string[]): { tasks: Task[]; lead: string[]; tail: stri
     if (m && (top || !isSubIndent(m[1]))) {
       const [, indent, bullet, gap, mark, pad, text] = m;
       const t: Task = { id: newTaskId(), st: MARK_ST[mark], text, subs: [], fmt: { indent, bullet, gap, mark, pad } };
+      const link = / <!--inkday:forwarded=(\d{4}-\d{2}-\d{2})-->$/.exec(text);
+      if (link) {
+        t.forwarded = link[1];
+        t.text = text.slice(0, link.index);
+      }
       if (isSubIndent(indent)) top!.subs.push(t);
       else tasks.push((top = t));
       last = t;
@@ -114,7 +119,7 @@ function taskLines(t: Task, sub: boolean, sib = '  '): string[] {
   const pad = f ? (text && !f.pad ? ' ' : f.pad) : text ? ' ' : '';
   const subSib = t.subs.find(s => s.fmt && isSubIndent(s.fmt.indent))?.fmt?.indent ?? sib;
   return [
-    `${indent}${f?.bullet ?? '-'}${f?.gap ?? ' '}[${mark}]${pad}${text}`,
+    `${indent}${f?.bullet ?? '-'}${f?.gap ?? ' '}[${mark}]${pad}${text}${t.forwarded ? ` <!--inkday:forwarded=${t.forwarded}-->` : ''}`,
     ...(t.after ?? []),
     ...t.subs.flatMap(s => taskLines(s, true, subSib)),
   ];
