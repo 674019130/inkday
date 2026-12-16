@@ -21,7 +21,8 @@ export function Page() {
     const el = ref.current;
     if (!el) return;
     $$('[data-enter]', el).forEach((e, i) => e.style.setProperty('--i', String(i + (boot.current ? 3 : 0))));
-    if (!boot.current) {
+    // during a page transition (ui/motion.ts) the new page already fades in as a whole
+    if (!boot.current && !document.documentElement.classList.contains('vt-page')) {
       const dir = S.ui.dir;
       const cls = dir > 0 ? 'day-swap-next' : dir < 0 ? 'day-swap-prev' : 'view-in';
       el.classList.add(cls);

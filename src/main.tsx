@@ -19,6 +19,7 @@ import { App, useTheme } from './ui/App';
 import { Welcome, Launch } from './ui/Welcome';
 import { start } from './main-boot';
 import { fitToWindow } from './ui/fit';
+import { pageMotion } from './ui/motion';
 
 function Root() {
   const s = useApp();
@@ -26,6 +27,7 @@ function Root() {
   return s.ready ? <App /> : s.started ? <Welcome /> : <Launch />;
 }
 
+pageMotion();
 createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>);
 watchToday();
 void start();

@@ -114,9 +114,13 @@ export const S: AppState = {
 
 let version = 0;
 const subs = new Set<() => void>();
+const notify = () => subs.forEach(f => f());
+/* The UI may hold a redraw back to run it inside a page transition (ui/motion.ts). */
+let deliver = (run: () => void) => run();
+export const onDeliver = (fn: (run: () => void) => void) => { deliver = fn; };
 export function emit() {
   version++;
-  subs.forEach(f => f());
+  deliver(notify);
 }
 export const subscribe = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
 const snap = () => version;
@@ -125,6 +129,12 @@ export function useApp(): AppState {
   useSyncExternalStore(subscribe, snap, snap);
   return S;
 }
+
+/** Nothing written for day `k` yet, so today's page shows its empty state instead of the sections. */
+export const blankDay = (k: string) => {
+  const d = S.vault.days[k];
+  return !d?.first.length && !d?.second.length && !d?.notes.trim() && !S.ui.adding;
+};
 
 export const L = (zh: string, en: string) => (S.settings.lang === 'en' ? en : zh);
 

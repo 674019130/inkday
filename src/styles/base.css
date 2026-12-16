@@ -120,6 +120,27 @@ kbd {
 .growing.grow-0 { padding-block: 0 !important; transition: none; }
 .theming, .theming *, .theming *::before, .theming *::after { transition: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: var(--ease); }
+/* page transitions (ui/motion.ts): the page area is one image, the toolbar and toasts stay above it */
+.vt-page .scroller { view-transition-name: page; }
+.vt-page .toolbar { view-transition-name: toolbar; }
+.vt-page .toasts { view-transition-name: toasts; }
+.vt-page::view-transition-old(root), .vt-page::view-transition-new(root) { animation: none; }
+.vt-page::view-transition-old(page), .vt-page::view-transition-new(page) { mix-blend-mode: normal; }
+.vt-page::view-transition-old(page) { animation: page-out 140ms var(--ease-in) both; }
+.vt-page::view-transition-new(page) { animation: page-in 240ms var(--ease) 40ms both; }
+.vt-next::view-transition-old(page) { animation-name: page-out-next; }
+.vt-next::view-transition-new(page) { animation-name: page-in-next; }
+.vt-prev::view-transition-old(page) { animation-name: page-out-prev; }
+.vt-prev::view-transition-new(page) { animation-name: page-in-prev; }
+.vt-fill::view-transition-old(page) { animation: fade-out 200ms var(--ease) both; }
+.vt-fill::view-transition-new(page) { animation: page-fill 320ms var(--ease-emph) both; }
+@keyframes page-out { to { opacity: 0; translate: 0 -4px; } }
+@keyframes page-in { from { opacity: 0; translate: 0 6px; } }
+@keyframes page-out-next { to { opacity: 0; translate: -14px 0; } }
+@keyframes page-in-next { from { opacity: 0; translate: 14px 0; } }
+@keyframes page-out-prev { to { opacity: 0; translate: 14px 0; } }
+@keyframes page-in-prev { from { opacity: 0; translate: -14px 0; } }
+@keyframes page-fill { from { opacity: 0; translate: 0 10px; } }
 
 [data-still] *, [data-still] *::before, [data-still] *::after { animation-play-state: paused !important; animation-delay: -10s !important; }
 @media (prefers-reduced-motion: reduce) {

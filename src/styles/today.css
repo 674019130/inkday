@@ -227,6 +227,8 @@ button.hc:hover { z-index: 1; scale: 1.3; }
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
 }
+/* A mask clips everything outside the line, so it would hide a suggestion menu opened from it. */
+.task:has(> .body > .line .tok.guess.open) > .body > .line { -webkit-mask-image: none; mask-image: none; }
 .acts button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; font-size: 15px; color: var(--ink-3); transition: background-color var(--d1) var(--ease), color var(--d1) var(--ease); }
 .acts button:hover { background: var(--fill-2); color: var(--ink); }
 .task-date { position: relative; display: grid; place-items: center; width: 28px; height: 28px; font-size: 15px; color: var(--ink-3); }
@@ -296,17 +298,19 @@ button.hc:hover { z-index: 1; scale: 1.3; }
 .tok.tag b { font-weight: 600; opacity: 0.5; }
 .tok.tag:hover { color: oklch(calc(var(--tag-l) - 0.08) 0.15 var(--h)); }
 .tok.who { gap: 4px; font-weight: 500; cursor: pointer; }
-/* A recognizer guess stays plain text with a faint dotted underline until it is confirmed. */
+/* A recognizer guess stays the user's words until it is confirmed, marked by a soft tint and a dashed
+   underline so it reads as "tap to confirm". */
 .tok.guess { position: relative; color: inherit; }
 .tok.guess > [role="button"] {
-  cursor: pointer; border-radius: 4px;
-  text-decoration: underline dotted 1.5px; text-underline-offset: 0.24em;
-  text-decoration-color: color-mix(in oklch, var(--accent) 45%, transparent);
-  transition: text-decoration-color var(--d1) var(--ease), color var(--d1) var(--ease);
+  cursor: pointer; margin: 0 -2px; padding: 1px 2px; border-radius: 5px;
+  background: color-mix(in oklch, var(--accent) 10%, transparent);
+  text-decoration: underline dashed 1.5px; text-underline-offset: 0.26em;
+  text-decoration-color: color-mix(in oklch, var(--accent) 75%, transparent);
+  transition: text-decoration-color var(--d1) var(--ease), color var(--d1) var(--ease), background-color var(--d1) var(--ease);
 }
-.tok.guess > [role="button"]:hover, .tok.guess.open > [role="button"] { color: var(--accent); text-decoration-color: var(--accent); }
+.tok.guess > [role="button"]:hover, .tok.guess.open > [role="button"] { color: var(--accent); text-decoration-color: var(--accent); background: color-mix(in oklch, var(--accent) 16%, transparent); }
 .tok.guess > [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.task.st-2 .tok.guess > [role="button"] { text-decoration-color: transparent; }
+.task.st-2 .tok.guess > [role="button"] { text-decoration-color: transparent; background: none; }
 .guess-pop { top: calc(100% + 6px); left: -8px; min-width: 220px; --oy: 0%; --ox: 24px; line-height: normal; white-space: nowrap; }
 .guess-pop .opt { text-align: left; color: var(--ink); }
 .guess-pop .opt .av { width: 18px; height: 18px; }
@@ -359,19 +363,20 @@ button.hc:hover { z-index: 1; scale: 1.3; }
 [data-theme="dark"][data-pal="summer"] .sky-line { height: 50%; }
 
 /* charms hang from the wire: one per first thing, each showing that task's state */
+/* ui/wind.ts sets --sway (degrees) per charm and --dv (the wire's lift, in % of the band) on the band;
+   --k is how much of that lift reaches the point a charm hangs from. */
 .charm {
-  position: absolute; left: var(--x); top: var(--y); translate: -50% 0;
+  position: absolute; left: var(--x); top: calc(var(--y) + var(--k) * var(--dv, 0) * 1%); translate: -50% 0;
   pointer-events: auto; cursor: pointer;
-  transform-origin: 50% 0;
-  animation: sway 3.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.3s);
+  transform-origin: 50% 0; rotate: calc(var(--sway, 0) * 1deg);
 }
 .charm::after { content: ""; position: absolute; inset: -6px -10px; }
-.charm.swinging { animation: swing 1.3s cubic-bezier(0.3, 0.7, 0.4, 1), sway 3.6s ease-in-out 1.3s infinite alternate; }
-[data-pal="summer"] .charm { animation-duration: 4.6s; }
-[data-theme="dark"][data-pal="summer"] .charm { left: var(--star-x); top: var(--star-y); }
-[data-still] .charm { animation: none; }
-@keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
-@keyframes swing { 0% { rotate: 0; } 18% { rotate: 16deg; } 38% { rotate: -11deg; } 58% { rotate: 6deg; } 78% { rotate: -3deg; } 100% { rotate: -3deg; } }
+/* a tap swings the drawing on top of the wind */
+.charm > svg { transform-origin: 50% 0; }
+.charm.swinging > svg { animation: swing 1.3s cubic-bezier(0.3, 0.7, 0.4, 1); }
+[data-theme="dark"][data-pal="summer"] .charm { left: var(--star-x); top: calc(var(--star-y) + var(--k-star) * var(--dv, 0) * 0.5%); }
+[data-still] .charm > svg { animation: none; }
+@keyframes swing { 0% { rotate: 0; } 18% { rotate: 16deg; } 38% { rotate: -11deg; } 58% { rotate: 6deg; } 78% { rotate: -3deg; } 100% { rotate: 0; } }
 
 /* 晴天娃娃 */
 .teru { display: block; width: 46px; height: 76px; overflow: visible; filter: drop-shadow(0 3px 4px rgb(30 50 70 / 0.18)); }
@@ -391,7 +396,7 @@ button.hc:hover { z-index: 1; scale: 1.3; }
 /* 朝颜 */
 .glory { display: block; width: 60px; height: 75px; overflow: visible; }
 .glory .stem { fill: none; stroke: oklch(0.55 0.13 150); stroke-width: 1.6; stroke-linecap: round; }
-.glory .leaf { fill: oklch(0.68 0.16 145); }
+.glory .leaf { fill: oklch(0.68 0.16 145); transform-origin: 24px 8px; rotate: calc(var(--sway, 0) * -2.2deg); }
 .glory .bud path:first-child { fill: color-mix(in oklab, var(--petal) 75%, oklch(0.6 0.13 150)); }
 .glory .bud .twist { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 1; }
 .glory .bud { transform-origin: 24px 20px; transition: scale 420ms var(--ease), opacity 300ms var(--ease); }

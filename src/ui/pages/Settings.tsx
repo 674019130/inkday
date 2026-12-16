@@ -28,7 +28,7 @@ export function SettingsPage() {
   };
   return (
     <>
-      <Head title={L('设置', 'Settings')} sub="Inkday 2.1.2" />
+      <Head title={L('设置', 'Settings')} sub="Inkday 2.1.3" />
       <div className="settings">
         <section className="set-row" data-enter="">
           <div className="set-l"><b>{L('语言', 'Language')}</b><small>{L('界面与新日记的标题', 'Interface and headings of new days')}</small></div>
@@ -76,7 +76,7 @@ export function SettingsPage() {
           </div>
         </section>
         <section className="set-row about" data-enter="">
-          <div className="set-l"><b>Inkday 2.1.2</b><small>{L('日记以 Markdown 文件保存（MIT 开源）', 'Markdown journals (MIT license)')}</small></div>
+          <div className="set-l"><b>Inkday 2.1.3</b><small>{L('日记以 Markdown 文件保存（MIT 开源）', 'Markdown journals (MIT license)')}</small></div>
           <button className="btn ghost" onClick={() => void openUrl('https://github.com/674019130/inkday')}><Icon n="github" />GitHub</button>
         </section>
       </div>
