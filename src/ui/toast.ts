@@ -3,7 +3,8 @@ import { $ } from './fx';
 import { iconEl, type IconName } from './icons';
 
 export interface ToastOpts {
-  type?: 'info' | 'ok' | 'warn' | 'bad';
+  /** `sun` is for the day turning out well: finishing everything that mattered most. */
+  type?: 'info' | 'ok' | 'warn' | 'bad' | 'sun';
   icon?: IconName;
   spin?: boolean;
   title: string;

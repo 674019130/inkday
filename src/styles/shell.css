@@ -397,6 +397,8 @@
 .toast[data-type="info"] { --c: var(--accent); }
 .toast[data-type="warn"] { --c: var(--warn); }
 .toast[data-type="bad"] { --c: var(--bad); }
+.toast[data-type="sun"] { --c: oklch(0.72 0.16 62); }
+[data-theme="dark"] .toast[data-type="sun"] { --c: oklch(0.82 0.14 78); }
 .toast .t-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 99px; font-size: 16px; color: var(--c); background: color-mix(in oklab, var(--c) 14%, transparent); }
 .toast .t-msg { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .toast .t-msg small { font: 400 12px/16px var(--font); color: var(--ink-3); }

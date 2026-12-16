@@ -209,14 +209,24 @@ button.hc:hover { z-index: 1; scale: 1.3; }
 }
 .sub { --lh: 24px; display: flex; align-items: flex-start; gap: 10px; padding: 1px 0; font: 400 14px/24px var(--font); letter-spacing: 0; }
 
+/* The buttons sit on the row itself, with no box of their own; the words under them fade out instead,
+   so the row's hover or focus tint (and the sky behind it) shows through. */
+.task { --acts-w: 118px; }
+.task:has(.acts > :nth-child(5)) { --acts-w: 148px; }
 .task .acts {
   position: absolute; right: 8px; top: 50%; translate: 0 -50%;
   display: flex; gap: 2px;
-  background: var(--canvas);
   opacity: 0; pointer-events: none; transition: opacity var(--d1) var(--ease);
 }
 .task.has-subs .acts { top: 20px; }
 .task:hover .acts, .task.is-focus .acts, .task .acts:focus-within { opacity: 1; pointer-events: auto; }
+/* The line is only as wide as its words, so the fade is placed from the row's width (100cqw). */
+.task:has(> .acts) > .body { container-type: inline-size; }
+.task:is(:hover, .is-focus):has(> .acts) > .body > .line, .task:has(> .acts:focus-within) > .body > .line {
+  --fade: linear-gradient(to right, #000 calc(100cqw - var(--acts-w) - 28px), transparent calc(100cqw - var(--acts-w) + 2px));
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
 .acts button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; font-size: 15px; color: var(--ink-3); transition: background-color var(--d1) var(--ease), color var(--d1) var(--ease); }
 .acts button:hover { background: var(--fill-2); color: var(--ink); }
 .task-date { position: relative; display: grid; place-items: center; width: 28px; height: 28px; font-size: 15px; color: var(--ink-3); }

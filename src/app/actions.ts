@@ -10,6 +10,7 @@ import {
   WORKS_PATH, PLACES_PATH, PROJECTS_PATH, IGNORED_PATH, hue,
 } from '../core/files';
 import { serializeIgnored, writeMention } from '../core/guess';
+import type { PastedTask } from '../core/paste';
 import { plainText } from '../core/inline';
 import { heatStats, lexicon } from '../core/derive';
 import { S, emit, L, locate, MARK, personOf, type View } from './store';
@@ -145,7 +146,7 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
   if (allFirst) {
     const n = heatStats(S.vault, S.today).streak.length;
     toast({
-      type: 'ok', icon: 'sparkles', title: L('最重要的事，都做完了', 'Everything that mattered most is done'),
+      type: 'sun', icon: 'sun', title: L('最重要的事，都做完了', 'Everything that mattered most is done'),
       sub: f.date === S.today ? L(`连续记录 ${n} 天，${first.length} 件`, `${n} days of journaling, ${first.length} things`) : `${fmtMonthDay(f.date, S.settings.lang)} / ${first.length}`,
     });
   } else {
@@ -177,6 +178,38 @@ export function addTask(date: string, sec: SecKey, raw: string, parentId?: strin
     touch(dayPath(date));
   });
   return t;
+}
+
+/** Several new tasks at once, such as a pasted list. One undo step takes them all back. */
+export function addTasks(date: string, sec: SecKey, items: PastedTask[], parentId?: string) {
+  const d = ensureDay(date);
+  const top = (parentId && locate(parentId)?.task.subs) || d[sec];
+  const added: [Task[], Task][] = [];
+  let last: Task | undefined;
+  for (const it of items) {
+    const t: Task = { id: newTaskId(), st: it.st, text: it.text, subs: [] };
+    const list = it.sub && last && !parentId ? last.subs : top;
+    if (list !== top && it.st > 0 && last!.st === 0) last!.st = 1;
+    list.push(t);
+    added.push([list, t]);
+    if (list === top) last = t;
+  }
+  if (!added.length) return;
+  S.ui.focus = added[added.length - 1][1].id;
+  emit();
+  const first = plainOf(added[0][1]);
+  record(dayPath(date), added[0][1].id, added.length > 1
+    ? L(`新增「${first}」等 ${added.length} 件`, `Added “${first}” and ${added.length - 1} more`)
+    : L(`新增「${first}」`, `Added “${first}”`));
+  afterPaint(() => added.forEach(([, t]) => $(`#page [data-id="${t.id}"]`)?.classList.add('born')));
+  undoable(L('粘贴', 'Paste'), () => {
+    for (const [list, t] of added.reverse()) {
+      const i = list.indexOf(t);
+      if (i >= 0) list.splice(i, 1);
+    }
+    emit();
+    touch(dayPath(date));
+  });
 }
 
 export function editTask(id: string, raw: string) {
