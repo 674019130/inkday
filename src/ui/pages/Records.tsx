@@ -4,6 +4,8 @@ import { addDays } from '../../core/dates';
 import { useState } from 'react';
 import { categories, states, type Category, type Entry, type Phase } from '../../core/records';
 import { remember, useRecords } from '../../app/records';
+import { useEngine } from '../../app/entities';
+import type { EngineStatus } from '../../core/guess';
 import { go } from '../../app/actions';
 import { S, L } from '../../app/store';
 import { Head } from './Today';
@@ -30,6 +32,15 @@ const icons: Record<Category, IconName> = {
   activity: 'notebook',
 };
 const label = (k: Category) => L(categories[k][0], categories[k][1]);
+export const engineText = (e: EngineStatus) =>
+  ({
+    ready: e.model ? L('本机模型与规则', 'On-device model and rules') : L('本机规则', 'On-device rules'),
+    rules_only: L('模型未加载，已使用本机规则', 'Model not loaded, using on-device rules'),
+    loading: L('正在加载本机模型', 'Loading the on-device model'),
+    idle: L('本机模型待命', 'On-device model on standby'),
+    error: L('识别引擎不可用，只用基础规则', 'Recognizer unavailable, using basic rules'),
+    off: L('识别建议已关闭，只用基础规则', 'Suggestions off, using basic rules'),
+  })[e.state];
 const phase = (p: Phase) => L(states[p][0], states[p][1]);
 function Mark({ row }: { row: Entry }) {
   return (
@@ -160,7 +171,8 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
 }
 
 export function RecordsPage() {
-  const { rows, engine, memory } = useRecords();
+  const { rows, memory } = useRecords();
+  const engine = useEngine();
   const [filter, setFilter] = useState(S.ui.recordFilter ?? {});
   const [q, search] = useState(''),
     [edit, setEdit] = useState(''),
@@ -224,15 +236,7 @@ export function RecordsPage() {
         </div>
         <details className="rec-settings">
           <summary>{L('整理偏好', 'Preferences')}</summary>
-          <p>
-            {engine === 'local'
-              ? L('本机模型与规则', 'On-device model and rules')
-              : engine === 'loading'
-                ? L('正在加载本机模型', 'Loading local model')
-                : engine === 'fallback'
-                  ? L('模型不可用，已使用本机规则', 'Model unavailable, using local rules')
-                  : L('本机规则', 'On-device rules')}
-          </p>
+          <p>{engineText(engine)}</p>
           <div>
             {kinds.map((k) => (
               <label key={k}>

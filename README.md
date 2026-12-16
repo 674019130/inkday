@@ -41,6 +41,7 @@ pushes for you. Nothing leaves your Mac unless you point it at a remote.
 - **Three task states**: `[ ]` to do, `[/]` doing, `[x]` done; sub-tasks with <kbd>Tab</kbd>; carry unfinished tasks to tomorrow
 - **Inline syntax**: `@people`, `#tags`, `《works》`, times, dates, `¥` amounts and registered project names are highlighted and collected
 - **Board, lists, people and projects** are all derived from the journal, so there is nothing extra to maintain
+- **On-device suggestions** (new in 2.1): a small model on your Mac finds names you wrote without `@`, underlines them, and turns one into `@name` with a click. Skip a name and it stays quiet. Nothing is sent anywhere, and Settings turns it off
 - **Notes editor** in the spirit of Typora: one Markdown document you can select, copy and paste across freely; headings, lists, checkboxes, quotes and LaTeX math (`$…$`, `$$…$$`) render as you type, and copying out gives plain Markdown
 - **Git sync** that commits on its own, works offline, and asks you to pick a side when both Macs edited the same day
 - **History**: browse past commits and restore any version
@@ -61,7 +62,7 @@ pushes for you. Nothing leaves your Mac unless you point it at a remote.
 
 ## Install
 
-1. Download `Inkday_2.0.0_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
+1. Download `Inkday_2.1.0_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
 2. Open it and drag **Inkday** into **Applications**.
 3. The app is not notarized yet, so the first launch needs one extra step. Either right-click Inkday in Applications and
    choose **Open**, or run:
@@ -125,9 +126,7 @@ npm run tauri dev       # run the app
 npm run tauri build     # build Inkday.app and a .dmg
 ```
 
-Release builds also bundle the on-device recognizer that finds people, times and places in plain sentences.
-It is built from a local model workspace (`ml/`) that is not in this repository, so `npm run release:mac` only works
-where that workspace exists. Builds without it, and Intel Macs, fall back to the rule-based recognizer.
+Run `npm run release:mac` for the universal macOS app and disk image. The [native entity engine](docs/ML_2.1.md) runs on both Apple Silicon and Intel with resources bundled in the app. Its ONNX Runtime library is not kept in Git: `npm run tauri dev` and `npm run tauri build` fetch Microsoft's official release on first use and check its hash (`npm run fetch:ort` does it on its own, for example before `cargo test`). Third-party notices are in [SOURCES.md](src-tauri/resources/ml/SOURCES.md).
 
 `npm run dev` starts only the web UI on http://localhost:5199 with an in-memory sample journal, which is handy for UI work.
 
@@ -145,13 +144,11 @@ src/core        Markdown parsing, inline syntax, derived views (pure TypeScript,
 src/app         app state, actions, undo, Git sync scheduling
 src/ui          React components and pages
 src/backend     the bridge to the Rust side, plus an in-memory backend for the browser
-src-tauri       Rust: vault files, file watching, Git
+src-tauri       Rust: vault files, file watching, Git, the on-device entity engine (src/ml)
 ```
 
 ## Roadmap
 
-- Run the recognizer natively instead of as a bundled helper, so Intel Macs get it too (see
-  [docs/ML_HANDOFF_1.1.md](docs/ML_HANDOFF_1.1.md))
 - Notarized builds
 
 ## License

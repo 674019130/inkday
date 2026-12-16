@@ -1,0 +1,1 @@
+{"classes": ["book", "film", "music", "game", "none"], "tags": ["O", "B-book", "I-book", "B-film", "I-film", "B-music", "I-music", "B-game", "I-game", "B-neutral", "I-neutral", "B-read_or_watch", "I-read_or_watch"], "people": ["O", "B-person", "I-person"], "plan": ["O", "B-project", "I-project", "B-organization", "I-organization", "B-activity", "I-activity", "B-time", "I-time"]}

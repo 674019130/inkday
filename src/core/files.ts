@@ -2,10 +2,12 @@
 import type { ItemSrc, Lang, ListLayout, Person, Place, Project, St, Vault, Work, WorkKind } from './model';
 import { isEmptyDay, MARKS, parseDay, serializeDay } from './day';
 import { fnv, joinLines, splitLines, trimBlank } from './lines';
+import { parseIgnored, serializeIgnored } from './guess';
 
 export const WORKS_PATH = 'lists/works.md';
 export const PLACES_PATH = 'lists/places.md';
 export const PROJECTS_PATH = '.inkday/projects.md';
+export const IGNORED_PATH = '.inkday/ignored.md';
 export const dayPath = (k: string) => `journal/${k}.md`;
 export const personPath = (id: string) => `people/${id}.md`;
 /** Vault-relative path of a person's avatar, if any. */
@@ -363,6 +365,7 @@ export function loadVault(files: Record<string, string>, lang: Lang = 'zh'): Vau
     else if (path === WORKS_PATH) ({ works: v.works, layout: v.docs!.works } = parseWorks(text));
     else if (path === PLACES_PATH) ({ places: v.places, layout: v.docs!.places } = parsePlaces(text));
     else if (path === PROJECTS_PATH) ({ projects: v.projects, layout: v.docs!.projects } = parseProjects(text));
+    else if (path === IGNORED_PATH) v.ignored = parseIgnored(text);
   }
   return v;
 }
@@ -375,5 +378,6 @@ export function vaultFiles(v: Vault): Record<string, string> {
   if (v.works.length || v.docs?.works) out[WORKS_PATH] = serializeWorks(v.works, v.docs?.works);
   if (v.places.length || v.docs?.places) out[PLACES_PATH] = serializePlaces(v.places, v.docs?.places);
   if (v.projects.length || v.docs?.projects) out[PROJECTS_PATH] = serializeProjects(v.projects, v.docs?.projects);
+  if (v.ignored?.length) out[IGNORED_PATH] = serializeIgnored(v.ignored);
   return out;
 }

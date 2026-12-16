@@ -78,7 +78,7 @@ export async function reload(paths: string[]) {
   if (other) {
     const v = loadVault(files);
     const before = new Set(S.vault.people.map(p => p.id));
-    Object.assign(S.vault, { people: v.people, projects: v.projects, works: v.works, places: v.places });
+    Object.assign(S.vault, { people: v.people, projects: v.projects, works: v.works, places: v.places, ignored: v.ignored });
     const names = v.people.filter(p => people.some(x => x.endsWith(`/${p.id}.md`))).map(p => p.name);
     if (names.length) {
       const added = v.people.filter(p => !before.has(p.id)).length > 0;

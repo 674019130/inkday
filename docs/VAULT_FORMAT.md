@@ -11,6 +11,7 @@ everything the app shows is derived from these files and can be rebuilt at any t
   lists/works.md             books / films / music / games you track
   lists/places.md            places you want to go
   .inkday/projects.md        registered projects (names the journal keeps repeating)
+  .inkday/ignored.md         names the recognizer should stop suggesting (written by this list only)
 ```
 
 ## Day file
@@ -98,12 +99,26 @@ English headings `Books` / `Films` / `Music` / `Games` are accepted too.
 - [x] 西溪湿地
 ```
 
-## Projects: `.inkday/projects.md`
+## Recognizer suggestions (nothing is guessed into the files)
 
-```markdown
-- Zen · 公司的搜索产品 · aliases: 禅
-- Inkday · 这个 app 本身
-```
+On the desktop app, a local recognizer underlines person names it finds in plain
+task text. Suggestions live only in the display: nothing is written to the vault,
+and they never appear in the Records index or exports.
+
+- **Confirm** writes the suggestion into the line as explicit syntax
+  (`和 Vivian 吃饭` → `和 @Vivian 吃饭`); a multi-word name also becomes a
+  contact file under `people/`.
+- **Ignore** appends the name to `.inkday/ignored.md`:
+
+  ```markdown
+  # 不再提示的识别建议 / Suggestions to skip
+
+  - Apple
+  - Notion
+  ```
+
+  Hand-edited entries work too; matching ignores case. Deleting a line (or the
+  whole file) makes the name suggestible again. Both actions can be undone.
 
 ### Carrying unfinished tasks
 

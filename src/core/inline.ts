@@ -1,5 +1,7 @@
-/* Inline syntax of one task or note line. Explicit only: nothing is guessed (see docs/VAULT_FORMAT.md). */
+/* Inline syntax of one task or note line. `tokenize` reads explicit syntax only; recognizer guesses are
+   laid over plain text afterwards by `mergeImplicit` and never change what the line says (see docs/VAULT_FORMAT.md). */
 import type { Person, Place, Project, Work, WorkKind } from './model';
+import type { EntityLabel } from './guess';
 import { addDays, monthDayKey, nearestMonthDay, weekday } from './dates';
 
 export type Tok =
@@ -18,7 +20,9 @@ export type Tok =
   | { t: 'math'; v: string }
   | { t: 'bold'; v: string }
   | { t: 'em'; v: string }
-  | { t: 'code'; v: string };
+  | { t: 'code'; v: string }
+  /** A recognizer suggestion inside plain text; `at` is its UTF-16 offset in the line. */
+  | { t: 'guess'; v: string; label: EntityLabel; at: number };
 
 export interface Lexicon {
   people: Person[];
@@ -264,6 +268,42 @@ export function src(k: Tok): string {
 }
 
 export const untokenize = (toks: Tok[]) => toks.map(src).join('');
+
+export interface Implicit {
+  start: number;
+  end: number;
+  text: string;
+  label: EntityLabel;
+}
+
+/** Splits plain-text tokens around implicit spans. A span that touches any explicit token, overlaps an
+    earlier span or no longer matches the text is dropped, so explicit syntax always wins. */
+export function mergeImplicit(toks: Tok[], spans: Implicit[]): Tok[] {
+  if (!spans.length) return toks;
+  const sorted = [...spans].sort((a, b) => a.start - b.start || b.end - a.end);
+  const out: Tok[] = [];
+  let pos = 0;
+  for (const k of toks) {
+    const len = src(k).length;
+    if (k.t !== 'text') {
+      out.push(k);
+      pos += len;
+      continue;
+    }
+    let cut = 0;
+    for (const s of sorted) {
+      const a = s.start - pos,
+        b = s.end - pos;
+      if (a < cut || b > len || b <= a || k.v.slice(a, b) !== s.text) continue;
+      if (a > cut) out.push({ t: 'text', v: k.v.slice(cut, a) });
+      out.push({ t: 'guess', v: s.text, label: s.label, at: s.start });
+      cut = b;
+    }
+    out.push(...(cut === 0 ? [k] : cut < len ? [{ t: 'text' as const, v: k.v.slice(cut) }] : []));
+    pos += len;
+  }
+  return out;
+}
 
 /** The line without syntax sugar, for summaries, toasts and commit messages. */
 export function plainText(text: string, lex: Lexicon): string {

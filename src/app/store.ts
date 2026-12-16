@@ -49,6 +49,8 @@ export interface Settings {
   theme: Theme;
   pal: Pal;
   mode: SyncMode;
+  /** Show on-device recognizer suggestions. */
+  guess: boolean;
 }
 
 export interface AppState {
@@ -104,6 +106,7 @@ export const S: AppState = {
     theme: (params.get('t') as Theme) || s0.theme || 'system',
     pal: (params.get('pal') as Pal) || s0.pal || 'base',
     mode: s0.mode ?? 0,
+    guess: s0.guess ?? true,
   },
   undo: [],
   drafts: {},
