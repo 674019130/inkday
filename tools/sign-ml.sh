@@ -8,8 +8,8 @@ for bin in "$lib" "$exe"; do
   archs=$(lipo -archs "$bin")
   for cpu in arm64 x86_64; do echo "$archs" | grep -qw "$cpu"; done
 done
-# Re-signing the library that tools/fetch-ort.sh produced gives the same bytes. Never regenerate hashes from a bundle.
-codesign --force --sign - "$lib"
+# The library keeps Microsoft's signature, so sign the app without --deep. Never regenerate hashes from a bundle.
+codesign --verify --strict "$lib"
 (cd "$app/Contents/Resources/ml" && shasum -a 256 -c manifest.sha256)
 codesign --force --sign - "$app"
 codesign --verify --strict --deep "$app"

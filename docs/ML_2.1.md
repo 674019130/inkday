@@ -12,7 +12,7 @@
 | 作品与项目 | 不读取作品库，跳过书名号区域，作品头只供测试比较。未登记的项目不输出。显式语法冲突、设置开关、写回和撤销由前端负责。 |
 | 新识别范围 | 月份相对词、生活事务、常见科室长词、并列姓名、云服务语境扩大召回。新词可能增加建议，不能直接据此写入日记。历史复盘时间、截止前后缀和纯品牌语境依照 GUIDE v5。并列姓名按前一项分数乘 0.9，无分数时以 1 为基准。 |
 | 启动和故障 | 启动后在后台校验 SHA-256。entity_status 无需等待推理锁。首次 detect_entities 或 entity_warmup 在 blocking 线程加载模型。idle → loading → ready。网络模型或运行库缺失、损坏或加载失败进入 rules_only，可能漏人名。基础规则数据损坏进入 error。替换资源后重启。 |
-| 资源和构建 | 资源目录纳入 Git，唯独 libonnxruntime.dylib 不进 Git，由 tools/fetch-ort.sh 在 tauri dev/build 前从微软官方发布页下载、校验压缩包哈希、去掉原签名后 ad-hoc 重签，再对照 manifest.sha256。根目录 ml/ 仍为本地研究区，普通构建无需研究目录。两个旧评测客户端、旧配置、子进程及发布脚本快照在 archive/2.0-recognizer/。 |
+| 资源和构建 | 资源目录纳入 Git，唯独 libonnxruntime.dylib 不进 Git，由 tools/fetch-ort.sh 在 tauri dev/build 前从微软官方发布页下载、校验压缩包哈希，保留微软的 Developer ID 签名不改动，再对照 manifest.sha256。根目录 ml/ 仍为本地研究区，普通构建无需研究目录。两个旧评测客户端、旧配置、子进程及发布脚本快照在 archive/2.0-recognizer/。 |
 
 识别只读取随包资源，不写入日记。不要从前端把段落拼成一行。JS 可用 line.slice(start, end) 校验 text。用户更改登记或忽略内容后需使缓存失效。若只要关闭建议，应停止发送识别请求，也无需预热。用状态字段区分纯规则与模型模式。
 
@@ -20,7 +20,7 @@
 
 - src-tauri/src/ml/mod.rs 管理一次性校验、引擎状态和命令。词表由 lex.rs 载入，role.rs 按左 10、右 12 字符构造去重的 1–4 gram，使用 role.json 的三分类系数。rules.rs 负责候选替换、证据、边界与登记。正则不使用环视。机构词表预先展开简繁，未引入运行时转换。混写、异体字、罕见科室和罕见姓名仍有覆盖边界。
 - net.rs 使用 tokenizers 0.22.2 和 ort 2.0.0-rc.15 的 load-dynamic、api-23、CPU 默认执行器，关闭遥测，intra_threads=2。每个窗口独立推理，长度 128、stride 32，重复 offset 留距两端更远者，同深保留较早窗口。按 BIO 温度 softmax 取 token 概率均值，person_T 约 0.805、person_min 0.94、plan_T 约 1.348。project、organization、activity、time 阈值分别为 0.85、0.95、0.92、0.98，精确值来自 thresholds.json。内部按字符计数，最后映射回原行 UTF-16。
-- ort-sys 此版本的 dist.tsv 只列出 arm64 Darwin 预编译包。采用微软发布清单中可获得的 universal2 1.23.2，Python 基线为 1.32.0。先签动态库，复核清单，再签应用。ad-hoc 签名只有从未签名文件出发才可复现，所以下载脚本和 v6/resources.py 都先 --remove-signature。当前为本地 ad-hoc 签名。使用 Developer ID 重签时需先更新运行库签名与清单再编译，否则校验会降级。未公证。
+- ort-sys 此版本的 dist.tsv 只列出 arm64 Darwin 预编译包。采用微软发布清单中可获得的 universal2 1.23.2，Python 基线为 1.32.0。动态库保留微软签名（ad-hoc 重签在不同 macOS 版本上产出的字节不同，会让其他机器上的清单校验失败），先复核清单，再不带 --deep 地给应用 ad-hoc 签名。2.1.0 发布包里的动态库仍是旧做法的 ad-hoc 签名版本，功能相同。改用 Developer ID 签名时不要重签动态库，否则需先更新清单再编译，不然校验会降级。未公证。
 - 运行文件包括 model.int8.onnx、tokenizer.json、labels.json、thresholds.json、role.json、rules.json、given.txt、org.txt、institutions.txt、tools.txt、negative.txt、libonnxruntime.dylib。manifest.sha256 的内容编入二进制。签名时不要直接信任构建目录中临时生成的哈希。测试命令 --entity-smoke 不打开用户日记或联网。
 
 ## 构建与验证
