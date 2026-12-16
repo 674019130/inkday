@@ -1,7 +1,9 @@
 #!/bin/sh
 # Puts Microsoft's ONNX Runtime universal2 library where the entity engine loads it from.
 # The library is not kept in Git; this downloads the official release and checks it twice:
-# the archive against Microsoft's published hash, the signed library against manifest.sha256.
+# the archive against Microsoft's published hash, the library against manifest.sha256.
+# The library keeps Microsoft's Developer ID signature: re-signing it ad hoc gives different bytes on
+# different macOS versions, which would break the manifest check on other machines.
 set -eu
 cd "$(dirname "$0")/.."
 version=1.23.2
@@ -22,11 +24,8 @@ echo "$archive_sha  $tmp/ort.tgz" | shasum -a 256 -c - >/dev/null
 tar -xzf "$tmp/ort.tgz" -C "$tmp"
 mkdir "$tmp/out"
 cp "$tmp/$name/lib/libonnxruntime.$version.dylib" "$tmp/out/libonnxruntime.dylib"
-# Ad-hoc signing is reproducible only from an unsigned file, so drop Microsoft's signature first.
-codesign --remove-signature "$tmp/out/libonnxruntime.dylib"
-codesign --force --sign - "$tmp/out/libonnxruntime.dylib" 2>/dev/null
 if ! have "$tmp/out/libonnxruntime.dylib"; then
-  echo "Signed ONNX Runtime does not match manifest.sha256" >&2
+  echo "ONNX Runtime does not match manifest.sha256" >&2
   exit 1
 fi
 mv "$tmp/out/libonnxruntime.dylib" "$lib"
