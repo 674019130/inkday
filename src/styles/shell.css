@@ -375,7 +375,8 @@
 .tip:not(:has(kbd)) { padding-right: 9px; }
 
 /* ---------- toasts ---------- */
-.toasts { position: absolute; left: calc(256px + (100% - 256px) / 2); bottom: 20px; z-index: 40; width: 380px; height: 0; translate: -50% 0; }
+/* centered on the main column, which is already beside the sidebar */
+.toasts { position: absolute; left: 50%; bottom: 20px; z-index: 40; width: 380px; height: 0; translate: -50% 0; }
 .toast {
   position: absolute; left: 0; right: 0; bottom: 0;
   display: flex; align-items: center; gap: 10px;

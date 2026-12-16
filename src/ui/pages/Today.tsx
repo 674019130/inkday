@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SecKey, Task } from '../../core/model';
 import { allTasks, dayProgress, heatStats, heatVal } from '../../core/derive';
 import { addDays, dayNum, fmtMonthDay, fmtWeekday, toDate } from '../../core/dates';
-import { S, L, emit, useApp } from '../../app/store';
+import { S, L, blankDay, emit, useApp } from '../../app/store';
 import { carryOver, carryable, go, plainOf, setStatus, toggleHeat } from '../../app/actions';
 import { Pie, cx, vars, Icon } from '../bits';
 import { AddInput, TaskRow } from '../Task';
@@ -10,6 +10,7 @@ import { Say } from '../Say';
 import { NotesEditor } from '../Notes';
 import { Footnotes } from './Records';
 import { Rain } from '../Rain';
+import { useWind, wireGive, wirePath, wireY } from '../wind';
 
 export function Head({ title, sub, right }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode }) {
   return (
@@ -118,8 +119,6 @@ function Heat() {
 }
 
 /* ---------- sky ---------- */
-const WIRE = [34, 74, 26];
-const wireY = (x: number) => { const t = x / 100; return (1 - t) ** 2 * WIRE[0] + 2 * (1 - t) * t * WIRE[1] + t * t * WIRE[2]; };
 const GLORY = ['#2d6bff', '#e6397f', '#8a4dff'];
 const lobes = (cx0: number, cy: number, R: number) => {
   let d = '';
@@ -170,19 +169,21 @@ const NightLight = ({ paper }: { paper: boolean }) => (
 
 function Sky({ first }: { first: Task[] }) {
   const pal = S.settings.pal;
+  const band = useRef<HTMLDivElement>(null), line = useRef<SVGPathElement>(null);
+  useWind(band, line, pal);
   if (pal === 'base') return null;
   const F = first.slice(0, 3), done = first.filter(t => t.st === 2).length;
   const xs = [[], [72], [62, 80], [55, 69, 83]][F.length];
   const stars = [[], [52], [42, 55], [33, 45, 57]][F.length];
   const Draw = pal === 'rain' ? Teru : Glory;
   return (
-    <div className={cx('sky', F.length > 0 && done === first.length && 'clear')} style={vars({ '--clear': F.length ? done / first.length : 0 })} data-enter="">
+    <div ref={band} className={cx('sky', F.length > 0 && done === first.length && 'clear')} style={vars({ '--clear': F.length ? done / first.length : 0 })} data-enter="">
       {pal === 'rain' && <Rain amount={F.length ? 1 - done / first.length : 1} />}<i className="rays" />
       <svg className="sky-line" viewBox="0 0 100 230" preserveAspectRatio="none">
-        <path className={pal === 'rain' ? 'wire' : 'vine'} d={`M0 ${WIRE[0]}Q50 ${WIRE[1]} 100 ${WIRE[2]}`} />
+        <path ref={line} className={pal === 'rain' ? 'wire' : 'vine'} d={wirePath()} />
       </svg>
       {F.map((t, i) => (
-        <button key={t.id} className={`charm st-${t.st}`} data-tid={t.id} aria-label={plainOf(t)} aria-pressed={t.st === 2} data-tip={plainOf(t)} style={vars({ '--x': `${xs[i]}%`, '--y': `${wireY(xs[i]) / 2.3}%`, '--i': i, '--star-x': `${stars[i]}%`, '--star-y': `${wireY(stars[i]) / 4.6}%` })}
+        <button key={t.id} className={`charm st-${t.st}`} data-tid={t.id} aria-label={plainOf(t)} aria-pressed={t.st === 2} data-tip={plainOf(t)} style={vars({ '--x': `${xs[i]}%`, '--y': `${wireY(xs[i]) / 2.3}%`, '--i': i, '--star-x': `${stars[i]}%`, '--star-y': `${wireY(stars[i]) / 4.6}%`, '--k': wireGive(xs[i]), '--k-star': wireGive(stars[i]) })}
           disabled={!!t.forwarded} onClick={() => setStatus(t.id, t.st === 2 ? 0 : 2)}>
           <Draw i={i} />
           <NightLight paper={pal === 'rain'} />
@@ -225,7 +226,7 @@ export function TodayPage() {
   const first = d?.first ?? [], second = d?.second ?? [];
   const isFuture = k > today;
   const streak = heatStats(s.vault, today).streak.length;
-  const empty = !first.length && !second.length && !d?.notes.trim() && !ui.adding;
+  const empty = blankDay(k);
   const carry = k === today ? carryable(k) : [];
   const sub = (
     <>
