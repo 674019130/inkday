@@ -3,12 +3,13 @@ import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import type { SecKey, Task } from '../core/model';
 import { S, L, emit, nextSt } from '../app/store';
-import { addTask, editTask, moveToDay, moveTomorrow, removeTask, setFocus, setStatus } from '../app/actions';
+import { addTask, addTasks, editTask, moveToDay, moveTomorrow, removeTask, setFocus, setStatus } from '../app/actions';
 import { Box, cx, vars, Icon } from './bits';
 import { Line } from './Tok';
 import { useMention } from './Mention';
 import { lineAll, lineDoc, linePlugins, lineText } from './editor/line';
 import { follow } from './editor/tokens';
+import { pastedTasks } from '../core/paste';
 
 const prog = (t: Task) => (t.subs.length ? t.subs.filter(s => s.st === 2).length / t.subs.length : t.st === 1 ? 0.5 : 0);
 
@@ -98,7 +99,7 @@ export type EditEnd = 'enter' | 'escape' | 'blur' | 'unmount';
 /* ---------- a task line you can type in ----------
    It is the line itself, not a box over it: same font, same place, the people and tags still drawn,
    only the word under the caret showing its Markdown. */
-export function TaskInput({ initial = '', date, placeholder, at, autoSelect, onDone, onChange, onTab, onBackspaceEmpty }: {
+export function TaskInput({ initial = '', date, placeholder, at, autoSelect, onDone, onChange, onTab, onBackspaceEmpty, onPasteLines }: {
   initial?: string;
   date: string;
   placeholder?: string;
@@ -109,13 +110,15 @@ export function TaskInput({ initial = '', date, placeholder, at, autoSelect, onD
   onChange?: (v: string) => void;
   onTab?: (shift: boolean) => void;
   onBackspaceEmpty?: () => void;
+  /** Gets text of more than one line, with what is typed so far; true when it took the paste. */
+  onPasteLines?: (text: string, current: string) => boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<EditorView | null>(null);
   const [mention, popup] = useMention();
-  const props = useRef({ placeholder, onDone, onChange, onTab, onBackspaceEmpty });
+  const props = useRef({ placeholder, onDone, onChange, onTab, onBackspaceEmpty, onPasteLines });
   useLayoutEffect(() => {
-    props.current = { placeholder, onDone, onChange, onTab, onBackspaceEmpty };
+    props.current = { placeholder, onDone, onChange, onTab, onBackspaceEmpty, onPasteLines };
   });
 
   /* The editor is made once per edit: later renders must not move the caret or reset the text. */
@@ -141,10 +144,12 @@ export function TaskInput({ initial = '', date, placeholder, at, autoSelect, onD
         if (e.key === 'Backspace' && !view.state.doc.textContent && p.onBackspaceEmpty) { p.onBackspaceEmpty(); return true; }
         return false;
       },
-      /* A task is one line: pasted lines join with spaces, and rich text arrives as its words. */
+      /* A task is one line. A new line can hand several pasted lines to its owner to become several
+         tasks; otherwise they join with spaces, and rich text arrives as its words. */
       handlePaste(view, e) {
         const t = e.clipboardData?.getData('text/plain');
         if (!t) return false;
+        if (/[\r\n]/.test(t) && props.current.onPasteLines?.(t, lineText(view.state))) return true;
         const one = /[\r\n]/.test(t) ? t.split(/\r\n?|\n/).map(s => s.trim()).filter(Boolean).join(' ') : t;
         view.dispatch(view.state.tr.insertText(one).scrollIntoView());
         return true;
@@ -210,6 +215,16 @@ export function AddInput({ date, sec, onClose }: { date: string; sec: SecKey; on
     }
     onClose();
   };
+  /* What was typed before the paste stays a task of its own, ahead of the pasted ones. */
+  const paste = (text: string, current: string) => {
+    const items = pastedTasks(text);
+    if (!items) return false;
+    const typed = current.trim();
+    delete S.drafts[sec];
+    addTasks(date, sec, typed ? [{ text: typed, st: 0, sub: false }, ...items] : items, nested ? parent.id : undefined);
+    setN(x => x + 1);
+    return true;
+  };
   return (
     <li className={cx('task add-input born', nested && 'as-sub')}>
       <span className="box ghost"><svg viewBox="0 0 20 20"><circle className="ring" cx="10" cy="10" r="9.25" /></svg></span>
@@ -224,6 +239,7 @@ export function AddInput({ date, sec, onClose }: { date: string; sec: SecKey; on
           onTab={shift => { if (parent) setSub(!shift); }}
           onBackspaceEmpty={nested ? () => setSub(false) : undefined}
           onDone={done}
+          onPasteLines={paste}
         />
       </div>
     </li>
