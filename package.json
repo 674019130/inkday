@@ -1,7 +1,7 @@
 {
   "name": "inkday",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "A calm daily journal for macOS: three things that matter, plain Markdown, synced with Git.",
   "license": "MIT",
   "type": "module",
@@ -14,7 +14,8 @@
     "test": "vitest run",
     "tauri": "tauri",
     "preview:mac": "sh tools/preview-mac.sh",
-    "release:mac": "sh tools/release-mac.sh"
+    "release:mac": "sh tools/release-mac.sh",
+    "fetch:ort": "sh tools/fetch-ort.sh"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

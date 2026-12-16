@@ -63,7 +63,7 @@ export function TaskRow({ t, date, meta, card }: { t: Task; date: string; meta?:
       <div className="body">
         {editing
           ? <TaskInput initial={t.text} date={date} at={at(t.id)} onDone={finishEdit(t.id, t.text)} />
-          : <p className="line" onClick={e => { if (plainClick(e)) startEdit(t.id, e); }}><Line text={t.text} date={date} />{meta}</p>}
+          : <p className="line" onClick={e => { if (plainClick(e)) startEdit(t.id, e); }}><Line text={t.text} date={date} task={t.id} />{meta}</p>}
         {t.subs.length > 0 && (
           <ul className="subs" style={vars({ '--p': prog(t) })}>
             {t.subs.map(s => (
@@ -71,7 +71,7 @@ export function TaskRow({ t, date, meta, card }: { t: Task; date: string; meta?:
                 <Box onToggle={alt => toggle(s.id, s.st, alt, true)} />
                 {ui.editing === s.id
                   ? <TaskInput initial={s.text} date={date} at={at(s.id)} onDone={finishEdit(s.id, s.text)} />
-                  : <span className="line" onClick={e => { if (plainClick(e)) startEdit(s.id, e); }}><Line text={s.text} date={date} /></span>}
+                  : <span className="line" onClick={e => { if (plainClick(e)) startEdit(s.id, e); }}><Line text={s.text} date={date} task={s.id} /></span>}
               </li>
             ))}
           </ul>

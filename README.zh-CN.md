@@ -31,6 +31,7 @@
 - **三种状态**：`[ ]` 待办、`[/]` 进行中、`[x]` 完成；<kbd>Tab</kbd> 建子任务；没做完的一键挪到明天
 - **行内语法**：`@人`、`#标签`、`《作品》`、时间、日期、`¥` 金额、登记过的项目名，都会高亮并被收集
 - **看板、清单、联系人、项目**都从日记推导，不需要额外维护
+- **本机识别建议**（2.1 新增）：Mac 上的小模型找出没加 `@` 的人名，用虚线标出，点一下写成 `@名字`；选择不再提示就不会再出现。不联网、不上传，可在设置里关闭
 - **随记编辑器**：类似 Typora，整篇是一个 Markdown 文档，可以跨行选中、复制、粘贴；标题、列表、复选框、引用和 LaTeX 公式（`$…$`、`$$…$$`）边写边渲染，复制出去就是纯 Markdown
 - **Git 同步**：自动提交，离线可用；两台 Mac 改了同一天时，让你选保留哪边
 - **历史**：浏览过去的提交，恢复任意版本
@@ -40,7 +41,7 @@
 
 ## 安装
 
-1. 从 [最新版本](https://github.com/674019130/inkday/releases/latest) 下载 `Inkday_2.0.0_universal.dmg`。
+1. 从 [最新版本](https://github.com/674019130/inkday/releases/latest) 下载 `Inkday_2.1.0_universal.dmg`。
 2. 打开后把 **Inkday** 拖进 **应用程序**。
 3. 应用暂未公证，第一次打开需要多一步：在“应用程序”里右键 Inkday 选 **打开**，或者运行：
 
@@ -73,12 +74,10 @@ npm run tauri dev       # 运行
 npm run tauri build     # 打包 Inkday.app 和 .dmg
 ```
 
-正式安装包还会带上本地识别程序，用来在普通句子里认出人、时间和地点。它由本地模型工作区（`ml/`，不在本仓库里）构建，
-所以 `npm run release:mac` 只能在有这个工作区的机器上运行。不带识别程序的构建和 Intel Mac 会退回规则识别。
+`npm run release:mac` 生成 Apple Silicon 和 Intel 通用应用与磁盘映像。[原生识别引擎](docs/ML_2.1.md) 在两种芯片上都能运行，资源随应用打包。其中 ONNX Runtime 动态库不放进 Git：`npm run tauri dev` 和 `npm run tauri build` 第一次运行时会从微软官方发布页下载并校验哈希（也可以单独运行 `npm run fetch:ort`，比如在 `cargo test` 之前）。第三方声明见 [SOURCES.md](src-tauri/resources/ml/SOURCES.md)。
 
 ## 路线图
 
-- 识别程序改为原生运行，不再作为附带程序，让 Intel Mac 也能用（见 [docs/ML_HANDOFF_1.1.md](docs/ML_HANDOFF_1.1.md)）
 - 公证签名的安装包
 
 ## 许可

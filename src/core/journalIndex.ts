@@ -14,6 +14,7 @@ function fingerprint(text: string) {
   return (a >>> 0).toString(36) + '-' + (b >>> 0).toString(36);
 }
 export class JournalIndex {
+  /** Recognizer hints keyed by the raw line text. */
   hints = new Map<string, Hint[]>();
   cache = new Map<string, Entry[]>();
   private lexKey = '';
@@ -56,10 +57,11 @@ export class JournalIndex {
       const n = counts.get(source) ?? 0;
       counts.set(source, n + 1);
       const key = source + ':' + n;
-      const cacheKey = key + ':' + l.pending + ':' + this.hints.has(text);
+      const hints = this.hints.get(l.text);
+      const cacheKey = key + ':' + l.pending + ':' + (hints ? JSON.stringify(hints) : '');
       const facts =
         this.cache.get(cacheKey) ??
-        recognize(text, lex, this.hints.get(text), l.pending).map((f) => ({
+        recognize(text, lex, hints, l.pending).map((f) => ({
           ...f,
           date: l.date,
           text: l.text,

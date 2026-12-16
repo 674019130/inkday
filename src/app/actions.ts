@@ -7,8 +7,9 @@ import { addDays, fmtMonthDay } from '../core/dates';
 import { emptyDay, isEmptyDay, newTaskId, serializeDay } from '../core/day';
 import {
   dayPath, personPath, slugId, serializePerson, serializeWorks, serializePlaces, serializeProjects,
-  WORKS_PATH, PLACES_PATH, PROJECTS_PATH, hue,
+  WORKS_PATH, PLACES_PATH, PROJECTS_PATH, IGNORED_PATH, hue,
 } from '../core/files';
+import { serializeIgnored, writeMention } from '../core/guess';
 import { plainText } from '../core/inline';
 import { heatStats, lexicon } from '../core/derive';
 import { S, emit, L, locate, MARK, personOf, type View } from './store';
@@ -41,6 +42,7 @@ function fileFor(path: string): string | null {
   if (path === WORKS_PATH) return serializeWorks(v.works);
   if (path === PLACES_PATH) return serializePlaces(v.places);
   if (path === PROJECTS_PATH) return serializeProjects(v.projects);
+  if (path === IGNORED_PATH) return serializeIgnored(v.ignored ?? []);
   if (path.startsWith('people/')) {
     const p = v.people.find(x => personPath(x.id) === path);
     return p ? serializePerson(p) : null;
@@ -354,6 +356,37 @@ export function addProject(name: string, note = '') {
   emit();
   record(PROJECTS_PATH, 'proj+' + n, L(`新项目 ${n}`, `New project ${n}`));
   return p;
+}
+
+/* ---------- recognizer suggestions ---------- */
+/** Writes a confirmed person guess into the task as `@name`. A name with a space only reads as one
+    mention when it is registered, so such a name also becomes a contact. */
+export function confirmGuess(id: string, at: number, name: string) {
+  const f = locate(id);
+  const next = f && writeMention(f.task.text, at, name);
+  if (!next) return;
+  if (/\s/.test(name) && !personOf(name)) addPerson(name);
+  editTask(id, next);
+  toast({ type: 'ok', icon: 'user-check', title: L(`已标为人物 @${name}`, `Marked @${name} as a person`), life: 2200 });
+}
+
+export function ignoreGuess(name: string) {
+  const v = S.vault;
+  if ((v.ignored ?? []).some(n => n.toLowerCase() === name.toLowerCase())) return;
+  v.ignored = [...(v.ignored ?? []), name];
+  emit();
+  record(IGNORED_PATH, 'ignored+' + name, L(`不再提示「${name}」`, `Stopped suggesting “${name}”`));
+  undoable(L('忽略建议', 'Ignore suggestion'), () => {
+    v.ignored = (v.ignored ?? []).filter(n => n !== name);
+    emit();
+    touch(IGNORED_PATH);
+  });
+  toast({
+    title: L(`不再把「${name}」当作人名提示`, `“${name}” won't be suggested again`),
+    sub: '.inkday/ignored.md',
+    action: { label: L('撤销', 'Undo'), fn: runUndo },
+    life: 4200,
+  });
 }
 
 /* ---------- navigation ---------- */

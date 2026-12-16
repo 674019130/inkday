@@ -1,10 +1,10 @@
 # Inkday 1.1 隐式实体识别（ML）交接文档
 
 > 目标版本：1.1。范围：在日记行中，不依赖 `@`、`#`、`《》` 等显式语法，识别 person / time / activity / organization（project 仅来自用户登记）。
-> 原型位置：`/Users/xiangcong.meng/codex-workspace/inkday/ml/v5/`（依赖同目录下的 `v4/`、`v3/`、`v2/`、`common.py`、`predict.py`）。
+> 原型位置：仓库根目录下的 `ml/v5/`（本地研究区，不进 Git）（依赖同目录下的 `v4/`、`v3/`、`v2/`、`common.py`、`predict.py`）。
 > 本文中的结构、命令和数字均已对照代码或实际运行核对；未运行的部分会明确标出。
 >
-> **2.0 的实际交付方式**（与下文第 4、7 节设想的 ORT/Rust 移植不同）：v5 管线用 PyInstaller 打成单文件 `inkday-recognizer`（`tools/build-recognizer.sh`，约 63 MB，仅 arm64），作为资源放进 `Inkday.app/Contents/Resources/`，由 `src-tauri/src/recognizer.rs` 以常驻子进程按行 JSON 调用。正式安装包用 `npm run release:mac`（`tools/release-mac.sh`）构建：带上识别程序、先签识别程序再签整个 app（ad-hoc）、校验后生成 universal `.dmg`。Intel Mac 和不带识别程序的 `npm run tauri build` 会自动退回规则识别。
+> 本文保留为历史规格。当前实现、验收和发布流程见 [ML_2.1.md](ML_2.1.md)。
 
 ## 1. 现状一句话
 
@@ -72,7 +72,7 @@ v5 是“**一个 INT8 小 BERT（三个输出头）+ 一个逻辑回归 role �
 ## 4. 运行训练与评测（命令均已确认存在）
 
 ```sh
-cd /Users/xiangcong.meng/codex-workspace/inkday/ml
+cd ml
 source .venv/bin/activate && export HF_HUB_OFFLINE=1
 shasum -c v4/manifest.sha256 && shasum -c v5/manifest.sha256
 python -m v5.eval --dev        # 诊断集 + 逐项消融，<1 s（已运行）

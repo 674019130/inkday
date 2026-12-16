@@ -286,6 +286,20 @@ button.hc:hover { z-index: 1; scale: 1.3; }
 .tok.tag b { font-weight: 600; opacity: 0.5; }
 .tok.tag:hover { color: oklch(calc(var(--tag-l) - 0.08) 0.15 var(--h)); }
 .tok.who { gap: 4px; font-weight: 500; cursor: pointer; }
+/* A recognizer guess stays plain text with a faint dotted underline until it is confirmed. */
+.tok.guess { position: relative; color: inherit; }
+.tok.guess > [role="button"] {
+  cursor: pointer; border-radius: 4px;
+  text-decoration: underline dotted 1.5px; text-underline-offset: 0.24em;
+  text-decoration-color: color-mix(in oklch, var(--accent) 45%, transparent);
+  transition: text-decoration-color var(--d1) var(--ease), color var(--d1) var(--ease);
+}
+.tok.guess > [role="button"]:hover, .tok.guess.open > [role="button"] { color: var(--accent); text-decoration-color: var(--accent); }
+.tok.guess > [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.task.st-2 .tok.guess > [role="button"] { text-decoration-color: transparent; }
+.guess-pop { top: calc(100% + 6px); left: -8px; min-width: 220px; --oy: 0%; --ox: 24px; line-height: normal; white-space: nowrap; }
+.guess-pop .opt { text-align: left; color: var(--ink); }
+.guess-pop .opt .av { width: 18px; height: 18px; }
 .tok.who .av { align-self: center; width: 18px; height: 18px; }
 .tok.who:hover { color: var(--accent); }
 /* Works carry no underline: the 《》 the user typed, tinted by kind, is the only cue. */

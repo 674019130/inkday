@@ -1,13 +1,13 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Inkday",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "identifier": "app.inkday.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5199",
-    "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeDevCommand": "sh tools/fetch-ort.sh && npm run dev",
+    "beforeBuildCommand": "sh tools/fetch-ort.sh && npm run build"
   },
   "app": {
     "windows": [
@@ -45,6 +45,7 @@
     }
   },
   "bundle": {
+    "resources": {"resources/ml/": "ml/"},
     "active": true,
     "targets": ["app", "dmg"],
     "category": "Productivity",

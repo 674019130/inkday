@@ -1,5 +1,5 @@
-mod recognizer;
 pub mod git;
+mod ml;
 pub mod system;
 pub mod vault;
 pub mod watch;
@@ -203,10 +203,18 @@ async fn reveal_vault(state: State<'_, AppState>) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--entity-smoke")) {
+        let ready = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent()?.parent().map(|d| d.join("Resources/ml")))
+            .is_some_and(|dir| ml::smoke(&dir));
+        std::process::exit(if ready { 0 } else { 1 });
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
         .setup(|app| {
+            ml::setup(app.path().resource_dir()?.join("ml"));
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()
@@ -217,7 +225,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            recognizer::recognize,
+            ml::detect_entities,
+            ml::entity_status,
+            ml::entity_warmup,
             pick_vault,
             open_vault,
             list_files,

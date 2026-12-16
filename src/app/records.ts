@@ -1,16 +1,16 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { invoke } from '@tauri-apps/api/core';
 import { S, subscribe } from './store';
+import { cached, detect, enabled, warmup } from './entities';
 import { JournalIndex } from '../core/journalIndex';
-import { clean, fresh, type Entry, type Hint, type Memory } from '../core/records';
+import { fresh, type Entry, type Hint, type Memory } from '../core/records';
+import type { Entity } from '../core/guess';
 
 type Snapshot = {
   recent?: Set<string>;
   rows: Entry[];
   memory: Memory;
-  engine: 'rules' | 'loading' | 'local' | 'fallback';
 };
-let state: Snapshot = { rows: [], memory: fresh(), engine: 'rules' };
+let state: Snapshot = { rows: [], memory: fresh() };
 const listeners = new Set<() => void>();
 function listen(fn: () => void) {
   listeners.add(fn);
@@ -32,6 +32,9 @@ export function remember(memory: Memory) {
   localStorage.setItem(storage(), JSON.stringify(memory));
   publish({ memory, rows: index.collect(S.vault, memory) });
 }
+const toHint = (e: Entity): Hint => ({ span: e.text, label: e.label, score: e.score, decision: e.decision, source: e.source });
+/** Lines are sent in slices so the first records show up before the whole journal is read. */
+const SLICE = 256;
 export function useJournalIndex() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>,
@@ -41,7 +44,6 @@ export function useJournalIndex() {
       if (!S.ready || composing) return;
       const run = ++generation;
       const vault = S.vault;
-      const native = '__TAURI_INTERNALS__' in window;
       const key = (S.backend?.kind ?? '') + ':' + S.vaultPath;
       if (path !== key) {
         path = key;
@@ -52,32 +54,31 @@ export function useJournalIndex() {
         } catch {
           /* use defaults */
         }
-        publish({ rows: [], memory, recent: undefined, engine: native ? 'loading' : 'rules' });
+        publish({ rows: [], memory, recent: undefined });
       }
       const lines = index.sentences(vault);
-      const live = new Set(lines.map((l) => clean(l.text)));
-      for (const t of index.hints.keys()) if (!live.has(t)) index.hints.delete(t);
-      const rows = index.collect(vault, state.memory, lines);
+      const texts = lines.map((l) => l.text);
+      const sync = () => {
+        index.hints.clear();
+        for (const t of texts) {
+          const found = cached(t);
+          if (found) index.hints.set(t, found.map(toHint));
+        }
+        return index.collect(vault, state.memory, lines);
+      };
+      const rows = sync();
       const known = new Set(state.rows.map((r) => r.id));
       const added = state.rows.length ? rows.filter((r) => !known.has(r.id)) : [];
       const recent = added.length ? new Set(added.map((r) => r.date + r.text)) : state.recent;
       if (rows.length !== state.rows.length || rows.some((r, i) => r !== state.rows[i])) publish({ rows, recent });
-      if (!native || state.engine === 'fallback') return;
-      const todo = [...live].filter((t) => !index.hints.has(t) && t.length <= 1024);
-      if (!todo.length && state.engine === 'loading') publish({ engine: 'rules' });
-      for (let i = 0; i < todo.length; i += 32) {
-        const batch = todo.slice(i, i + 32);
-        try {
-          const replies = await invoke<Hint[][]>('recognize', { lines: batch });
-          if (run !== generation || vault !== S.vault) return;
-          batch.forEach((t, j) => index.hints.set(t, replies[j]));
-          if (i === 0) publish({ rows: index.collect(vault, state.memory, lines), engine: 'local' });
-        } catch {
-          if (run === generation) publish({ engine: 'fallback' });
-          return;
-        }
+      if (!enabled()) return;
+      warmup();
+      const missing = texts.filter((t) => !cached(t));
+      const current = () => run === generation && vault === S.vault;
+      for (let i = 0; i < missing.length; i += SLICE) {
+        if (!(await detect(missing.slice(i, i + SLICE), current)) || !current()) return;
+        publish({ rows: sync() });
       }
-      if (todo.length > 32) publish({ rows: index.collect(vault, state.memory, lines) });
     }
     const schedule = () => {
       if (path !== (S.backend?.kind ?? '') + ':' + S.vaultPath) {

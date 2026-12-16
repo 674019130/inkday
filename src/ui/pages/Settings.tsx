@@ -5,12 +5,15 @@ import { openUrl } from '../open';
 import { Seg } from './Git';
 import { Head } from './Today';
 import { cx, Icon } from '../bits';
+import { available, retry, useEngine } from '../../app/entities';
+import { engineText } from './Records';
 
 const isTauri = () => '__TAURI_INTERNALS__' in window;
 
 export function SettingsPage() {
   const s = useApp();
   const st = s.settings;
+  const engine = useEngine();
   const [remote, setRemoteVal] = useState(s.sync.remote ?? '');
   const themes: Theme[] = ['system', 'light', 'dark'];
   const pals: Pal[] = ['base', 'summer', 'rain'];
@@ -25,7 +28,7 @@ export function SettingsPage() {
   };
   return (
     <>
-      <Head title={L('设置', 'Settings')} sub="Inkday 2.0.0" />
+      <Head title={L('设置', 'Settings')} sub="Inkday 2.1.0" />
       <div className="settings">
         <section className="set-row" data-enter="">
           <div className="set-l"><b>{L('语言', 'Language')}</b><small>{L('界面与新日记的标题', 'Interface and headings of new days')}</small></div>
@@ -42,6 +45,15 @@ export function SettingsPage() {
               <button key={p} className={cx(p === st.pal && 'on')} data-pal={p} onClick={() => saveSettings({ pal: p })}><i />{palName(p)}</button>
             ))}
           </div>
+        </section>
+        <section className="set-row" data-enter="">
+          <div className="set-l">
+            <b>{L('识别建议', 'Suggestions')}</b>
+            <small>{available()
+              ? L('在本机找出日记里的人名，虚线标出，点一下可写成 @名字', 'Finds people in your lines on this Mac and underlines them; one click writes @name') + ' · ' + engineText(engine)
+              : L('仅桌面版可用', 'Desktop app only')}</small>
+          </div>
+          <Seg items={[L('开启', 'On'), L('关闭', 'Off')]} value={st.guess ? 0 : 1} onPick={i => { saveSettings({ guess: i === 0 }); if (i === 0) retry(); }} />
         </section>
         <section className="set-row" data-enter="">
           <div className="set-l"><b>{L('自动同步', 'Auto sync')}</b><small>{L('改动会自动提交到 Git', 'Changes are committed to Git automatically')}</small></div>
@@ -64,7 +76,7 @@ export function SettingsPage() {
           </div>
         </section>
         <section className="set-row about" data-enter="">
-          <div className="set-l"><b>Inkday 2.0.0</b><small>{L('日记以 Markdown 文件保存（MIT 开源）', 'Markdown journals (MIT license)')}</small></div>
+          <div className="set-l"><b>Inkday 2.1.0</b><small>{L('日记以 Markdown 文件保存（MIT 开源）', 'Markdown journals (MIT license)')}</small></div>
           <button className="btn ghost" onClick={() => void openUrl('https://github.com/674019130/inkday')}><Icon n="github" />GitHub</button>
         </section>
       </div>

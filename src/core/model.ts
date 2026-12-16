@@ -141,6 +141,8 @@ export interface Vault {
   projects: Project[];
   works: Work[];
   places: Place[];
+  /** Names the user told the recognizer to stop suggesting (`.inkday/ignored.md`). */
+  ignored?: string[];
   docs?: { works?: ListLayout; places?: ListLayout; projects?: ListLayout };
 }
 

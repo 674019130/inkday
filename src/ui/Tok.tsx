@@ -1,10 +1,12 @@
 /* Renders one line of markdown as words: people, tags, works and projects read as part of the sentence. */
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { WorkKind } from '../core/model';
-import { tokenize, type Tok } from '../core/inline';
+import { mergeImplicit, tokenize, type Tok } from '../core/inline';
+import { personGuesses } from '../core/guess';
 import { S, L, personOf, projOf } from '../app/store';
-import { go, jumpList, lex, openPerson } from '../app/actions';
-import { Avatar, vars, Icon } from './bits';
+import { confirmGuess, go, ignoreGuess, jumpList, lex, openPerson } from '../app/actions';
+import { useEntities } from '../app/entities';
+import { Avatar, cx, vars, Icon } from './bits';
 import { openUrl } from './open';
 import type { IconName } from './icons';
 import { Math as TeX } from './math';
@@ -49,8 +51,43 @@ export function Work({ v, kind }: { v: string; kind: WorkKind | 'place' }) {
   );
 }
 
-function one(t: Tok, i: number, hotTime: boolean, math: boolean): ReactNode {
+/** A person the recognizer found in plain text. Nothing changes until it is confirmed (written as
+    `@name`) or ignored (added to `.inkday/ignored.md`). */
+function Guess({ t, task }: { t: Extract<Tok, { t: 'guess' }>; task: string }) {
+  const [open, setOpen] = useState(false);
+  const host = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (!host.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away, true);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const known = personOf(t.v);
+  return (
+    <span ref={host} className={cx('tok guess', open && 'open')}>
+      <span role="button" tabIndex={0} aria-expanded={open} aria-label={L(`${t.v}，可能是人名`, `${t.v}, possibly a person`)}
+        data-tip={open ? undefined : L('像是人名', 'Looks like a person')}
+        onClick={stop(() => setOpen(!open))}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOpen(!open); } }}>{t.v}</span>
+      {open && (
+        <span className="pop guess-pop" role="menu" onClick={e => e.stopPropagation()}>
+          <button className="opt" role="menuitem" autoFocus onClick={() => { setOpen(false); confirmGuess(task, t.at, t.v); }}>
+            {known ? <Avatar name={known.id} /> : <Icon n="user-check" />}<b>{L(`标为人物 @${t.v}`, `Mark as @${t.v}`)}</b>
+          </button>
+          <button className="opt" role="menuitem" onClick={() => { setOpen(false); ignoreGuess(t.v); }}>
+            <Icon n="question" /><b>{L('不是人名，不再提示', 'Not a person, stop suggesting')}</b>
+          </button>
+        </span>
+      )}
+    </span>
+  );
+}
+
+function one(t: Tok, i: number, hotTime: boolean, math: boolean, task?: string): ReactNode {
   switch (t.t) {
+    case 'guess': return task ? <Guess key={i} t={t} task={task} /> : <Fragment key={i}>{t.v}</Fragment>;
     case 'text': return <Fragment key={i}>{t.v}</Fragment>;
     case 'tag': return <a key={i} className="tok tag" style={vars({ '--h': tagHue(t.v) })} onClick={stop(() => jumpList('l-tags'))}><b>#</b>{t.v}</a>;
     case 'proj': return <Proj key={i} id={t.id} />;
@@ -77,7 +114,7 @@ const TAG_H: Record<string, number> = { 工作: 250, work: 250, 健康: 150, hea
 export const tagHue = (n: string) => TAG_H[n.toLowerCase()] ?? [...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 
 /** Consecutive @people separated only by spaces become one group with stacked avatars. */
-export function renderToks(toks: Tok[], opts: { hotTime?: boolean; math?: boolean } = {}): ReactNode[] {
+export function renderToks(toks: Tok[], opts: { hotTime?: boolean; math?: boolean; task?: string } = {}): ReactNode[] {
   const out: ReactNode[] = [];
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
@@ -93,12 +130,15 @@ export function renderToks(toks: Tok[], opts: { hotTime?: boolean; math?: boolea
       out.push(<Who key={'w' + i} names={names} />);
       continue;
     }
-    out.push(one(t, i, !!opts.hotTime, !!opts.math));
+    out.push(one(t, i, !!opts.hotTime, !!opts.math, opts.task));
   }
   return out;
 }
 
-export function Line({ text, date, math }: { text: string; date?: string; math?: boolean }) {
-  const toks = tokenize(text, lex(), { today: date ?? S.today, math });
-  return <>{renderToks(toks, { hotTime: date === S.today, math })}</>;
+/** `task` makes the line's recognizer suggestions actionable; without it none are shown. */
+export function Line({ text, date, math, task }: { text: string; date?: string; math?: boolean; task?: string }) {
+  const found = useEntities(task ? text : null);
+  let toks = tokenize(text, lex(), { today: date ?? S.today, math });
+  if (task && found?.length) toks = mergeImplicit(toks, personGuesses(found, S.vault));
+  return <>{renderToks(toks, { hotTime: date === S.today, math, task })}</>;
 }

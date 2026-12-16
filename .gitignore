@@ -9,7 +9,9 @@ src-tauri/icons/ios/
 .DS_Store
 .env*
 # research and prototypes that stay local
-ml/
+/ml/
+# downloaded by tools/fetch-ort.sh
+src-tauri/resources/ml/libonnxruntime.dylib
 design/bench/
 design/archive/
 design/polish/shots/
