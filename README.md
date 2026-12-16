@@ -62,7 +62,7 @@ pushes for you. Nothing leaves your Mac unless you point it at a remote.
 
 ## Install
 
-1. Download `Inkday_2.1.0_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
+1. Download `Inkday_2.1.3_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
 2. Open it and drag **Inkday** into **Applications**.
 3. The app is not notarized yet, so the first launch needs one extra step. Either right-click Inkday in Applications and
    choose **Open**, or run:
