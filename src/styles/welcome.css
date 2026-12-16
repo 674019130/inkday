@@ -2,7 +2,7 @@
 .launch, .window.welcome { background: var(--canvas); color: var(--ink); }
 .launch { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 14px; color: var(--ink-2); }
 .window.welcome { position: relative; overflow: auto; isolation: isolate; display: grid; grid-template-columns: 1fr; place-items: center; }
-.wl-drag { position: absolute; inset: 0 0 auto; height: 52px; -webkit-app-region: drag; }
+.wl-drag { position: absolute; inset: 0 0 auto; height: calc(52px / var(--z)); -webkit-app-region: drag; }
 .wl-landscape {
   position: absolute; inset: 0 0 auto; height: clamp(210px, 40vh, 430px); z-index: -1;
   background: url(../assets/sky/summer-day.jpg) center 42% / cover;

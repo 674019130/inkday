@@ -18,6 +18,7 @@ import { watchToday } from './app/boot';
 import { App, useTheme } from './ui/App';
 import { Welcome, Launch } from './ui/Welcome';
 import { start } from './main-boot';
+import { fitToWindow } from './ui/fit';
 
 function Root() {
   const s = useApp();
@@ -28,3 +29,4 @@ function Root() {
 createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>);
 watchToday();
 void start();
+void fitToWindow();

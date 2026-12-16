@@ -9,6 +9,8 @@
   --t-small: 400 13px/18px var(--font);
   --t-body: 400 15px/24px var(--font);
 
+  --z: 1; /* page zoom set by ui/fit.ts */
+
   --d1: 120ms; --d2: 200ms; --d3: 320ms; --d4: 480ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-emph: cubic-bezier(0.16, 1, 0.3, 1);
