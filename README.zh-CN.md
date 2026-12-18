@@ -41,7 +41,7 @@
 
 ## 安装
 
-1. 从 [最新版本](https://github.com/674019130/inkday/releases/latest) 下载 `Inkday_2.1.3_universal.dmg`。
+1. 从 [最新版本](https://github.com/674019130/inkday/releases/latest) 下载 `Inkday_2.2.0_universal.dmg`。
 2. 打开后把 **Inkday** 拖进 **应用程序**。
 3. 应用暂未公证，第一次打开需要多一步：在“应用程序”里右键 Inkday 选 **打开**，或者运行：
 
