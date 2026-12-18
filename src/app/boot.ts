@@ -4,7 +4,7 @@ import { parseDay } from '../core/day';
 import { loadVault } from '../core/files';
 import { todayKey } from '../core/dates';
 import { S, emit, L } from './store';
-import { flush, isDirty, known } from './actions';
+import { adoptMentions, flush, isDirty, known } from './actions';
 import { startSync } from './sync';
 import { toast } from '../ui/toast';
 
@@ -49,6 +49,7 @@ export async function openVault(b: Backend, path: string) {
   S.vault = loadVault(files);
   S.ready = true;
   emit();
+  adoptMentions();
   offChange = b.onChange(paths => void reload(paths));
   startSync();
   return info;
@@ -61,6 +62,7 @@ export async function reload(paths: string[]) {
   if (!b) return;
   let other = false;
   const people: string[] = [];
+  const days: string[] = [];
   for (const p of paths) {
     if (isDirty(p)) continue;
     const c = await b.readFile(p);
@@ -69,7 +71,7 @@ export async function reload(paths: string[]) {
     const m = p.match(/^journal\/(\d{4}-\d{2}-\d{2})\.md$/);
     if (m) {
       if (c == null) delete S.vault.days[m[1]];
-      else S.vault.days[m[1]] = parseDay(c, m[1]);
+      else { S.vault.days[m[1]] = parseDay(c, m[1]); days.push(m[1]); }
     } else if (lists(p)) {
       other = true;
       if (p.startsWith('people/') && p.endsWith('.md')) people.push(p);
@@ -86,6 +88,7 @@ export async function reload(paths: string[]) {
     }
   }
   emit();
+  if (days.length) adoptMentions(days);
 }
 
 export async function reloadAll() {
@@ -101,6 +104,7 @@ export async function reloadAll() {
   S.ui.focus = null;
   S.undo = [];
   emit();
+  adoptMentions();
 }
 
 /** The date rolls over while the app stays open. */

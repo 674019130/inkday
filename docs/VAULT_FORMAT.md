@@ -11,7 +11,7 @@ everything the app shows is derived from these files and can be rebuilt at any t
   lists/works.md             books / films / music / games you track
   lists/places.md            places you want to go
   .inkday/projects.md        registered projects (names the journal keeps repeating)
-  .inkday/ignored.md         names the recognizer should stop suggesting (written by this list only)
+  .inkday/ignored.md         names that are not people: no suggestions, no automatic contact
 ```
 
 ## Day file
@@ -67,6 +67,17 @@ break inside one (<kbd>Shift</kbd>+<kbd>Enter</kbd>); backslashes are never adde
 
 ## People: `people/<id>.md`
 
+Every `@name` in the journal has a contact file. When a task is saved, the notes lose focus,
+the journal opens or a sync pulls changes, the app writes a file for each `@name` that has none
+(one undoable step, with a short notice). Matching ignores case: `@JASON` is `jason`.
+
+A name that differs from a contact only by spacing or punctuation (`@zhoulin`, `@zhou-lin`), or that
+is one word of a multi-word contact (`@zhou` next to `zhou lin`), is not filed automatically. It is
+underlined in the text and listed at the top of People, where the user picks **Same person** (the
+spelling becomes an alias) or **New contact**. The journal text never changes.
+
+Deleting a contact whose name is still written in the journal adds that name to
+`.inkday/ignored.md`, so it is not filed again. Undo removes it.
 ```markdown
 ---
 name: Leo
