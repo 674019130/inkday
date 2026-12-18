@@ -9,10 +9,10 @@
 .set-acts { display: flex; gap: 6px; margin-left: -10px; }
 .set-row.about .set-l b { font-weight: 500; color: var(--ink-2); }
 
-.pal-pick { display: flex; gap: 4px; }
+.pal-pick { display: flex; flex: none; gap: 4px; }
 .pal-pick button {
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px;
-  font: 500 13px/1 var(--font); color: var(--ink-2);
+  font: 500 13px/1 var(--font); color: var(--ink-2); white-space: nowrap;
   transition: color var(--d1) var(--ease), background-color var(--d2) var(--ease), scale var(--d1) var(--ease);
 }
 .pal-pick button:hover { color: var(--ink); }

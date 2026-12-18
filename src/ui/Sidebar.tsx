@@ -2,7 +2,6 @@ import { useRecords } from '../app/records';
 import { shelves } from '../core/journalIndex';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { openRecords } from './pages/Records';
-import { agenda } from '../core/planning';
 import { activeTasks, dayDigest, recentDays, tagLists } from '../core/derive';
 import { dayNum, fmtMonthDay, fmtShort, fmtWeekday, addDays } from '../core/dates';
 import { tokenize } from '../core/inline';
@@ -30,8 +29,8 @@ export function syncCopy() {
     case 'dirty': return { ic: <Icon n="arrow-up" />, b: n ? L(`${n} 处改动`, `${n} change${n > 1 ? 's' : ''}`) : L('有改动', 'Changes'), s: S.settings.mode === 2 ? L('手动同步', 'Sync manually') : S.settings.mode === 1 ? L('每 5 分钟推送', 'Pushes every 5 min') : L('稍后自动保存', 'Saving shortly') };
     case 'conflict': return { ic: <Icon n="warning" solid />, b: L('需要你选一下', 'Needs a choice'), s: L(`${sy.conflicts.length} 个文件两边都改了`, `${sy.conflicts.length} file${sy.conflicts.length > 1 ? 's' : ''} changed on both sides`) };
     case 'offline': return { ic: <Icon n="offline" />, b: L('离线', 'Offline'), s: n ? L(`${n} 处改动在本地`, `${n} changes kept locally`) : L('改动会先存在本地', 'Changes stay local for now') };
-    case 'local': return { ic: <Icon n="check" />, b: L('已存在本机', 'Saved on this Mac'), s: sy.last ? <><code>{sy.last.short}</code><span>{ago(sy.last.time)}</span></> : L('还没有远端仓库', 'No remote yet') };
-    default: return { ic: <Icon n="check" />, b: L('已同步', 'Synced'), s: sy.last ? <><code>{sy.last.short}</code><span>{ago(sy.last.time)}</span></> : `origin/${sy.branch}` };
+    case 'local': return { ic: <Icon n="check" />, b: L('已存在本机', 'Saved on this Mac'), s: sy.last ? <span>{ago(sy.last.time)}</span> : L('还没有远端仓库', 'No remote yet') };
+    default: return { ic: <Icon n="check" />, b: L('已同步', 'Synced'), s: sy.last ? <span>{ago(sy.last.time)}</span> : `origin/${sy.branch}` };
   }
 }
 
@@ -82,7 +81,6 @@ export function Sidebar() {
 
   const todayDay = v.days[today];
   const open = todayDay ? activeTasks(todayDay).filter(t => t.st !== 2).length : 0;
-  const boardOpen = agenda(v.days, today).filter(x => x.k <= today && x.t.st !== 2).length;
   const recent = recentDays(v, today);
   const tags = tagLists(v);
   void shelves;
@@ -111,7 +109,7 @@ export function Sidebar() {
             <span className="ic"><span className="date-ic">{dayNum(today)}</span></span><span className="lbl">{L('今天', 'Today')}</span><span className="cnt">{open || ''}</span>
           </button>
           <button type="button" className={cx('row', active(ui.view === 'board'))} onClick={() => go('board')}>
-            <span className="ic"><Icon n="board" solid /></span><span className="lbl">{L('看板', 'Board')}</span><span className="cnt">{boardOpen || ''}</span>
+            <span className="ic"><Icon n="board" solid /></span><span className="lbl">{L('看板', 'Board')}</span>
           </button>
           <button type="button" className={cx('row', active(ui.view === 'people'))} onClick={() => go('people')}>
             <span className="ic"><Icon n="contacts" solid /></span><span className="lbl">{L('联系人', 'People')}</span>
@@ -199,7 +197,7 @@ export function Sidebar() {
           </div>
         )}
         <div className="sync-card" id="syncCard">
-          <button type="button" className="sync-main" onClick={() => go('git')}>
+          <button type="button" className="sync-main" data-tip={s.sync.last ? L(`最近提交 ${s.sync.last.short}`, `Last commit ${s.sync.last.short}`) : undefined} onClick={() => go('git')}>
             <span className="st">{c.ic}</span>
             <span className="tx"><b>{c.b}</b><small>{c.s}</small></span>
           </button>

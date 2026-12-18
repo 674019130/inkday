@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { S, L, emit, locate, useApp } from '../app/store';
@@ -7,7 +8,8 @@ import { flush, setNotes, addTask } from '../app/actions';
 import { todayKey } from '../core/dates';
 import { Recall } from './Recall';
 import { Schedule } from './Schedule';
-import { Icon } from './bits';
+import { Icon, Kbd } from './bits';
+import { $ } from './fx';
 import '../styles/desk-tools.css';
 
 const Locked = createContext(false);
@@ -135,32 +137,44 @@ export function DesktopSettings() {
     </>
   );
 }
-function Sheet({ children, close, wide }: { children: ReactNode; close: () => void; wide: boolean }) {
-  const ref = useRef<HTMLDialogElement>(null);
+/* Same glass sheet and scrim as the ⌘K palette. Not a native modal <dialog>: the top layer would
+   sit above the app's own popovers (SelectField renders into #win) and hide them. */
+function Sheet({ children, close, kind }: { children: ReactNode; close: () => void; kind: string }) {
+  const ref = useRef<HTMLDivElement>(null);
   const hidden = useContext(Locked);
   useLayoutEffect(() => {
-    const d = ref.current!;
-    if (!hidden) {
-      d.showModal();
-      d.querySelector('textarea')?.focus();
-    }
-    return () => d.close();
+    const el = ref.current;
+    if (!el) return;
+    const back = document.activeElement as HTMLElement | null;
+    (el.querySelector<HTMLElement>('textarea, input[type="search"]') ?? el).focus({ preventScroll: true });
+    return () => back?.focus?.({ preventScroll: true });
   }, [hidden]);
-  return (
-    <dialog
-      ref={ref}
-      className={'ink-sheet' + (wide ? ' wide' : '')}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onKeyDown={(e) => e.stopPropagation()}
-    >
-      <button className="dismiss" aria-label={L('关闭', 'Close')} onClick={close}>
-        ×
-      </button>
-      {children}
-    </dialog>
+  const win = $('#win');
+  if (hidden || !win) return null;
+  return createPortal(
+    <>
+      <div className="scrim" onClick={close} />
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        className={'sheet ink-sheet ' + kind}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            close();
+          }
+        }}
+      >
+        <button type="button" className="dismiss" aria-label={L('关闭', 'Close')} onClick={close}>
+          <Icon n="close" />
+        </button>
+        {children}
+      </div>
+    </>,
+    win,
   );
 }
 function Quick({ close }: { close: () => void }) {
@@ -194,7 +208,7 @@ function Quick({ close }: { close: () => void }) {
         }
       }}
     >
-      <nav>
+      <nav className="sheet-tabs">
         <button type="button" disabled={saved.current} aria-pressed={!task} onClick={() => mode(false)}>
           {L('随记', 'Note')}
         </button>
@@ -206,16 +220,20 @@ function Quick({ close }: { close: () => void }) {
         autoFocus
         disabled={saved.current}
         aria-label={L('快速记录', 'Quick capture')}
+        placeholder={task ? L('一件次要的事，记到今天', 'A secondary task for today') : L('想到什么，写下来', 'Write it down while it’s fresh')}
         value={text}
         onChange={(e) => set(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && e.metaKey && !e.nativeEvent.isComposing) e.currentTarget.form?.requestSubmit();
         }}
       />
-      {error}
-      <button className="primary" disabled={busy || !text.trim()}>
-        {L('保存', 'Save')} ⌘↵
-      </button>
+      <footer>
+        {error && <small className="sheet-error">{error}</small>}
+        <button className="btn primary" disabled={busy || !text.trim()}>
+          {L('保存', 'Save')}
+          <Kbd k="⌘ ↵" />
+        </button>
+      </footer>
     </form>
   );
 }
@@ -260,7 +278,7 @@ export function DeskTools() {
         <Icon n="quill" />
       </button>
       {panel && (
-        <Sheet key={panel} wide={panel === 'recall'} close={close}>
+        <Sheet key={panel} kind={panel === 'quick' ? 'quick' : panel === 'recall' ? 'recall' : 'plan'} close={close}>
           {panel === 'quick' ? (
             <Quick close={close} />
           ) : panel === 'recall' ? (

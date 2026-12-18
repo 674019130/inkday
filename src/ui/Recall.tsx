@@ -1,15 +1,57 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { S, L } from '../app/store';
 import { useRecords } from '../app/records';
 import { go, setFocus } from '../app/actions';
 import { localKey } from '../app/rhythm';
-import { addDays } from '../core/dates';
+import { addDays, fmtMonthDay, fmtShort, fmtWeekday } from '../core/dates';
 import { range, shiftMonth, instances } from '../core/rhythm';
 import { dayHit, journal, matches, memories, type Hit } from '../core/recall';
 import { categories } from '../core/records';
 import { afterPaint } from './fx';
-import { Icon } from './bits';
+import { cx, Icon } from './bits';
+import { SelectField } from './SelectPop';
+import { DatePop } from './DatePop';
+import { Quiet } from './Tok';
+
+const when = (k: string) => fmtMonthDay(k, S.settings.lang);
+const monthName = (k: string) =>
+  new Date(k + 'T12:00').toLocaleDateString(S.settings.lang === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'long' });
 import { scheduleLabel } from './Schedule';
+
+function DateChip({ value, label, onChange }: { value: string; label: string; onChange: (date: string) => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <span className={cx('rf-chip', value && 'on')}>
+      <button ref={ref} type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon n="calendar" />
+        {value ? when(value) : label}
+      </button>
+      {value && (
+        <button type="button" className="rf-x" aria-label={L('清除', 'Clear') + ' ' + label} onClick={() => onChange('')}>
+          <Icon n="close" />
+        </button>
+      )}
+      {open && (
+        <DatePop
+          value={value || S.today}
+          anchor={ref}
+          align="start"
+          onPick={(k) => {
+            setOpen(false);
+            onChange(k);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </span>
+  );
+}
+function ago(d: string, from: string) {
+  const months = (Number(from.slice(0, 4)) - Number(d.slice(0, 4))) * 12 + Number(from.slice(5, 7)) - Number(d.slice(5, 7));
+  const years = Math.round(months / 12);
+  return years > 0 ? L(years + ' 年前', years === 1 ? 'A year ago' : years + ' years ago') : L('一个月前', 'A month ago');
+}
 
 function useSaved<T>(name: string) {
   const key = localKey(name);
@@ -67,21 +109,41 @@ export function Recall({ close }: { close: () => void }) {
   function list(items: Hit[]) {
     return items.length ? (
       <>
-        {items.slice(0, limit).map((h) => (
-          <div className="rec-line" key={h.key}>
-            <button onClick={() => jump(h)}>
-              <time>{h.date}</time>
-              <span>
-                {h.task?.st === 2 ? '✓ ' : ''}
-                {h.kind === 'day' ? L('整天', 'Full day') : h.text}
-                {h.task && scheduleLabel(h.task)}
-                {tab === 3 && h.context && <small>{h.context}</small>}
-              </span>
-            </button>
-            {star(h)}
-          </div>
-        ))}
-        {items.length > limit && <button onClick={() => more(limit + 40)}>{L('显示更多', 'Show more')}</button>}
+        {items.slice(0, limit).map((h, i, shown) => {
+          const lead = shown[i - 1]?.date !== h.date;
+          return (
+            <div className={cx('rec-line', lead && 'lead')} key={h.key}>
+              <button type="button" onClick={() => jump(h)}>
+                <time dateTime={h.date}>
+                  {lead && (
+                    <>
+                      {fmtShort(h.date)}
+                      <small>{fmtWeekday(h.date, S.settings.lang)}</small>
+                    </>
+                  )}
+                </time>
+                <span className={cx('rl-text', h.priority && 'prio', h.task && 'st-' + h.task.st, 'k-' + h.kind)}>
+                  <i className="mk" aria-hidden="true" />
+                  <span>
+                    {h.kind === 'day' ? L('整天', 'Full day') : <Quiet text={h.text} date={h.date} />}
+                    {h.task && scheduleLabel(h.task)}
+                    {tab === 3 && h.context && (
+                      <small>
+                        <Quiet text={h.context} date={h.date} />
+                      </small>
+                    )}
+                  </span>
+                </span>
+              </button>
+              {star(h)}
+            </div>
+          );
+        })}
+        {items.length > limit && (
+          <button type="button" className="more-hits" onClick={() => more(limit + 40)}>
+            {L('显示更多', 'Show more')}
+          </button>
+        )}
       </>
     ) : (
       <p className="quiet">{L('暂无记录', 'No entries')}</p>
@@ -112,10 +174,11 @@ export function Recall({ close }: { close: () => void }) {
   ];
   return (
     <>
-      <nav>
+      <nav className="sheet-tabs">
         {names.map((name, i) => (
           <button
             key={name}
+            type="button"
             aria-pressed={tab === i}
             onClick={() => {
               select(i);
@@ -129,30 +192,46 @@ export function Recall({ close }: { close: () => void }) {
       <div className="rec-scroll" key={tab}>
         {tab < 3 && (
           <header>
-            <button
-              aria-label={L('上一段', 'Previous')}
-              onClick={() => change(monthly ? shiftMonth(date, -1) : addDays(date, tab === 2 ? -1 : -7))}
-            >
-              ‹
-            </button>
-            <b>{tab === 2 ? date : from + ' — ' + until}</b>
-            <button
-              aria-label={L('下一段', 'Next')}
-              onClick={() => change(monthly ? shiftMonth(date, 1) : addDays(date, tab === 2 ? 1 : 7))}
-            >
-              ›
-            </button>
-            <button onClick={() => change(S.today)}>{L('今天', 'Today')}</button>
+            <b>{tab === 2 ? when(date) : monthly ? monthName(from) : when(from) + ' – ' + when(until)}</b>
+            <span className="rec-steps">
+              <button
+                type="button"
+                className="tb-btn"
+                aria-label={L('上一段', 'Previous')}
+                onClick={() => change(monthly ? shiftMonth(date, -1) : addDays(date, tab === 2 ? -1 : -7))}
+              >
+                <Icon n="chevron-left" />
+              </button>
+              <button type="button" className="today-chip" disabled={tab === 2 ? date === S.today : inside(S.today)} onClick={() => change(S.today)}>
+                {L('今天', 'Today')}
+              </button>
+              <button
+                type="button"
+                className="tb-btn"
+                aria-label={L('下一段', 'Next')}
+                onClick={() => change(monthly ? shiftMonth(date, 1) : addDays(date, tab === 2 ? 1 : 7))}
+              >
+                <Icon n="chevron-right" />
+              </button>
+            </span>
           </header>
         )}
         {tab < 2 && (
           <>
-            <h2>
-              {L(
-                '完成 ' + done.length + ' 件事，其中 ' + done.filter((h) => h.priority).length + ' 件重点',
-                done.length + ' done, ' + done.filter((h) => h.priority).length + ' priorities',
-              )}
-            </h2>
+            <div className="rec-sum">
+              <span>
+                <b>{done.length}</b>
+                {L('件完成', 'done')}
+              </span>
+              <span>
+                <b>{done.filter((h) => h.priority).length}</b>
+                {L('件最重要的事', 'that mattered most')}
+              </span>
+              <span>
+                <b>{tasks.length - done.length}</b>
+                {L('件还开着', 'still open')}
+              </span>
+            </div>
             {(['person', 'work', 'music', 'game', 'place'] as const).map((kind) => {
               const names = [...new Set(rows.filter((r) => r.kind === kind && inside(r.date)).map((r) => r.name))];
               return names.length ? (
@@ -162,7 +241,7 @@ export function Recall({ close }: { close: () => void }) {
                 </p>
               ) : null;
             })}
-            {list(done.sort((a, b) => Number(b.priority) - Number(a.priority)))}
+            {list(done.sort((a, b) => b.date.localeCompare(a.date) || Number(b.priority) - Number(a.priority)))}
             <h3>{L('还未完成', 'Still open')}</h3>
             {list(tasks.filter((h) => h.task?.st !== 2))}
             <h3>{L('随记', 'Notes')}</h3>
@@ -174,7 +253,9 @@ export function Recall({ close }: { close: () => void }) {
             memories(days, date).map((d) => (
               <section key={d}>
                 <h3>
-                  {d} {star(dayHit(d))}
+                  {ago(d, date)}
+                  <small>{when(d)}</small>
+                  {star(dayHit(d))}
                 </h3>
                 {list(journal(days, d, d))}
               </section>
@@ -192,62 +273,57 @@ export function Recall({ close }: { close: () => void }) {
                 value={filter.q}
                 onChange={(e) => set({ ...filter, q: e.target.value })}
               />
-              <select
-                aria-label={L('内容', 'Type')}
+              <SelectField
+                ariaLabel={L('内容', 'Type')}
                 value={filter.type}
-                onChange={(e) => set({ ...filter, type: e.target.value })}
-              >
-                {Object.entries(options).map(([v, n]) => (
-                  <option key={v} value={v}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="date"
-                aria-label={L('开始', 'From')}
-                value={filter.from}
-                onChange={(e) => set({ ...filter, from: e.target.value })}
+                options={Object.entries(options).map(([value, label]) => ({ value, label }))}
+                onChange={(type) => set({ ...filter, type })}
               />
-              —
-              <input
-                type="date"
-                aria-label={L('结束', 'Until')}
-                value={filter.until}
-                onChange={(e) => set({ ...filter, until: e.target.value })}
-              />
-              <label>
-                <input
-                  type="checkbox"
-                  checked={filter.fuzzy}
-                  onChange={(e) => set({ ...filter, fuzzy: e.target.checked })}
-                />
-                {L('模糊匹配', 'Fuzzy')}
-              </label>
+              <DateChip label={L('开始', 'From')} value={filter.from} onChange={(from) => set({ ...filter, from })} />
+              <DateChip label={L('结束', 'Until')} value={filter.until} onChange={(until) => set({ ...filter, until })} />
               <button
+                type="button"
+                className="rf-chip rf-toggle"
+                aria-pressed={filter.fuzzy}
+                onClick={() => set({ ...filter, fuzzy: !filter.fuzzy })}
+              >
+                {L('模糊匹配', 'Fuzzy')}
+              </button>
+              <span className="rf-gap" />
+              <button
+                type="button"
                 onClick={() =>
                   store([filter, ...queries.filter((q) => JSON.stringify(q) !== JSON.stringify(filter))])
                 }
               >
                 {L('保存搜索', 'Save search')}
               </button>
-              <button onClick={() => set(empty)}>{L('重置', 'Reset')}</button>
+              <button type="button" onClick={() => set(empty)}>
+                {L('重置', 'Reset')}
+              </button>
             </div>
-            {queries.map((q, i) => (
-              <div key={i}>
-                <button onClick={() => set(q)}>
-                  {[q.q, options[q.type as keyof typeof options], q.from, q.until, q.fuzzy ? '≈' : '']
-                    .filter(Boolean)
-                    .join(' / ')}
-                </button>
-                <button
-                  aria-label={L('移除搜索', 'Forget search')}
-                  onClick={() => store(queries.filter((x) => x !== q))}
-                >
-                  ×
-                </button>
+            {queries.length > 0 && (
+              <div className="rf-saved">
+                {queries.map((q, i) => (
+                  <span className="rf-chip" key={i}>
+                    <button type="button" onClick={() => set(q)}>
+                      <Icon n="history" />
+                      {[q.q, options[q.type as keyof typeof options], q.from && when(q.from), q.until && when(q.until), q.fuzzy ? '≈' : '']
+                        .filter(Boolean)
+                        .join(' · ') || L('全部', 'Everything')}
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-x"
+                      aria-label={L('移除搜索', 'Forget search')}
+                      onClick={() => store(queries.filter((x) => x !== q))}
+                    >
+                      <Icon n="close" />
+                    </button>
+                  </span>
+                ))}
               </div>
-            ))}
+            )}
             {list(
               journal(days, filter.from, filter.until).filter((h) =>
                 matches(h, filter.q, filter.type, filter.fuzzy),
@@ -258,7 +334,8 @@ export function Recall({ close }: { close: () => void }) {
         {tab === 4 && (
           <>
             <header>
-              {day.date} {star(day)}
+              <b>{when(day.date)}</b>
+              <span className="rec-steps">{star(day)}</span>
             </header>
             {list(stars.map((h) => journal(days, h.date, h.date).find((x) => x.key === h.key) || h))}
           </>
