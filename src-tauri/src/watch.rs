@@ -23,14 +23,20 @@ fn hash(bytes: &[u8]) -> u64 {
 /// by other programs. A file counts as ours only while its content still matches what we wrote.
 #[derive(Default)]
 pub struct WriteLog {
-    entries: Mutex<HashMap<PathBuf, (u64, Instant)>>,
+    entries: Mutex<HashMap<PathBuf, (Option<u64>, Instant)>>,
 }
 
 impl WriteLog {
     pub fn record(&self, path: PathBuf, bytes: &[u8]) {
         let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
         entries.retain(|_, (_, at)| at.elapsed() < OWN_WRITE_WINDOW);
-        entries.insert(path, (hash(bytes), Instant::now()));
+        entries.insert(path, (Some(hash(bytes)), Instant::now()));
+    }
+
+    pub fn record_removed(&self, path: PathBuf) {
+        let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
+        entries.retain(|_, (_, at)| at.elapsed() < OWN_WRITE_WINDOW);
+        entries.insert(path, (None, Instant::now()));
     }
 
     pub fn is_own(&self, path: &Path) -> bool {
@@ -41,7 +47,10 @@ impl WriteLog {
                 _ => return false,
             }
         };
-        std::fs::read(path).is_ok_and(|bytes| hash(&bytes) == expected)
+        match expected {
+            Some(h) => std::fs::read(path).is_ok_and(|bytes| hash(&bytes) == h),
+            None => !path.exists(),
+        }
     }
 }
 

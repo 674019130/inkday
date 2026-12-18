@@ -1,8 +1,9 @@
+import {postpone} from '../core/rhythm';
 import { agenda, forward } from '../core/planning';
 /* Every user change goes through here: mutate the vault, schedule the file write, record a change for
    the commit message, push an undo step, then let React re-render. */
 import { flushSync } from 'react-dom';
-import type { Person, SecKey, St, Task, WorkKind } from '../core/model';
+import type { Person, Project, SecKey, St, Task, WorkKind } from '../core/model';
 import { addDays, fmtMonthDay } from '../core/dates';
 import { emptyDay, isEmptyDay, newTaskId, serializeDay } from '../core/day';
 import {
@@ -16,7 +17,11 @@ import { heatStats, lexicon } from '../core/derive';
 import { S, emit, L, locate, MARK, personOf, type View } from './store';
 import { scheduleSync } from './sync';
 import { toast } from '../ui/toast';
-import { $, $$, afterPaint, flip, growIn, restart, shake } from '../ui/fx';
+import { $, $$, afterPaint, flip, growIn, leaveTask, ping, reduced, restart, shake } from '../ui/fx';
+const emitLeave = (id: string) => {
+  if (typeof document === 'undefined') { emit(); return; }
+  leaveTask(id, emit);
+};
 
 export const lex = () => lexicon(S.vault);
 export const plainOf = (t: Task | string) => plainText(typeof t === 'string' ? t : t.text, lex());
@@ -69,7 +74,19 @@ async function writePending() {
   dirty.clear();
   for (const p of paths) {
     const content = fileFor(p);
-    if (content == null) continue;
+    if (content == null) {
+      if (known.has(p) && b.removeFile) {
+        try {
+          await b.removeFile(p);
+          known.delete(p);
+        } catch (e) {
+          failed = true;
+          dirty.add(p);
+          toast({ type: 'bad', icon: 'warning', title: L('没能保存', 'Could not save'), sub: `${p} · ${String(e)}`, life: 6000 });
+        }
+      }
+      continue;
+    }
     try {
       await b.writeFile(p, content);
       known.add(p);
@@ -116,9 +133,14 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
   if (!f) return;
   const t = f.task, old = t.st;
   if (t.forwarded || f.parent?.forwarded || old === st) return;
+  const prevParentSt = f.parent?.st;
   const commit = () => {
     t.st = st;
-    if (f.parent && f.parent.st === 0 && st > 0) f.parent.st = 1;
+    if (f.parent && !f.parent.forwarded) {
+      if (f.parent.subs.every(s => s.st === 2)) f.parent.st = 2;
+      else if (f.parent.subs.some(s => s.st > 0)) f.parent.st = 1;
+      else if (prevParentSt === 2 && st === 0) f.parent.st = 0;
+    }
   };
   const onBoard = S.ui.view === 'board';
   if (onBoard) flip('.board', () => { flushSync(() => { commit(); emit(); }); });
@@ -127,10 +149,12 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
   const verb = verbOf(st);
   record(dayPath(f.date), id, `${verb}「${plain}」`);
   const first = S.vault.days[f.date].first;
-  const allFirst = f.sec === 'first' && !f.parent && first.length > 0 && first.every(x => x.st === 2);
+  const parentJustFinished = Boolean(f.parent && prevParentSt !== 2 && f.parent.st === 2);
+  const allFirst = f.sec === 'first' && (!f.parent || parentJustFinished) && first.length > 0 && first.every(x => x.st === 2);
   afterPaint(() => {
-    $$(`[data-id="${id}"] > .box`).forEach(b => { b.classList.remove('pop', 'undo'); if (opts.fromUndo) restart(b, 'undo'); else if (st === 2) restart(b, 'pop'); });
-    $$(`.charm[data-tid="${id}"]`).forEach(c => restart(c, 'swinging'));
+    $$(`[data-id="${id}"] > .box`).forEach(b => { b.classList.remove('bursting', 'undo'); if (opts.fromUndo) restart(b, 'undo', 420); else if (st === 2) restart(b, 'bursting', 520); });
+    if (parentJustFinished && f.parent) $$(`[data-id="${f.parent.id}"] > .box`).forEach(b => restart(b, 'bursting', 520));
+    $$(`.charm[data-tid="${f.parent?.id ?? id}"]`).forEach(c => restart(c, 'swinging'));
     if (allFirst && st === 2 && !opts.fromUndo) {
       const sec = $('.dcard.first');
       if (sec && f.date === S.ui.day) {
@@ -138,20 +162,80 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
         restart(sec, 'celebrate', 1900);
       }
       lightDay(f.date);
+    } else if (st === 2 && !opts.fromUndo && f.date !== S.ui.day) {
+      lightDay(f.date);
     }
   });
   if (opts.fromUndo) return;
-  undoable(verb, () => setStatus(id, old, { fromUndo: true }));
+  undoable(verb, () => {
+    if (f.parent && prevParentSt != null) f.parent.st = prevParentSt;
+    setStatus(id, old, { fromUndo: true });
+  });
   if (opts.silent || st !== 2) return;
   if (allFirst) {
     const n = heatStats(S.vault, S.today).streak.length;
     toast({
       type: 'sun', icon: 'sun', title: L('最重要的事，都做完了', 'Everything that mattered most is done'),
       sub: f.date === S.today ? L(`连续记录 ${n} 天，${first.length} 件`, `${n} days of journaling, ${first.length} things`) : `${fmtMonthDay(f.date, S.settings.lang)} / ${first.length}`,
+      action: f.date !== S.ui.day ? { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } : undefined,
     });
   } else {
     toast({ type: 'ok', icon: 'check-circle', title: `${L('完成', 'Done')} · ${plain}`, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
   }
+}
+
+export function toggleShopGroup(ids: string[], st: St) {
+  if (!ids.length) return;
+  if (ids.length === 1) {
+    setStatus(ids[0], st);
+    return;
+  }
+  const snapshots: Array<{ id: string; old: St; parent?: Task; prevParentSt?: St; date: string }> = [];
+  for (const id of ids) {
+    const f = locate(id);
+    if (!f || f.task.forwarded || f.parent?.forwarded || f.task.st === st) continue;
+    snapshots.push({ id, old: f.task.st, parent: f.parent, prevParentSt: f.parent?.st, date: f.date });
+    f.task.st = st;
+    if (f.parent && !f.parent.forwarded) {
+      if (f.parent.subs.every(s => s.st === 2)) f.parent.st = 2;
+      else if (f.parent.subs.some(s => s.st > 0)) f.parent.st = 1;
+      else if (snapshots[snapshots.length - 1].prevParentSt === 2 && st === 0) f.parent.st = 0;
+    }
+  }
+  if (!snapshots.length) return;
+  emit();
+  const firstFound = locate(snapshots[0].id);
+  const plain = firstFound ? plainOf(firstFound.task) : '';
+  const verb = verbOf(st);
+  const touchedDates = new Set(snapshots.map(x => x.date));
+  touchedDates.forEach(d => record(dayPath(d), `shop:${snapshots[0].id}:${d}`, `${verb}「${plain}」`));
+  afterPaint(() => {
+    snapshots.forEach(({ id, date }) => {
+      if (st === 2) {
+        $$(`[data-id="${id}"] > .box`).forEach(b => restart(b, 'bursting', 520));
+        lightDay(date);
+      }
+    });
+  });
+  undoable(verb, () => {
+    for (const snap of snapshots) {
+      const f = locate(snap.id);
+      if (!f) continue;
+      f.task.st = snap.old;
+      if (snap.parent && snap.prevParentSt != null) snap.parent.st = snap.prevParentSt;
+      touch(dayPath(snap.date));
+    }
+    emit();
+  });
+  if (st === 2) {
+    toast({ type: 'ok', icon: 'check-circle', title: `${L('完成', 'Done')} · ${plain}`, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+  }
+}
+
+export function addShopTask(raw: string, format: (s: string, lang: 'zh' | 'en') => string | null) {
+  const line = format(raw, S.settings.lang);
+  if (!line) return null;
+  return addTask(S.today, 'second', line);
 }
 
 export function lightDay(k: string) {
@@ -236,7 +320,7 @@ export function removeTask(id: string) {
   const plain = plainOf(t);
   list.splice(idx, 1);
   if (S.ui.focus === id) S.ui.focus = null;
-  emit();
+  emitLeave(id);
   record(dayPath(date), id, L(`删除「${plain}」`, `Deleted “${plain}”`));
   undoable(L('删除', 'Delete'), () => {
     list.splice(Math.min(idx, list.length), 0, t);
@@ -245,6 +329,129 @@ export function removeTask(id: string) {
     afterPaint(() => growIn(id));
   });
   toast({ type: 'bad', icon: 'trash', title: L('已删除', 'Deleted'), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+}
+
+export function moveTaskSec(id: string, targetSec?: SecKey) {
+  const f = locate(id);
+  if (!f || f.parent || f.task.forwarded) return;
+  const { date, sec: fromSec, list: fromList, task: t } = f;
+  const toSec: SecKey = targetSec ?? (fromSec === 'first' ? 'second' : 'first');
+  if (toSec === fromSec) return;
+  const fromIdx = fromList.indexOf(t);
+  const toList = ensureDay(date)[toSec];
+  const run = () => {
+    fromList.splice(fromIdx, 1);
+    toList.push(t);
+    S.ui.focus = t.id;
+  };
+  if (typeof document !== 'undefined' && S.ui.view === 'today') {
+    flip('#page', () => { flushSync(() => { run(); emit(); }); });
+  } else {
+    run();
+    emit();
+  }
+  const label = toSec === 'first' ? L('设为重点', 'Make priority') : L('移到次要', 'Move to secondary');
+  record(dayPath(date), id + ':sec', `${label}「${plainOf(t)}」`);
+  undoable(label, () => {
+    const i = toList.indexOf(t);
+    if (i >= 0) toList.splice(i, 1);
+    fromList.splice(Math.min(fromIdx, fromList.length), 0, t);
+    S.ui.focus = t.id;
+    emit();
+    touch(dayPath(date));
+  });
+}
+
+export function reorderTask(dragId: string, targetId: string, pos: 'before' | 'after') {
+  if (dragId === targetId) return;
+  const src = locate(dragId);
+  const dst = locate(targetId);
+  if (!src || !dst || src.parent || dst.parent || src.date !== dst.date || src.task.forwarded) return;
+  const { date, list: fromList, task: t } = src;
+  const fromIdx = fromList.indexOf(t);
+  const toList = dst.list;
+  const currentDstIdx = toList.indexOf(dst.task);
+  if (fromList === toList) {
+    const noopBefore = pos === 'before' && fromIdx === currentDstIdx - 1;
+    const noopAfter = pos === 'after' && fromIdx === currentDstIdx + 1;
+    if (noopBefore || noopAfter) return;
+  }
+  const run = () => {
+    fromList.splice(fromIdx, 1);
+    const targetIdx = toList.indexOf(dst.task);
+    const insertAt = targetIdx < 0 ? toList.length : pos === 'before' ? targetIdx : targetIdx + 1;
+    toList.splice(insertAt, 0, t);
+    S.ui.focus = t.id;
+  };
+  if (typeof document !== 'undefined' && S.ui.view === 'today') {
+    flip('#page', () => { flushSync(() => { run(); emit(); }); });
+  } else {
+    run();
+    emit();
+  }
+  record(dayPath(date), dragId + ':ord', L(`调整「${plainOf(t)}」顺序`, `Reordered “${plainOf(t)}”`));
+  undoable(L('排序', 'Reorder'), () => {
+    const i = toList.indexOf(t);
+    if (i >= 0) toList.splice(i, 1);
+    fromList.splice(Math.min(fromIdx, fromList.length), 0, t);
+    S.ui.focus = t.id;
+    emit();
+    touch(dayPath(date));
+  });
+}
+
+export function stepTaskOrder(id: string, dir: -1 | 1) {
+  const f = locate(id);
+  if (!f || f.task.forwarded) return;
+  if (f.parent) {
+    const subs = f.parent.subs;
+    const i = subs.indexOf(f.task);
+    const j = i + dir;
+    if (j < 0 || j >= subs.length) { if (typeof document !== 'undefined') shake($(`[data-id="${id}"]`)); return; }
+    subs.splice(i, 1);
+    subs.splice(j, 0, f.task);
+    S.ui.focus = id;
+    emit();
+    record(dayPath(f.date), id + ':ord', L(`调整「${plainOf(f.task)}」顺序`, `Reordered “${plainOf(f.task)}”`));
+    undoable(L('排序', 'Reorder'), () => {
+      const cur = subs.indexOf(f.task);
+      if (cur >= 0) subs.splice(cur, 1);
+      subs.splice(Math.min(i, subs.length), 0, f.task);
+      S.ui.focus = id;
+      emit();
+      touch(dayPath(f.date));
+    });
+    return;
+  }
+  const d = ensureDay(f.date);
+  const list = d[f.sec];
+  const i = list.indexOf(f.task);
+  const j = i + dir;
+  if (j >= 0 && j < list.length) {
+    reorderTask(id, list[j].id, dir < 0 ? 'before' : 'after');
+  } else if (dir < 0 && f.sec === 'second') {
+    moveTaskSec(id, 'first');
+  } else if (dir > 0 && f.sec === 'first') {
+    const fromIdx = d.first.indexOf(f.task);
+    const run = () => {
+      d.first.splice(fromIdx, 1);
+      d.second.unshift(f.task);
+      S.ui.focus = id;
+    };
+    if (typeof document !== 'undefined' && S.ui.view === 'today') flip('#page', () => { flushSync(() => { run(); emit(); }); });
+    else { run(); emit(); }
+    record(dayPath(f.date), id + ':sec', L(`移到次要「${plainOf(f.task)}」`, `Moved “${plainOf(f.task)}” to secondary`));
+    undoable(L('移到次要', 'Move to secondary'), () => {
+      const k = d.second.indexOf(f.task);
+      if (k >= 0) d.second.splice(k, 1);
+      d.first.splice(Math.min(fromIdx, d.first.length), 0, f.task);
+      S.ui.focus = id;
+      emit();
+      touch(dayPath(f.date));
+    });
+  } else if (typeof document !== 'undefined') {
+    shake($(`[data-id="${id}"]`));
+  }
 }
 
 export function moveTomorrow(id: string) {
@@ -260,18 +467,21 @@ export function moveToDay(id: string, nk: string) {
   const plain = plainOf(t);
   list.splice(idx, 1);
   if (S.ui.focus === id) S.ui.focus = null;
+  const previous = t.plan;
+  postpone(t,date,nk);
   ensureDay(nk)[sec].unshift(t);
-  emit();
+  emitLeave(id);
   record(dayPath(date), id, L(`移动「${plain}」`, `Moved “${plain}”`));
   touch(dayPath(nk));
   undoable(L('移动', 'Move'), () => {
+    t.plan=previous;
     const nl = ensureDay(nk)[sec];
     const i = nl.indexOf(t);
     if (i >= 0) nl.splice(i, 1);
     list.splice(Math.min(idx, list.length), 0, t);
     emit();
     touch(dayPath(date)); touch(dayPath(nk));
-    afterPaint(() => growIn(id, 'from-tomorrow'));
+    afterPaint(() => growIn(id));
   });
   toast({ type: 'info', icon: 'forward', title: L(`移到${fmtMonthDay(nk, 'zh')}`, `Moved to ${fmtMonthDay(nk, 'en')}`), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
@@ -287,10 +497,12 @@ export function carryOver(date: string, id: string) {
   const list = ensureDay(date)[sec];
   S.ui.focus = null;
   const copy = forward(t, date);
+  postpone(copy,k,date);
   list.push(copy);
   emit();
   touch(dayPath(k));
   record(dayPath(date), copy.id, L('带过来', 'Carried over'));
+  afterPaint(() => $(`#page [data-id="${copy.id}"]`)?.classList.add('born'));
   undoable(L('带过来', 'Carry over'), () => {
     const i = list.indexOf(copy);
     if (i < 0) return;
@@ -300,6 +512,7 @@ export function carryOver(date: string, id: string) {
     touch(dayPath(k));
     touch(dayPath(date));
   });
+  toast({ type: 'info', icon: 'forward', title: L('已带到今天', 'Brought to today'), sub: plainOf(t), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
 
 export function setNotes(date: string, md: string) {
@@ -316,17 +529,62 @@ export function addPerson(name: string): Person {
   let id = slugId(name), n = 2;
   while (ids.has(id)) id = `${slugId(name)}-${n++}`;
   const p: Person = { id, name, aliases: [], tags: [], note: '' };
+  const prevSel = S.ui.person;
   S.vault.people.push(p);
   emit();
   record(personPath(id), 'person:' + id, L(`新联系人 ${name}`, `New contact ${name}`));
+  undoable(L('新建联系人', 'Add contact'), () => {
+    const i = S.vault.people.indexOf(p);
+    if (i >= 0) S.vault.people.splice(i, 1);
+    if (S.ui.person === id) S.ui.person = prevSel ?? S.vault.people[0]?.id ?? null;
+    emit();
+    touch(personPath(id));
+  });
   return p;
 }
 export function updatePerson(id: string, patch: Partial<Person>) {
   const p = S.vault.people.find(x => x.id === id);
   if (!p) return;
+  const before: Person = { ...p, aliases: [...p.aliases], tags: [...p.tags] };
   Object.assign(p, patch);
   emit();
   record(personPath(id), 'person:' + id, L(`更新 ${p.name}`, `Updated ${p.name}`));
+  undoable(L('修改联系人', 'Edit contact'), () => {
+    const cur = S.vault.people.find(x => x.id === id);
+    if (!cur) return;
+    cur.name = before.name;
+    cur.aliases = [...before.aliases];
+    cur.org = before.org;
+    cur.birthday = before.birthday;
+    cur.tags = [...before.tags];
+    cur.note = before.note;
+    cur.avatar = before.avatar;
+    emit();
+    touch(personPath(id));
+  });
+}
+export function removePerson(id: string) {
+  const idx = S.vault.people.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const [p] = S.vault.people.splice(idx, 1);
+  if (S.ui.person === id || !S.ui.person) {
+    S.ui.person = (S.vault.people[idx] ?? S.vault.people[idx - 1])?.id ?? null;
+  }
+  emit();
+  record(personPath(id), 'person-' + id, L(`删除联系人 ${p.name}`, `Removed contact ${p.name}`));
+  undoable(L('删除联系人', 'Delete contact'), () => {
+    S.vault.people.splice(Math.min(idx, S.vault.people.length), 0, p);
+    S.ui.person = p.id;
+    emit();
+    touch(personPath(p.id));
+  });
+  toast({
+    type: 'info',
+    icon: 'trash',
+    title: L(`已删除联系人 · ${p.name}`, `Deleted contact · ${p.name}`),
+    sub: L('日记里的文字不会变', 'Journal lines stay untouched'),
+    action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
+  });
 }
 export async function setAvatar(id: string, file: File) {
   const p = S.vault.people.find(x => x.id === id);
@@ -357,38 +615,169 @@ export function avatarUrl(p: Person | undefined): string | null {
 }
 
 /* ---------- lists & projects ---------- */
-export function setWorkSt(title: string, st: St) {
-  const w = S.vault.works.find(x => x.title === title);
-  if (!w || w.st === st) return;
+export function setWorkSt(title: string, st: St, fallbackKind: WorkKind = 'book') {
+  let w = S.vault.works.find(x => x.title === title);
+  const created = !w;
+  if (!w) {
+    w = { title, kind: fallbackKind, st };
+    S.vault.works.push(w);
+  } else {
+    if (w.st === st) return;
+  }
   const old = w.st;
-  w.st = st;
+  const work = w;
+  work.st = st;
   emit();
   record(WORKS_PATH, 'work:' + title, `《${title}》${verbOf(st)}`);
-  undoable(verbOf(st), () => { w.st = old; emit(); touch(WORKS_PATH); });
+  undoable(verbOf(st), () => {
+    if (created) {
+      const i = S.vault.works.indexOf(work);
+      if (i >= 0) S.vault.works.splice(i, 1);
+    } else {
+      work.st = old;
+    }
+    emit();
+    touch(WORKS_PATH);
+  });
 }
 export function addWork(title: string, kind: WorkKind) {
-  if (S.vault.works.some(w => w.title === title)) return;
-  S.vault.works.push({ title, kind, st: 0 });
+  const cleanTitle = title.trim();
+  if (!cleanTitle || S.vault.works.some(w => w.title === cleanTitle)) return;
+  const item = { title: cleanTitle, kind, st: 0 as St };
+  S.vault.works.push(item);
   emit();
-  record(WORKS_PATH, 'work+' + title, L(`加入《${title}》`, `Added “${title}”`));
+  record(WORKS_PATH, 'work+' + cleanTitle, L(`加入《${cleanTitle}》`, `Added “${cleanTitle}”`));
+  undoable(L('加入作品', 'Add work'), () => {
+    const i = S.vault.works.indexOf(item);
+    if (i >= 0) S.vault.works.splice(i, 1);
+    emit();
+    touch(WORKS_PATH);
+  });
+}
+export function removeWork(title: string) {
+  const idx = S.vault.works.findIndex(w => w.title === title);
+  if (idx < 0) return;
+  const [item] = S.vault.works.splice(idx, 1);
+  emit();
+  record(WORKS_PATH, 'work-' + title, L(`移除《${title}》`, `Removed “${title}”`));
+  undoable(L('移除作品', 'Remove work'), () => {
+    S.vault.works.splice(Math.min(idx, S.vault.works.length), 0, item);
+    emit();
+    touch(WORKS_PATH);
+  });
+  toast({
+    type: 'info',
+    icon: 'trash',
+    title: L(`已从清单移除 · 《${title}》`, `Removed · “${title}”`),
+    action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
+  });
+}
+export function addPlace(raw: string) {
+  const name = raw.trim();
+  if (!name || S.vault.places.some(p => p.name.toLowerCase() === name.toLowerCase())) return null;
+  const item = { name, st: 0 as St };
+  S.vault.places.push(item);
+  emit();
+  record(PLACES_PATH, 'place+' + name, L(`加入地点 ${name}`, `Added place ${name}`));
+  undoable(L('加入地点', 'Add place'), () => {
+    const i = S.vault.places.indexOf(item);
+    if (i >= 0) S.vault.places.splice(i, 1);
+    emit();
+    touch(PLACES_PATH);
+  });
+  return item;
 }
 export function setPlaceSt(name: string, st: St) {
   let p = S.vault.places.find(x => x.name === name);
+  const created = !p;
   if (!p) { p = { name, st: 0 }; S.vault.places.push(p); }
   const old = p.st, place = p;
+  if (!created && old === st) return;
   place.st = st;
   emit();
   record(PLACES_PATH, 'place:' + name, `${name} ${st === 2 ? L('去过', 'visited') : L('想去', 'to visit')}`);
-  undoable(L('修改', 'Edit'), () => { place.st = old; emit(); touch(PLACES_PATH); });
+  undoable(L('修改', 'Edit'), () => {
+    if (created) {
+      const i = S.vault.places.indexOf(place);
+      if (i >= 0) S.vault.places.splice(i, 1);
+    } else {
+      place.st = old;
+    }
+    emit();
+    touch(PLACES_PATH);
+  });
+}
+export function removePlace(name: string) {
+  const idx = S.vault.places.findIndex(p => p.name === name);
+  if (idx < 0) return;
+  const [item] = S.vault.places.splice(idx, 1);
+  emit();
+  record(PLACES_PATH, 'place-' + name, L(`移除地点 ${name}`, `Removed place ${name}`));
+  undoable(L('移除地点', 'Remove place'), () => {
+    S.vault.places.splice(Math.min(idx, S.vault.places.length), 0, item);
+    emit();
+    touch(PLACES_PATH);
+  });
+  toast({
+    type: 'info',
+    icon: 'trash',
+    title: L(`已移除地点 · ${name}`, `Removed place · ${name}`),
+    action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
+  });
 }
 export function addProject(name: string, note = '') {
   const n = name.trim();
   if (!n || S.vault.projects.some(p => p.name.toLowerCase() === n.toLowerCase())) return null;
   const p = { id: slugId(n), name: n, aliases: [], note, h: hue(n) };
+  const prevProj = S.ui.proj;
+  const prevView = S.ui.view;
   S.vault.projects.push(p);
   emit();
   record(PROJECTS_PATH, 'proj+' + n, L(`新项目 ${n}`, `New project ${n}`));
+  undoable(L('新建项目', 'Add project'), () => {
+    const i = S.vault.projects.indexOf(p);
+    if (i >= 0) S.vault.projects.splice(i, 1);
+    if (S.ui.proj === p.id) S.ui.proj = prevProj || (S.vault.projects[0]?.id ?? '');
+    if (!S.vault.projects.length && S.ui.view === 'project') S.ui.view = prevView === 'project' ? 'today' : prevView;
+    emit();
+    touch(PROJECTS_PATH);
+  });
   return p;
+}
+export function updateProject(id: string, patch: Partial<Project>) {
+  const p = S.vault.projects.find(x => x.id === id);
+  if (!p) return;
+  const before: Project = { ...p, aliases: [...p.aliases] };
+  Object.assign(p, patch);
+  if (patch.name) p.h = hue(p.name);
+  emit();
+  record(PROJECTS_PATH, 'proj:' + id, L(`更新项目 ${p.name}`, `Updated project ${p.name}`));
+  undoable(L('修改项目', 'Edit project'), () => {
+    const cur = S.vault.projects.find(x => x.id === id);
+    if (!cur) return;
+    cur.name = before.name;
+    cur.aliases = [...before.aliases];
+    cur.note = before.note;
+    cur.h = before.h;
+    emit();
+    touch(PROJECTS_PATH);
+  });
+}
+export function removeProject(id: string) {
+  const idx = S.vault.projects.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const [p] = S.vault.projects.splice(idx, 1);
+  if (S.ui.proj === id) S.ui.proj = S.vault.projects[0]?.id ?? '';
+  if (!S.vault.projects.length && S.ui.view === 'project') S.ui.view = 'today';
+  emit();
+  record(PROJECTS_PATH, 'proj-' + id, L(`移除项目 ${p.name}`, `Removed project ${p.name}`));
+  undoable(L('移除项目', 'Remove project'), () => {
+    S.vault.projects.splice(Math.min(idx, S.vault.projects.length), 0, p);
+    S.ui.proj = p.id;
+    emit();
+    touch(PROJECTS_PATH);
+  });
+  toast({ type: 'info', icon: 'trash', title: L(`已移除项目 · ${p.name}`, `Removed project · ${p.name}`), sub: L('日记里的文字不会变', 'Journal lines stay untouched'), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
 
 /* ---------- recognizer suggestions ---------- */
@@ -415,9 +804,11 @@ export function ignoreGuess(name: string) {
     touch(IGNORED_PATH);
   });
   toast({
+    type: 'info',
+    icon: 'user',
     title: L(`不再把「${name}」当作人名提示`, `“${name}” won't be suggested again`),
     sub: '.inkday/ignored.md',
-    action: { label: L('撤销', 'Undo'), fn: runUndo },
+    action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
     life: 4200,
   });
 }
@@ -435,15 +826,35 @@ export function go(view: View, opts: { day?: string; force?: boolean; proj?: str
   ui.focus = null;
   ui.editing = null;
   ui.adding = null;
+  ui.addingSub = null;
+  ui.dayPicker = false;
+  if (view === 'lists') ui.jump = '';
   ui.dir = view === 'today' && opts.day ? dir : 0;
   ui.nav++;
   emit();
 }
 export const stepDay = (n: number) => go('today', { day: addDays(S.ui.day, n) });
 export function jumpList(id: string) {
-  S.ui.jump = id;
-  const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (S.ui.view === 'lists') { emit(); scroll(); } else { go('lists'); setTimeout(scroll, 140); }
+  const scroll = (smooth: boolean) => {
+    if (typeof document === 'undefined') return;
+    const sc = document.getElementById('scroller');
+    const el = document.getElementById(id);
+    if (sc && el) {
+      const top = id === 'l-works' ? 0 : Math.max(0, el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 68);
+      sc.scrollTo({ top, behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+    }
+    if (id.startsWith('tag:')) ping(el);
+  };
+  if (S.ui.view === 'lists') {
+    S.ui.jump = id;
+    emit();
+    afterPaint(() => scroll(true));
+  } else {
+    go('lists');
+    S.ui.jump = id;
+    emit();
+    afterPaint(() => scroll(false));
+  }
 }
 export function openPerson(n: string) {
   const p = personOf(n);
@@ -462,7 +873,7 @@ export function setFocus(id: string | null, scroll = true) {
   if (id && scroll) afterPaint(() => $(`#page [data-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
 export function moveFocus(n: number) {
-  const fs = $$('#page .task[data-id]:not(.add-input), #page .card');
+  const fs = $$('#page .task[data-id]:not(.add-input), #page .sub[data-id]:not(.is-editing), #page .card');
   if (!fs.length) return;
   const i = fs.findIndex(e => e.dataset.id === S.ui.focus);
   const j = i < 0 ? (n > 0 ? 0 : fs.length - 1) : Math.min(fs.length - 1, Math.max(0, i + n));

@@ -161,9 +161,14 @@ export async function restoreTo(hash: string) {
 export async function setRemote(url: string | null) {
   const b = S.backend;
   if (!b) return;
-  await b.git.setRemote(url);
-  await refreshGit();
-  if (url) void syncNow(true);
+  try {
+    await b.git.setRemote(url);
+    await refreshGit();
+    if (url) void syncNow(true);
+    else toast({ type: 'info', icon: 'link', title: L('已断开远端仓库', 'Disconnected remote'), sub: L('之后的改动保存在这台 Mac 上', 'Future changes stay on this Mac'), life: 2800 });
+  } catch (e) {
+    toast({ type: 'bad', icon: 'warning', title: L('没能设置远端仓库', 'Could not set remote'), sub: String(e).slice(0, 160), life: 5000 });
+  }
 }
 
 export function startSync() {

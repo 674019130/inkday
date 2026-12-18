@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { loadVault } from './files';
 import {
+  activeTasks,
   allTasks,
+  dayDigest,
   dayProgress,
   findTask,
   heatLevel,
@@ -14,10 +16,13 @@ import {
   placeItems,
   projData,
   recentDays,
+  formatShopLine,
+  openShopGroups,
   shopItems,
   tagLists,
   worksByKind,
 } from './derive';
+import { emptyDay } from './day';
 import { hue } from './files';
 import { plainText } from './inline';
 import { addDays } from './dates';
@@ -138,5 +143,71 @@ describe('derive', () => {
     const w = worksByKind(v);
     expect(w.film.map(x => x.title)).toContain('海街日记');
     expect(w.book.length).toBe(13);
+  });
+
+  it('groups duplicate open shopping items and normalizes quick-add lines', () => {
+    const groups = openShopGroups([
+      { id: 'd4', date: '2026-12-17', name: '买洗衣液', price: 39, st: 0 },
+      { id: 'd3', date: '2026-12-16', name: '买洗衣液', price: 39, st: 1 },
+      { id: 'd2', date: '2026-12-15', name: '买洗衣液', price: 39, st: 0 },
+      { id: 'd1', date: '2026-12-14', name: '买洗衣液', price: 45, st: 0 },
+      { id: 'done', date: '2026-12-14', name: '买洗衣液', price: 39, st: 2 },
+    ]);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toMatchObject({
+      name: '买洗衣液',
+      price: 39,
+      st: 1,
+      ids: ['d4', 'd3', 'd2'],
+      dates: ['2026-12-17', '2026-12-16', '2026-12-15'],
+    });
+    expect(groups[1]).toMatchObject({ name: '买洗衣液', price: 45, ids: ['d1'] });
+    expect(formatShopLine('买咖啡豆 98', 'zh')).toBe('买咖啡豆 ¥98');
+    expect(formatShopLine('AirPods¥1299', 'zh')).toBe('AirPods ¥1299');
+    expect(formatShopLine('Coffee beans 18.5', 'en')).toBe('Coffee beans $18.5');
+    expect(formatShopLine('USB-C cable $12', 'en')).toBe('USB-C cable $12');
+  });
+
+  it('excludes forwarded tasks from activeTasks, dayProgress, dayDigest, heatVal and recentDays', () => {
+    const custom = loadVault(demoVault(TODAY, 'zh'));
+    const d1 = addDays(TODAY, -1);
+    const d2 = addDays(TODAY, -2);
+    custom.days[d1] = {
+      ...emptyDay(d1, 'zh'),
+      first: [
+        { id: 'f1', text: '中午去取快递', st: 0, forwarded: TODAY, subs: [] },
+        { id: 'f2', text: '整理书架 #家', st: 2, subs: [] },
+      ],
+      second: [{ id: 's1', text: '买跑鞋 ¥699', st: 1, forwarded: TODAY, subs: [] }],
+    };
+    custom.days[d2] = {
+      ...emptyDay(d2, 'zh'),
+      first: [{ id: 'g1', text: '看复仇者联盟', st: 0, forwarded: d1, subs: [] }],
+    };
+    expect(allTasks(custom.days[d1])).toHaveLength(3);
+    expect(activeTasks(custom.days[d1]).map(t => t.id)).toEqual(['f2']);
+    expect(dayProgress(custom.days[d1])).toBe(1);
+    expect(dayDigest(custom.days[d1], lexicon(custom))).toEqual({
+      headline: '整理书架',
+      done: 1,
+      total: 1,
+      progress: 1,
+      hasNotes: false,
+    });
+    // Day whose sole task was carried forward and has no notes is not treated as an unfinished entry.
+    expect(heatVal(custom, d2, TODAY)).toBeNull();
+    expect(recentDays(custom, TODAY)).not.toContain(d2);
+    expect(recentDays(custom, TODAY)[0]).toBe(d1);
+
+    // Notes-only day keeps heat presence with headline from notes and zero task count.
+    custom.days[d2].notes = '# 随想\n去西溪湿地散步';
+    expect(heatVal(custom, d2, TODAY)).toBe(0);
+    expect(dayDigest(custom.days[d2], lexicon(custom))).toEqual({
+      headline: '随想',
+      done: 0,
+      total: 0,
+      progress: 0,
+      hasNotes: true,
+    });
   });
 });

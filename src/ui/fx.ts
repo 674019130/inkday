@@ -1,10 +1,11 @@
 /* Small imperative motion helpers. React owns structure; these only add transient classes and inline motion. */
+import { flushSync } from 'react-dom';
 
 export const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<E>(s as string) as E | null;
 export const $$ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<E>(s as string)] as E[];
-export const afterPaint = (fn: () => void) => requestAnimationFrame(() => requestAnimationFrame(fn));
+export const afterPaint = (fn: () => void) => (typeof requestAnimationFrame === 'undefined' ? 0 : requestAnimationFrame(() => requestAnimationFrame(fn)));
 export const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
-export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function restart(el: Element | null | undefined, cls: string, ms?: number) {
   if (!el) return;
@@ -17,6 +18,7 @@ export const shake = (el: Element | null | undefined) => restart(el, 'shake', 40
 export const ping = (el: Element | null | undefined) => restart(el, 'ping', 1000);
 
 export function collapseOut(el: HTMLElement, done: () => void, delay = 0) {
+  if (reduced()) { done(); return; }
   el.style.height = el.offsetHeight + 'px';
   setTimeout(() => {
     el.classList.add('removing');
@@ -33,6 +35,7 @@ export function collapseOut(el: HTMLElement, done: () => void, delay = 0) {
 export function growIn(id: string, cls = 'born') {
   const el = $(`#page [data-id="${id}"]`);
   if (!el) return;
+  if (reduced()) { el.scrollIntoView({ block: 'nearest' }); return; }
   const h = el.offsetHeight;
   el.classList.add('growing', 'grow-0', cls);
   el.style.height = '0px';
@@ -46,6 +49,7 @@ export function growIn(id: string, cls = 'born') {
 
 /** FLIP: measure, change, then slide everything with a data-id from where it was. */
 export function flip(sel: string, mutate: () => void) {
+  if (typeof document === 'undefined' || reduced()) { mutate(); return; }
   const before = new Map($$(`${sel} [data-id]`).map(e => [e.dataset.id, e.getBoundingClientRect()]));
   mutate();
   afterPaint(() => {
@@ -60,9 +64,45 @@ export function flip(sel: string, mutate: () => void) {
   });
 }
 
+/** Synchronous removal/move with an in-place fading ghost and FLIP glide for remaining siblings. */
+export function leaveTask(id: string, mutate: () => void) {
+  if (typeof document === 'undefined' || reduced()) { mutate(); return; }
+  const el = $(`#page [data-id="${id}"]`);
+  const parent = el?.parentElement;
+  if (!el || !parent) { mutate(); return; }
+  const before = new Map($$('#page [data-id]').map(e => [e.dataset.id, e.getBoundingClientRect()]));
+  const prevPos = parent.style.position;
+  if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+  const ghost = el.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute('data-id');
+  ghost.querySelectorAll('[data-id]').forEach(n => n.removeAttribute('data-id'));
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.style.cssText = `position:absolute;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;margin:0;pointer-events:none;z-index:2;`;
+  parent.append(ghost);
+  ghost.animate(
+    [{ opacity: 1, scale: 1, translate: '0 0' }, { opacity: 0, scale: 0.97, translate: '0 -4px' }],
+    { duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+  ).onfinish = () => {
+    ghost.remove();
+    if (!parent.querySelector('[aria-hidden="true"]')) parent.style.position = prevPos;
+  };
+  flushSync(mutate);
+  afterPaint(() => {
+    $$('#page [data-id]').forEach(e => {
+      const b = before.get(e.dataset.id);
+      if (!b) return;
+      const a = e.getBoundingClientRect();
+      const dx = b.left - a.left, dy = b.top - a.top;
+      if (!dx && !dy) return;
+      e.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    });
+  });
+}
+
 /** Numbers count like an odometer: the old value leaves the way the new one arrives from. */
 export function roll(e: HTMLElement, from: string) {
   const to = e.dataset.v ?? e.textContent ?? '';
+  if (reduced()) { e.textContent = to; return; }
   const dir = parseFloat(to) > parseFloat(from) ? 1 : -1;
   e.innerHTML = '';
   const n = document.createElement('span'); n.className = 'r-n'; n.textContent = to;

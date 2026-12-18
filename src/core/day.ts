@@ -1,4 +1,5 @@
 /* Day files: journal/YYYY-MM-DD.md. Untouched content is written back byte-for-byte. */
+import {readPlan,planText} from './rhythm';
 import type { Day, DayLayout, Lang, SecKey, SecName, St, Task } from './model';
 import { fromLines, isBlank, joinLines, splitLines, toLines, trimBlank } from './lines';
 
@@ -45,6 +46,7 @@ function parseTasks(body: string[]): { tasks: Task[]; lead: string[]; tail: stri
         t.forwarded = link[1];
         t.text = text.slice(0, link.index);
       }
+      readPlan(t);
       if (isSubIndent(indent)) top!.subs.push(t);
       else tasks.push((top = t));
       last = t;
@@ -119,7 +121,7 @@ function taskLines(t: Task, sub: boolean, sib = '  '): string[] {
   const pad = f ? (text && !f.pad ? ' ' : f.pad) : text ? ' ' : '';
   const subSib = t.subs.find(s => s.fmt && isSubIndent(s.fmt.indent))?.fmt?.indent ?? sib;
   return [
-    `${indent}${f?.bullet ?? '-'}${f?.gap ?? ' '}[${mark}]${pad}${text}${t.forwarded ? ` <!--inkday:forwarded=${t.forwarded}-->` : ''}`,
+    `${indent}${f?.bullet ?? '-'}${f?.gap ?? ' '}[${mark}]${pad}${text}${planText(t.plan)}${t.forwarded ? ` <!--inkday:forwarded=${t.forwarded}-->` : ''}`,
     ...(t.after ?? []),
     ...t.subs.flatMap(s => taskLines(s, true, subSib)),
   ];

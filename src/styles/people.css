@@ -29,9 +29,21 @@
 .pp-av:hover .pp-av-hint, .pp-av.over .pp-av-hint { opacity: 1; scale: 1; }
 .pp-av.over .av { scale: 1.05; filter: brightness(1.04); }
 .pp-av.over::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--accent); }
-.pp-name { margin: 20px 0 6px; font: 650 30px/36px var(--display); letter-spacing: -0.02em; }
+.pp-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 6px; }
+.pp-name { font: 650 30px/36px var(--display); letter-spacing: -0.02em; cursor: text; border-radius: 6px; transition: color var(--d1) var(--ease); }
+.pp-name-ed {
+  width: 100%; border: 0; background: none;
+  font: 650 30px/36px var(--display); letter-spacing: -0.02em; color: var(--ink); caret-color: var(--accent);
+}
+.pp-del {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 99px;
+  font-size: 15px; color: var(--ink-3); opacity: 0;
+  transition: opacity var(--d1) var(--ease), background-color var(--d1) var(--ease), color var(--d1) var(--ease);
+}
+.pp-detail:hover .pp-del, .pp-del:focus-visible { opacity: 1; }
+.pp-del:hover { color: var(--bad); background: color-mix(in oklab, var(--bad) 12%, transparent); }
 .pp-detail .say { margin: 4px 0 18px; font-size: 16px; max-width: 28em; }
-.pp-detail .say .tok.who .av { width: 18px; height: 18px; }
+.pp-detail .say .tok.who .av { --av-s: 18px; }
 
 /* A note or a field turns into its editor where it stands: same type, same colour, same place. */
 .pp-note { margin-bottom: 4px; font-size: 15px; line-height: 24px; color: var(--ink-2); }

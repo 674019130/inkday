@@ -20,6 +20,7 @@ export interface TaskFmt {
 }
 
 export interface Task {
+  plan?: import('./rhythm').Plan;
   forwarded?: string;
   id: string;
   st: St;

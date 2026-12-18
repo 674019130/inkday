@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Commit, DiffLine } from '../../backend/types';
 import { addDays, fmtMonthDay, todayKey } from '../../core/dates';
 import { S, L, useApp, type SyncMode, type SyncPhase } from '../../app/store';
@@ -6,9 +6,13 @@ import { runUndo, undoable } from '../../app/actions';
 import { commitMessage, resolveConflict, restoreTo, setMode, setRemote, syncNow } from '../../app/sync';
 import { ago } from '../Sidebar';
 import { toast } from '../toast';
-import { cx, vars, Icon } from '../bits';
+import { cx, Kbd, vars, Icon } from '../bits';
 import { Head } from './Today';
 
+function fmtPath(p: string) {
+  const i = p.lastIndexOf('/');
+  return i >= 0 ? <><em>{p.slice(0, i + 1)}</em>{p.slice(i + 1)}</> : <>{p}</>;
+}
 
 function MdSyntax({ s }: { s: string }) {
   const h = s.match(/^(#+ )(.*)$/);
@@ -19,13 +23,12 @@ function MdSyntax({ s }: { s: string }) {
 }
 
 function Diff({ lines, paths }: { lines: DiffLine[]; paths: string[] }) {
-  // With one file the path is already shown above the diff; with several it separates them.
   const shown = paths.length === 1 ? lines.filter(([sg, tx]) => !(sg === '@' && tx === paths[0])) : lines;
   return (
     <div className="diff">
       {shown.map(([sg, tx], i) => {
         const cls = sg === '+' ? 'add' : sg === '-' ? 'del' : sg === '@' ? 'hunk' : 'ctx';
-        return <div key={i} className={`dl ${cls}`}><span className="ln num" /><span className="sg">{sg === '-' ? '−' : sg === '+' ? '+' : ''}</span><span className="tx"><MdSyntax s={tx} /></span></div>;
+        return <div key={i} className={`dl ${cls}`}><span className="sg">{sg === '-' ? '−' : sg === '+' ? '+' : ''}</span><span className="tx"><MdSyntax s={tx} /></span></div>;
       })}
     </div>
   );
@@ -63,7 +66,6 @@ function Relay({ phase, pending, host, onGhost, onMid }: { phase: SyncPhase; pen
       <svg className="relay-arc" viewBox="0 0 640 200" aria-hidden>
         <path id="relay-arc" className="track" d={ARC_D} />
         <path className="flow" d={ARC_D} pathLength={1} />
-        {phase === 'synced' && <><Packet dur={5.6} delay={0} /><Packet dur={5.6} delay={2.8} back /></>}
         {phase === 'syncing' && [0, 1, 2, 3].map(i => <Packet key={i} dur={1.6} delay={i * 0.4} />)}
         {Array.from({ length: queue }, (_, i) => { const [x, y] = bz(0.08 + i * 0.055); return <circle key={i} className="queued" cx={x} cy={y} r="3.4" style={{ animationDelay: `${i * 0.18}s` }} />; })}
       </svg>
@@ -73,7 +75,7 @@ function Relay({ phase, pending, host, onGhost, onMid }: { phase: SyncPhase; pen
         <small>{pending ? L(`${pending} 处待推送`, `${pending} to push`) : L('本地历史', 'Local history')}</small>
       </div>
       {phase === 'local' ? (
-        <button className="node cloud ghost" onClick={onGhost}>
+        <button type="button" className="node cloud ghost" onClick={onGhost}>
           <span className="disc"><Icon n="add" /></span>
           <b>{L('连接远端', 'Add a remote')}</b>
           <small>{L('GitHub、Gitea…', 'GitHub, Gitea…')}</small>
@@ -85,7 +87,7 @@ function Relay({ phase, pending, host, onGhost, onMid }: { phase: SyncPhase; pen
           <small>{host.split('/').slice(1).join('/') || L('远端仓库', 'Remote')}</small>
         </div>
       )}
-      {mid && <button className="relay-mid" style={{ left: `${(MID[0] / 640) * 100}%`, top: `${(MID[1] / 200) * 100}%` }} onClick={onMid}><Icon n={mid} /></button>}
+      {mid && <button type="button" className="relay-mid" aria-label={phase === 'conflict' ? L('查看冲突', 'View conflicts') : L('同步状态', 'Sync status')} style={{ left: `${(MID[0] / 640) * 100}%`, top: `${(MID[1] / 200) * 100}%` }} onClick={onMid}><Icon n={mid} /></button>}
     </div>
   );
 }
@@ -116,6 +118,7 @@ function Rhythm({ log, lang }: { log: Commit[]; lang: Parameters<typeof fmtMonth
     </section>
   );
 }
+
 function CommitRow({ c, fresh, onRestore }: { c: Commit; fresh: boolean; onRestore: (c: Commit) => void }) {
   const [open, setOpen] = useState(false);
   const [diff, setDiff] = useState<DiffLine[] | null>(null);
@@ -127,12 +130,14 @@ function CommitRow({ c, fresh, onRestore }: { c: Commit; fresh: boolean; onResto
   const t = new Date(c.time);
   return (
     <li className={cx('commit', fresh && 'fresh', open && 'open')}>
-      <button className="c-row" onClick={toggle}>
-        <span className="c-dot" />
-        <span className="c-main"><b>{c.message.split('\n')[0]}</b><small><Icon n="user" />{c.author}<code>{c.short}</code>{Date.now() - c.time < 36e5 ? ago(c.time) : `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`}</small></span>
-        <span className="c-stat"><span className="num plus">+{add}</span><span className="num minus">−{del}</span></span>
-        <span className="c-restore" data-tip={L('恢复到这个版本', 'Restore this version')} onClick={e => { e.stopPropagation(); onRestore(c); }}><Icon n="undo" /></span>
-      </button>
+      <div className="c-row-wrap">
+        <button type="button" className="c-row" aria-expanded={open} onClick={toggle}>
+          <span className="c-dot" />
+          <span className="c-main"><b>{c.message.split('\n')[0]}</b><small><Icon n="user" />{c.author}<code>{c.short}</code>{Date.now() - c.time < 36e5 ? ago(c.time) : `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`}</small></span>
+          <span className="c-stat"><span className="num plus">+{add}</span><span className="num minus">−{del}</span></span>
+        </button>
+        <button type="button" className="c-restore" aria-label={L('恢复到这个版本', 'Restore this version')} data-tip={L('恢复到这个版本', 'Restore this version')} onClick={() => onRestore(c)}><Icon n="undo" /></button>
+      </div>
       <div className="fold"><div>
         <div className="c-files">{c.files.map(f => <span key={f.path} className="chip"><Icon n="file" />{f.path}</span>)}</div>
         {diff && <Diff lines={diff} paths={c.files.map(x => x.path)} />}
@@ -184,32 +189,35 @@ export function GitPage() {
           <small>{hero[2]}</small>
         </div>
         <div className="g-act">
-          <button className={cx('btn', sy.phase !== 'conflict' && sy.phase !== 'offline' && 'primary')} disabled={sy.phase === 'syncing'} onClick={() => void syncNow(true)}><Icon n="refresh" />{L('立即同步', 'Sync now')}<kbd>⌘S</kbd></button>
+          <button type="button" className={cx('btn', sy.phase !== 'conflict' && sy.phase !== 'offline' && 'primary')} disabled={sy.phase === 'syncing'} onClick={() => void syncNow(true)}><Icon n="refresh" />{L('立即同步', 'Sync now')}<Kbd k="⌘ S" /></button>
         </div>
         {!sy.remote && (
           <div className="g-remote">
             <Icon n="link" />
-            <input ref={remoteRef} value={remote} onChange={e => setRemoteVal(e.target.value)} placeholder="git@github.com:you/journal.git" spellCheck={false}
+            <input ref={remoteRef} value={remote} aria-label={L('远端仓库地址', 'Remote repository URL')} onChange={e => setRemoteVal(e.target.value)} placeholder="git@github.com:you/journal.git" spellCheck={false}
               onKeyDown={e => { if (e.key === 'Enter' && remote.trim()) void setRemote(remote.trim()); }} />
-            <button className="btn ghost" disabled={!remote.trim()} onClick={() => void setRemote(remote.trim())}>{L('连接', 'Connect')}</button>
+            <button type="button" className="btn ghost" disabled={!remote.trim()} onClick={() => void setRemote(remote.trim())}>{L('连接', 'Connect')}</button>
           </div>
         )}
         <div className="g-set">
           <span className="g-lbl">{L('自动同步', 'Auto sync')}</span>
           <Seg items={modes} value={s.settings.mode} onPick={i => { setMode(i as SyncMode); toast({ type: 'info', icon: 'history', title: `${L('自动同步', 'Auto sync')} · ${modes[i]}`, life: 2200 }); }} />
         </div>
-      </section>      {sy.conflicts.length > 0 && (
+      </section>
+      {sy.conflicts.length > 0 && (
         <section className="block" data-enter="">
           <h2 className="sec-label"><Icon n="warning" solid className="warn" />{L('冲突', 'Conflicts')}</h2>
           {sy.conflicts.map(p => (
             <div key={p} className="g-conflict-file">
-              <p className="path"><em>{p.split('/').slice(0, -1).join('/')}/</em>{p.split('/').pop()}</p>
+              <div className="g-conflict-head">
+                <p className="path">{fmtPath(p)}</p>
+              </div>
               <div className="g-conflict">
-                <button className="side" onClick={() => void resolveConflict(p, 'ours')}>
+                <button type="button" className="side" onClick={() => void resolveConflict(p, 'ours')}>
                   <span className="side-h"><Icon n="laptop" /><b>{L('这台 Mac', 'This Mac')}</b></span>
                   <span className="side-f">{L('保留这个', 'Keep this')}<Icon n="arrow-right" /></span>
                 </button>
-                <button className="side" onClick={() => void resolveConflict(p, 'theirs')}>
+                <button type="button" className="side" onClick={() => void resolveConflict(p, 'theirs')}>
                   <span className="side-h"><Icon n="cloud" /><b>{L('另一台设备', 'The other device')}</b></span>
                   <span className="side-f">{L('保留这个', 'Keep this')}<Icon n="arrow-right" /></span>
                 </button>
@@ -224,7 +232,7 @@ export function GitPage() {
           <div className="g-card">
             {[...byFile].map(([f, cs]) => (
               <div key={f} className="g-file open">
-                <div className="g-fh"><span className="fbadge">M</span><span className="path"><em>{f.split('/')[0]}/</em>{f.split('/').slice(1).join('/')}</span><span className="num plus">{cs.length}</span></div>
+                <div className="g-fh"><span className="fbadge">M</span><span className="path">{fmtPath(f)}</span><span className="num plus">{cs.length}</span></div>
                 <ul className="g-sums">{cs.map((c, i) => <li key={i}>{c}</li>)}</ul>
               </div>
             ))}
@@ -247,19 +255,28 @@ export function GitPage() {
 }
 
 export function Seg({ items, value, onPick }: { items: string[]; value: number; onPick: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const sync = () => {
+      const host = ref.current, th = thumbRef.current;
+      const b = host?.querySelectorAll<HTMLElement>('button')[value];
+      if (!b || !th) return;
+      th.style.setProperty('--tw', `${b.offsetWidth}px`);
+      th.style.translate = `${b.offsetLeft}px 0`;
+    };
+    sync();
+    const host = ref.current;
+    if (!host || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(sync);
+    ro.observe(host);
+    host.querySelectorAll('button').forEach(b => ro.observe(b));
+    return () => ro.disconnect();
+  }, [value, items]);
   return (
-    <div className="seg text">
-      {items.map((m, i) => <button key={i} className={cx(i === value && 'is-on')} onClick={() => onPick(i)}>{m}</button>)}
-      <SegThumb value={value} />
+    <div className="seg text" ref={ref}>
+      {items.map((m, i) => <button key={i} type="button" aria-pressed={i === value} className={cx(i === value && 'is-on')} onClick={() => onPick(i)}>{m}</button>)}
+      <i className="thumb" ref={thumbRef} />
     </div>
   );
-}
-function SegThumb({ value }: { value: number }) {
-  const [style, setStyle] = useState<React.CSSProperties>({});
-  return <i className="thumb" style={style} ref={el => {
-    const b = el?.parentElement?.querySelectorAll('button')[value] as HTMLElement | undefined;
-    if (!b) return;
-    const next = { translate: `${b.offsetLeft}px 0`, ['--tw' as string]: b.offsetWidth + 'px' };
-    if (style.translate !== next.translate) setStyle(next as React.CSSProperties);
-  }} />;
 }

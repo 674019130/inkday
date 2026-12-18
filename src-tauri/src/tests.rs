@@ -101,6 +101,8 @@ fn rejects_paths_outside_the_vault() {
     std::os::unix::fs::symlink(&outside, root.join("link")).unwrap();
     assert!(vault::read_file(&root, "link/secret.md").is_err());
     assert!(vault::write_atomic(&root, "link/new.md", b"x", &WriteLog::default()).is_err());
+    assert!(vault::remove_file(&root, "link/secret.md", &WriteLog::default()).is_err());
+    assert!(outside.join("secret.md").exists());
     assert!(!outside.join("new.md").exists());
 }
 

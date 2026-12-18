@@ -6,10 +6,46 @@ import { type Lexicon, type Tok, plainText, tokenize } from './inline';
 
 export const allTasks = (day: Day | undefined): Task[] => (day ? [...day.first, ...day.second] : []);
 
-/** Done counts 1, in progress ½, averaged over top-level tasks; 0 when there are none. */
+/** Non-forwarded top-level tasks that still belong to `day`. */
+export const activeTasks = (day: Day | undefined): Task[] => (day ? [...day.first, ...day.second].filter(t => !t.forwarded) : []);
+
+/** Done counts 1, in progress ½, averaged over active top-level tasks; 0 when there are none. */
 export function dayProgress(day: Day | undefined): number {
-  const ts = allTasks(day);
+  const ts = activeTasks(day);
   return ts.length ? ts.reduce((a, t) => a + (t.st === 2 ? 1 : t.st === 1 ? 0.5 : 0), 0) / ts.length : 0;
+}
+
+export interface DayDigest {
+  headline: string | null;
+  done: number;
+  total: number;
+  progress: number;
+  hasNotes: boolean;
+}
+
+/** Summary for a day row in Sidebar Recent: ignores tasks already carried forward to a later day. */
+export function dayDigest(day: Day | undefined, lex: Lexicon): DayDigest {
+  if (!day) return { headline: null, done: 0, total: 0, progress: 0, hasNotes: false };
+  const first = day.first.filter(t => !t.forwarded);
+  const second = day.second.filter(t => !t.forwarded);
+  const ts = [...first, ...second];
+  const done = ts.filter(t => t.st === 2).length;
+  const hasNotes = Boolean(day.notes.trim());
+  let headline = '';
+  const leadTask = first[0] ?? second[0];
+  if (leadTask) {
+    headline = plainText(leadTask.text, lex);
+  } else if (hasNotes) {
+    let fence = false;
+    for (const raw of day.notes.split('\n')) {
+      if (/^[ \t]*(```|~~~)/.test(raw)) { fence = !fence; continue; }
+      if (!fence && raw.trim()) {
+        headline = plainText(raw.trim().replace(/^(?:#{1,6}\s+|[-*+]\s+|>\s+)/, ''), lex);
+        if (headline) break;
+      }
+    }
+  }
+  return { headline: headline || null, done, total: ts.length, progress: dayProgress(day), hasNotes };
 }
 
 export const lexicon = (v: Vault): Lexicon => ({ people: v.people, projects: v.projects, works: v.works, places: v.places });
@@ -97,6 +133,51 @@ export function shopItems(v: Vault): ShopItem[] {
     if (!l.parent?.forwarded && l.task && !l.task.forwarded && money?.t === 'money') out.push({ id: l.task.id, date: l.date, name: plainText(l.text, lex), price: money.amount, st: l.task.st });
   }
   return out;
+}
+
+export interface ShopGroup extends ShopItem {
+  ids: string[];
+  dates: string[];
+}
+
+/** Consolidates identical open shopping items across days so repeated unbought reminders show once. */
+export function openShopGroups(items: ShopItem[]): ShopGroup[] {
+  const groups = new Map<string, ShopGroup>();
+  for (const item of items) {
+    if (item.st === 2) continue;
+    const key = `${item.name.trim().toLowerCase()}|${item.price}`;
+    const existing = groups.get(key);
+    if (!existing) {
+      groups.set(key, { ...item, ids: [item.id], dates: [item.date] });
+    } else {
+      if (item.date >= existing.date) {
+        existing.id = item.id;
+        existing.date = item.date;
+        existing.name = item.name;
+      }
+      if (item.st === 1) existing.st = 1;
+      existing.ids.push(item.id);
+      if (!existing.dates.includes(item.date)) {
+        existing.dates.push(item.date);
+        existing.dates.sort((a, b) => b.localeCompare(a));
+      }
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Normalizes quick-add shopping input so `inline.ts` always parses a valid money token. */
+export function formatShopLine(raw: string, lang: 'zh' | 'en' = 'zh'): string | null {
+  const s = raw.trim();
+  if (!s) return null;
+  const cur = lang === 'en' ? '$' : '¥';
+  if (/[¥￥$]\s*\d/.test(s)) {
+    return s.replace(/([A-Za-z0-9_])([¥￥$])/g, '$1 $2').replace(/([¥￥$])\s+(\d)/g, '$1$2');
+  }
+  const m = /^(.*?)\s+(\d+(?:,\d{3})*(?:\.\d+)?)(?:\s*(?:元|块))?$/.exec(s);
+  if (m && m[1].trim()) return `${m[1].trim()} ${cur}${m[2]}`;
+  if (/^\d+(?:\.\d+)?$/.test(s)) return `${lang === 'en' ? 'Buy' : '购物'} ${cur}${s}`;
+  return `${s} ${cur}0`;
 }
 
 export interface PlaceItem {
@@ -196,11 +277,11 @@ export const personOf = (v: Vault, idOrName: string): Person | undefined => {
   return v.people.find(p => p.id === idOrName) ?? v.people.find(p => [p.name, ...p.aliases].some(x => x.toLowerCase() === n));
 };
 
-/** undefined: future; null: nothing written; otherwise the day's progress. */
+/** undefined: future; null: nothing active written; otherwise the day's progress. */
 export function heatVal(v: Vault, k: string, today: string): number | null | undefined {
   if (k > today) return undefined;
   const d = v.days[k];
-  return d && (allTasks(d).length || d.notes.trim()) ? dayProgress(d) : null;
+  return d && (activeTasks(d).length || d.notes.trim()) ? dayProgress(d) : null;
 }
 
 /** Heat-grid shade: 'f' future, 0 blank, 1–4 by progress. */

@@ -21,6 +21,7 @@ export function createTauriBackend(): Backend {
     writeFile: (rel, content) => invoke<void>('write_file', { rel, content }),
     // A Uint8Array would be serialised as an object, so send a plain number array.
     writeBinary: (rel, bytes) => invoke<void>('write_binary', { rel, bytes: Array.from(bytes) }),
+    removeFile: (rel) => invoke<void>('remove_file', { rel }),
     fileUrl(rel) {
       if (root === null) return '';
       return convertFileSrc(`${root}/${rel.replace(/^\/+/, '')}`);

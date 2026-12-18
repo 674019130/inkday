@@ -32,6 +32,13 @@ export function remember(memory: Memory) {
   localStorage.setItem(storage(), JSON.stringify(memory));
   publish({ memory, rows: index.collect(S.vault, memory) });
 }
+export function originalEntry(id: string): Entry | undefined {
+  for (const list of index.cache.values()) {
+    const found = list.find((f) => f.id === id);
+    if (found) return found;
+  }
+  return undefined;
+}
 const toHint = (e: Entity): Hint => ({ span: e.text, label: e.label, score: e.score, decision: e.decision, source: e.source });
 /** Lines are sent in slices so the first records show up before the whole journal is read. */
 const SLICE = 256;

@@ -22,7 +22,7 @@
   --ink: #232327; --ink-2: #7a7a80; --ink-3: #60646c; --ink-4: #dcdce1;
   --fill-1: rgb(0 0 0 / 0.035); --fill-2: rgb(0 0 0 / 0.06); --fill-3: rgb(0 0 0 / 0.09);
   --hair: rgb(0 0 0 / 0.07);
-  --accent: #3b7cf2; --accent-ink: #fff; --accent-soft: oklch(0.7 0.13 258);
+  --accent: #3b7cf2; --accent-ink: #fff; --accent-sub: rgb(255 255 255 / 0.78); --accent-soft: oklch(0.7 0.13 258);
   --live: #f2643a; --ok: #2fb457; --warn: #e8a317; --bad: #e5484d;
   /* hue-driven marks: tags, icons, list objects (each element sets --h) */
   --tint-l: 0.955; --tint-c: 0.03; --tag-l: 0.6;
@@ -42,12 +42,13 @@
   --light-on: radial-gradient(75% 170% at 0% 50%, color-mix(in oklab, var(--accent) 15%, transparent), transparent 72%);
   /* selection, hover and press tints (Radix Blue / Slate alphas) */
   --pick: #0090ff16; --edge: #0090ff35; --cue: #0d74ce; --over: #00005506; --pressed: #00002f0f;
-  /* heat map steps */
-  --hm0: color-mix(in oklab, var(--ink) 5%, transparent);
-  --hm1: color-mix(in oklab, var(--accent-soft) 22%, transparent);
-  --hm2: color-mix(in oklab, var(--accent-soft) 40%, transparent);
-  --hm3: color-mix(in oklab, var(--accent-soft) 62%, transparent);
-  --hm4: color-mix(in oklab, var(--accent) 78%, transparent);
+  /* heat map steps: cohesive tonal ramp over frosted card */
+  --hm-hair: color-mix(in oklab, var(--ink) 4.5%, transparent);
+  --hm0: color-mix(in oklab, var(--ink) 5.8%, transparent);
+  --hm1: color-mix(in oklab, var(--accent) 22%, var(--surface));
+  --hm2: color-mix(in oklab, var(--accent) 45%, var(--surface));
+  --hm3: color-mix(in oklab, var(--accent) 72%, var(--surface));
+  --hm4: var(--accent);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -74,41 +75,41 @@
   color-scheme: dark;
 }
 
-/* 盛夏: saturated sky blue, sunflower → vermilion heat; nights in Radix Indigo */
+/* 盛夏: saturated sky blue, azure → cobalt heat; nights in Radix Indigo */
 :root[data-pal="summer"] {
   --accent: #1f6fff; --accent-soft: oklch(0.66 0.18 258);
   --live: #ff5a1f;
-  --hm1: #ffe27a; --hm2: #ffb627; --hm3: #ff7a1f; --hm4: #ec3326;
 }
 :root[data-pal="summer"]:not([data-theme="dark"]) {
   --canvas: #fffdf7;
   --ink: #18202e; --ink-2: #66707f; --ink-4: #c6cfdc;
-  --hm0: #f2efe6;
+  --hm0: rgb(24 48 92 / 0.065); --hm-hair: rgb(24 48 92 / 0.05);
+  --hm1: #cfe2ff; --hm2: #8cb8ff; --hm3: #498aff; --hm4: #1f6fff;
   --glow-a: oklch(0.92 0.12 88 / 0.75); --glow-b: oklch(0.84 0.11 245 / 0.6); --glow-c: oklch(0.92 0.1 150 / 0.5);
 }
 :root[data-pal="summer"][data-theme="dark"] {
-  --canvas: #10111e;
+  --canvas: #10111e; --surface: #17192c;
   --ink: #e0e7ff; --ink-2: #bdc8f0; --ink-3: #a3aad6;
-  --accent: #9eb1ff; --accent-soft: #849dff;
-  --hm0: rgb(255 255 255 / 0.06);
+  --accent: #9eb1ff; --accent-ink: #101326; --accent-sub: rgb(16 19 38 / 0.72); --accent-soft: #849dff;
+  --hm0: rgb(200 214 255 / 0.075); --hm-hair: rgb(200 214 255 / 0.06);
+  --hm1: #2a335c; --hm2: #445596; --hm3: #6c82d6; --hm4: #9eb1ff;
   --glow-a: #30337480; --glow-b: #23437466; --glow-c: #3a3f8b66;
 }
 
-/* 雨后: misty Radix Sky and Slate, with sun only at the top heat step */
-:root[data-pal="rain"] {
-  --hm1: #cddce6; --hm2: #96bdd6; --hm3: #3f97cc; --hm4: #f2bf45;
-}
+/* 雨后: misty Radix Sky and Sea-Glass teal */
 :root[data-pal="rain"]:not([data-theme="dark"]) {
   --canvas: #f8fafb;
   --ink: #1c2024; --ink-2: #434e54; --ink-3: #53646d; --ink-4: #b7c3cb;
   --accent: #00749e; --accent-soft: #00749e;
-  --hm0: #e5ebef;
+  --hm0: rgb(18 52 68 / 0.065); --hm-hair: rgb(18 52 68 / 0.05);
+  --hm1: #cde5ee; --hm2: #88c2d6; --hm3: #3999b9; --hm4: #00749e;
   --glow-a: #b8e6fe77; --glow-b: #c8eae166; --glow-c: #ffecbc66;
 }
 :root[data-pal="rain"][data-theme="dark"] {
-  --canvas: #0d1520;
+  --canvas: #0d1520; --surface: #131e2c;
   --ink: #e1f4fd; --ink-2: #a9daed; --ink-3: #9db8c7;
-  --accent: #7ce2fe; --accent-soft: #75c7f0;
-  --hm0: rgb(255 255 255 / 0.06); --hm1: #2a3d4a; --hm2: #2f6587;
+  --accent: #7ce2fe; --accent-ink: #081c28; --accent-sub: rgb(8 28 40 / 0.72); --accent-soft: #75c7f0;
+  --hm0: rgb(190 232 250 / 0.075); --hm-hair: rgb(190 232 250 / 0.06);
+  --hm1: #1d3849; --hm2: #285d78; --hm3: #4697ba; --hm4: #7ce2fe;
   --glow-a: #10446880; --glow-b: #28211199; --glow-c: #113b2966;
 }

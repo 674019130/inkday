@@ -94,13 +94,14 @@ export function shelves(v: Vault, rows: Entry[]) {
     .sort((a, b) => b.date.localeCompare(a.date));
   for (const row of newest) {
     if (row.kind === 'place' && !places.has(row.name)) places.set(row.name, row);
-    if (!['work', 'music', 'game'].includes(row.kind) || works.has(row.name)) continue;
+    if (!['work', 'music', 'game'].includes(row.kind)) continue;
+    if (!observed.has(row.name)) observed.set(row.name, row);
+    if (works.has(row.name)) continue;
     works.set(row.name, {
       title: row.name,
       kind: row.kind === 'work' ? 'book' : row.kind === 'music' ? 'music' : 'game',
       st: row.phase === 'finished' ? 2 : row.phase === 'active' || row.phase === 'paused' ? 1 : 0,
     });
-    observed.set(row.name, row);
   }
   return { works: [...works.values()], observed, places };
 }

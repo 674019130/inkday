@@ -16,6 +16,7 @@
   transition: color var(--d1) var(--ease), background-color var(--d2) var(--ease), scale var(--d1) var(--ease);
 }
 .pal-pick button:hover { color: var(--ink); }
+.pal-pick button:not(.on):hover { background: var(--over); }
 .pal-pick button:active { scale: 0.95; }
 .pal-pick button.on { color: var(--ink); background: var(--fill-2); }
 .pal-pick i { width: 14px; height: 14px; border-radius: 50%; background: #2f6bdf; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); transition: scale var(--d3) var(--ease-emph); }

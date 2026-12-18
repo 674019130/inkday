@@ -71,6 +71,7 @@ fn smoke() {
     let path = dir();
     let mut e = Engine::load(&path, verify(&path));
     assert_eq!(e.state(), 2);
+    check_pinyin_feedback(&mut e);
     let r = e.line("明天下午三点和 Sophia 开会", &Registry::default(), None);
     for (n, k) in [("Sophia", "person"), ("明天下午三点", "time")] {
         assert!(
@@ -223,4 +224,29 @@ fn reference_stream() {
     println!(
         "native counts {total} differences {differs} by category {stats:?} negative {fp}/{negatives}"
     );
+}
+
+#[test]
+fn pinyin_feedback_without_model() {
+    let mut e = Engine::load(&dir(), (true, false));
+    assert_eq!(e.state(), 3);
+    check_pinyin_feedback(&mut e);
+}
+
+fn check_pinyin_feedback(e: &mut Engine) {
+    for name in ["zhou lin", "zhoulin", "Wang Lei"] {
+        let line = format!("{name} 提出的对 homepage 的反馈，颜色和间距上的");
+        let result = e.line(&line, &registry(), None);
+        assert!(
+            result
+                .iter()
+                .any(|v| v.label == "person" && v.text == name && v.decision == "ask"),
+            "{name}"
+        );
+        assert!(
+            result
+                .iter()
+                .any(|v| v.label == "project" && v.text == "zen")
+        );
+    }
 }

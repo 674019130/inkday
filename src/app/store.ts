@@ -31,6 +31,8 @@ export interface UIState {
   overlay: null | 'palette' | 'cheat';
   editing: string | null;
   adding: { sec: SecKey; date: string } | null;
+  addingSub: string | null;
+  dayPicker?: boolean;
 }
 
 export interface SyncState {
@@ -99,6 +101,7 @@ export const S: AppState = {
     overlay: null,
     editing: null,
     adding: null,
+    addingSub: null,
   },
   sync: { phase: 'synced', mode: s0.mode ?? 0, branch: 'main', remote: null, last: null, changes: [], conflicts: [], step: '' },
   settings: {
