@@ -65,7 +65,8 @@
 .say .sv:hover, .say .tok.who:hover, .say .tok.proj:hover, .say .tok.work:hover { color: var(--accent); }
 .say .sv > i { display: inline-block; margin-right: 3px; font-size: 0.86em; font-weight: 400; color: var(--accent-soft); transform: translateY(0.06em); }
 .say .tok { font-size: 1em; margin-left: 0; }
-.say .tok.who .av { --av-s: 22px; }
+/* the sentence carries names, not faces: avatars here crowded the line */
+.say .tok.who .av { display: none; }
 .say .n { position: relative; display: inline-block; font-variant-numeric: tabular-nums; font-weight: 650; }
 .say .n .r-n { display: inline-block; }
 .say .n .r-o { position: absolute; left: 0; top: 0; }
@@ -85,7 +86,7 @@
 .heat-anchor { position: relative; z-index: 0; }
 .heat { margin: -12px -4px 0; padding: 0 4px 40px; }
 .heat.is-folding { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
-.heat-in { width: 100%; padding: 4px 0 0; }
+.heat-in { width: 100%; padding: 4px 0 0; container-type: inline-size; }
 .day-body { position: relative; z-index: 1; }
 .heat-card {
   --hc: 12.5px; --hg: 3.5px;
@@ -192,7 +193,7 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .hm-legend > span:last-child { margin-left: 3px; }
 .hm-legend .hc { width: 10px; height: 10px; border-radius: 2.6px; }
 
-@media (max-width: 820px) {
+@container (max-width: 640px) {
   .hm-stats {
     flex: 1 1 100%; flex-direction: row; align-items: center;
     padding-right: 0; padding-bottom: 12px; border-right: none; border-bottom: 0.5px solid var(--hair);
@@ -210,6 +211,7 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .dcard.first { position: relative; }
 .dcard.first .tasks { gap: 6px; }
 .dcard.notes p { margin-bottom: 8px; font: 400 16px/31px var(--font); text-wrap: pretty; }
+.dcard.notes .n-doc { max-width: 42em; }
 .card-f { display: flex; align-items: center; justify-content: space-between; height: 36px; margin-top: 6px; }
 .card-f .sec-count { font: 500 12px/1 var(--font); color: var(--ink-3); }
 
@@ -378,7 +380,8 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .tasks:hover + .add-row, .add-row:hover, .add-row:focus-visible { opacity: 1; }
 .add-row:hover { background: var(--over); color: var(--ink); }
 .add-row:active { background: var(--pressed); scale: 0.99; }
-.add-row .plus { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; font: 600 11px/1 var(--font); color: var(--ok); box-shadow: inset 0 0 0 1.25px var(--ink-4); }
+.add-row .plus { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; font: 600 11px/1 var(--font); color: var(--ink-3); box-shadow: inset 0 0 0 1.25px var(--ink-4); transition: color var(--d1) var(--ease), box-shadow var(--d1) var(--ease); }
+.add-row:hover .plus { color: var(--accent); box-shadow: inset 0 0 0 1.25px color-mix(in oklab, var(--accent) 45%, transparent); }
 .card-f .add-row { width: auto; height: 32px; margin: 0 0 0 -10px; padding: 0 10px; gap: 10px; border-radius: 8px; font: 500 13px/1 var(--font); color: var(--ink-3); opacity: 1; }
 .card-f .add-row:hover { background: var(--over); color: var(--ink); }
 .card-f .add-row:active { background: var(--pressed); scale: 0.98; }
@@ -473,9 +476,9 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .tok.link { cursor: pointer; }
 .tok.link > i { color: var(--ink-2); }
 .tok.link:hover { color: var(--ink); }
-.tok.tag { gap: 0; margin-left: 4px; font-size: 0.8em; font-weight: 600; color: oklch(var(--tag-l) 0.13 var(--h)); cursor: pointer; }
-.tok.tag b { font-weight: 600; opacity: 0.5; }
-.tok.tag:hover { color: oklch(calc(var(--tag-l) - 0.08) 0.15 var(--h)); }
+.tok.tag { gap: 0; margin-left: 4px; font-size: 0.8em; font-weight: 500; color: var(--ink-3); cursor: pointer; }
+.tok.tag b { font-weight: 700; color: oklch(var(--tag-l) 0.13 var(--h)); }
+.tok.tag:hover { color: var(--ink); }
 .tok.who { gap: 4px; font-weight: 500; cursor: pointer; }
 /* A recognizer guess stays the user's words until it is confirmed, marked by a soft tint and a dashed
    underline so it reads as "tap to confirm". */
@@ -498,21 +501,22 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .tok.who:hover { color: var(--accent); }
 /* Works carry no underline: the 《》 the user typed, tinted by kind, is the only cue. */
 .tok.work { display: inline; cursor: pointer; transition: color var(--d1) var(--ease), opacity var(--d3) var(--ease); }
-.tok.work .qm { color: oklch(var(--tag-l) 0.13 var(--h)); font-feature-settings: "halt"; transition: color var(--d1) var(--ease); }
+.tok.work .qm { color: var(--ink-3); font-feature-settings: "halt"; transition: color var(--d1) var(--ease); }
+.tok.work:hover .qm { color: oklch(var(--tag-l) 0.13 var(--h)); }
 .tok.work > i { display: inline-block; margin-right: 2px; font-size: 0.86em; color: oklch(var(--tag-l) 0.13 var(--h) / 0.8); transform: translateY(0.06em); }
 .tok.work:hover { color: oklch(calc(var(--tag-l) - 0.06) 0.14 var(--h)); }
 /* projects: a letter in its own hue, the same everywhere */
 .pj { display: inline-grid; place-items: center; flex: none; width: 15px; height: 15px; border-radius: 5px; font: 700 9.5px/1 var(--font); color: oklch(var(--tag-l) 0.13 var(--h)); background: oklch(var(--tint-l) calc(var(--tint-c) * 2.4) var(--h)); }
 .pj.big { align-self: center; width: 46px; height: 46px; border-radius: 15px; font-size: 22px; }
 .tok.proj { align-items: baseline; gap: 4px; font-weight: 500; cursor: pointer; }
-.tok.proj .pj { align-self: center; width: 1.5em; height: 1.5em; border-radius: 0.48em; font-size: 0.6em; transform: translateY(-0.05em); }
+.tok.proj > i { align-self: center; font-size: 0.82em; color: oklch(var(--tag-l) 0.13 var(--h)); transform: translateY(-0.02em); }
 .tok.proj:hover { color: oklch(var(--tag-l) 0.14 var(--h)); }
 
 /* ---------- sky band: the day's weather, cleared by finishing the first things ---------- */
 /* Keep the text measure stable while letting the sky use the outer gutters. */
 .page:has(.sky) {
-  --sky-bleed: clamp(0px, calc(50vw - 518px), 140px);
-  max-width: 780px; padding-inline: clamp(56px, 6vw, 64px);
+  --sky-bleed: clamp(0px, calc(50vw - 578px), 140px);
+  padding-inline: clamp(56px, 6vw, 64px);
 }
 .sky {
   position: relative; z-index: 0;

@@ -42,7 +42,7 @@ export function Proj({ id }: { id: string }) {
   const act = () => go('project', { proj: p.id });
   return (
     <a className="tok proj" role="button" tabIndex={0} style={vars({ '--h': p.h })} onClick={stop(act)} onKeyDown={keyAct(act)}>
-      <b className="pj">{[...p.name][0]}</b>{p.name}
+      <Icon n="folder" solid />{p.name}
     </a>
   );
 }
@@ -166,4 +166,42 @@ export function Line({ text, date, math, task }: { text: string; date?: string; 
   let toks = tokenize(text, lex(), { today: date ?? S.today, math });
   if (task && found?.length) toks = mergeImplicit(toks, personGuesses(found, S.vault));
   return <>{renderToks(toks, { hotTime: date === S.today, math, task })}</>;
+}
+
+/** The same words with nothing pressable inside, for rows that are themselves one button
+    (search hits, review lists, record sources). */
+export function Quiet({ text, date }: { text: string; date?: string }) {
+  const toks = tokenize(text, lex(), { today: date ?? S.today });
+  return (
+    <>
+      {toks.map((t, i) => {
+        switch (t.t) {
+          case 'who': {
+            const id = t.id ?? t.v;
+            return <span key={i} className="tok who"><Avatar name={id} />{personOf(id)?.name ?? t.v}</span>;
+          }
+          case 'proj': {
+            const p = projOf(t.id);
+            return p ? <span key={i} className="tok proj" style={vars({ '--h': p.h })}><Icon n="folder" solid />{p.name}</span> : <Fragment key={i}>{t.id}</Fragment>;
+          }
+          case 'tag': return <span key={i} className="tok tag" style={vars({ '--h': tagHue(t.v) })}><b>#</b>{t.v}</span>;
+          case 'work':
+          case 'place': {
+            const kind = t.t === 'place' ? 'place' : t.kind;
+            const k = KINDS[kind];
+            return (
+              <span key={i} className="tok work" data-kind={kind} style={vars({ '--h': k.h })}>
+                {kind === 'place' || kind === 'game' ? <><Icon n={k.icon} solid />{t.v}</> : <><span className="qm">《</span>{t.v}<span className="qm">》</span></>}
+              </span>
+            );
+          }
+          case 'date': return <span key={i} className="tok date"><Icon n="calendar" />{t.v}</span>;
+          case 'url':
+          case 'link': return <span key={i} className="tok link"><Icon n={/github\.com/.test(t.href) ? 'github' : 'link'} />{t.t === 'url' ? t.v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : t.v}</span>;
+          case 'guess': return <Fragment key={i}>{t.v}</Fragment>;
+          default: return one(t, i, false, false);
+        }
+      })}
+    </>
+  );
 }

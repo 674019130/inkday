@@ -77,7 +77,9 @@ function sayDay(k: string): Said | null {
         : fd ? (S.settings.lang === 'en'
           ? <><Sv on={go1}><Num v={fd} k="fd" /></Sv>{' of the '}<Sv on={go1}><Num v={F.length} k="fl" /></Sv>{' that matter most done'}</>
           : <>{'最重要的 '}<Sv on={go1}><Num v={F.length} k="fl" />{' 件'}</Sv>{'做完了 '}<Sv on={go1}><Num v={fd} k="fd" />{' 件'}</Sv></>)
-        : fi ? <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', ' important things, ')}</Sv>{L('，', '')}<Sv on={go1}><Num v={fi} k="fi" />{L(' 件', ' under way')}</Sv>{L('正在做', '')}</>
+        : fi ? (S.settings.lang === 'en'
+          ? <><Sv on={go1}><Num v={fi} k="fi" /></Sv>{' of the '}<Sv on={go1}><Num v={F.length} k="fl" /></Sv>{' that matter most under way'}</>
+          : <>{'最重要的 '}<Sv on={go1}><Num v={F.length} k="fl" />{' 件'}</Sv>{'，'}<Sv on={go1}><Num v={fi} k="fi" />{' 件'}</Sv>{'正在做'}</>)
         : <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', ' important things')}</Sv>{L('都还在等你', ' are waiting')}</>,
       );
     }

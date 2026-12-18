@@ -11,6 +11,7 @@ import { S, L, useApp } from '../../app/store';
 import { Head } from './Today';
 import { SelectField } from '../SelectPop';
 import { cx, Icon } from '../bits';
+import { Quiet } from '../Tok';
 import type { IconName } from '../icons';
 
 const kinds = Object.keys(categories) as Category[];
@@ -358,7 +359,7 @@ export function RecordsPage() {
                 </div>
                 {(first || selected[i - 1]?.text !== row.text) && (
                   <button type="button" className="rec-source" onClick={() => go('today', { day: row.date })}>
-                    {row.text}
+                    <Quiet text={row.text} date={row.date} />
                   </button>
                 )}
                 {edit === row.id && <Correct row={row} close={() => setEdit('')} />}

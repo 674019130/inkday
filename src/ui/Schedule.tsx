@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { L } from '../app/store';
+import { S, L } from '../app/store';
+import { fmtMonthDay, fmtWeekday } from '../core/dates';
 import { changePlan, native } from '../app/rhythm';
 import type { Task } from '../core/model';
 import type { Plan } from '../core/rhythm';
 import { Icon } from './bits';
+import { SelectField } from './SelectPop';
+import { Quiet } from './Tok';
 
 export function scheduleButton(t: Task) {
   const text = L('任务安排', 'Schedule');
@@ -48,8 +51,14 @@ export function scheduleLabel(t: Task) {
     .join(' / ');
   return label ? <small className="plan-label">{label}</small> : null;
 }
+function clock(v: string) {
+  const m = /^(\d{1,2}):?(\d{2})$/.exec(v);
+  if (!m || +m[1] > 23 || +m[2] > 59) return undefined;
+  return m[1].padStart(2, '0') + ':' + m[2];
+}
 export function Schedule({ task, date, close }: { task: Task; date: string; close: () => void }) {
   const [p, set] = useState<Plan>({ ...task.plan });
+  const [time, setTime] = useState(task.plan?.alarm ?? '');
   return (
     <form
       className="schedule"
@@ -64,71 +73,102 @@ export function Schedule({ task, date, close }: { task: Task; date: string; clos
         close();
       }}
     >
-      <h2>{task.text}</h2>
-      <small>{date}</small>
-      <label>
-        {L('处理方式', 'Handling')}
-        <select
+      <h2>
+        <Quiet text={task.text} date={date} />
+      </h2>
+      <small className="sheet-sub">{fmtMonthDay(date, S.settings.lang) + ' ' + fmtWeekday(date, S.settings.lang)}</small>
+      <div className="plan-row">
+        <span>{L('处理方式', 'Handling')}</span>
+        <SelectField<NonNullable<Plan['hold']> | ''>
+          ariaLabel={L('处理方式', 'Handling')}
           value={p.hold || ''}
-          onChange={(e) => set({ ...p, hold: (e.target.value as Plan['hold']) || undefined })}
-        >
-          <option value="">{L('正常', 'Active')}</option>
-          <option value="wait">{L('等待', 'Waiting')}</option>
-          <option value="pause">{L('搁置', 'Paused')}</option>
-        </select>
-      </label>
-      <label>
-        {L('重复', 'Repeat')}
-        <span>
+          options={[
+            { value: '', label: L('正常', 'Active'), icon: 'todo' },
+            { value: 'wait', label: L('等待', 'Waiting'), icon: 'history' },
+            { value: 'pause', label: L('搁置', 'Paused'), icon: 'moon' },
+          ]}
+          onChange={(v) => set({ ...p, hold: v || undefined })}
+        />
+      </div>
+      <div className="plan-row">
+        <span>{L('重复', 'Repeat')}</span>
+        <span className="plan-ctl">
           {p.repeat && (
-            <input
-              aria-label={L('间隔', 'Interval')}
-              type="number"
-              min="1"
-              max="999"
-              required
-              value={p.every ?? 1}
-              onChange={(e) => set({ ...p, every: +e.target.value })}
-            />
+            <label className="plan-every">
+              {L('每', 'Every')}
+              <input
+                aria-label={L('间隔', 'Interval')}
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max="999"
+                required
+                value={p.every ?? 1}
+                onChange={(e) => set({ ...p, every: +e.target.value })}
+              />
+            </label>
           )}
-          <select
+          <SelectField<NonNullable<Plan['repeat']> | ''>
+            ariaLabel={L('重复', 'Repeat')}
             value={p.repeat || ''}
-            onChange={(e) => set({ ...p, repeat: (e.target.value as Plan['repeat']) || undefined })}
-          >
-            <option value="">{L('不重复', 'Never')}</option>
-            {Object.entries(periods()).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: L('不重复', 'Never') },
+              ...Object.entries(periods()).map(([k, v]) => ({ value: k as NonNullable<Plan['repeat']>, label: v })),
+            ]}
+            onChange={(v) => set({ ...p, repeat: v || undefined })}
+          />
         </span>
-      </label>
-      <label>
-        {L('提醒', 'Reminder')}
-        <span>
-          <input type="time" value={p.alarm || ''} onChange={(e) => set({ ...p, alarm: e.target.value })} />
-          {p.alarm && (
-            <button type="button" onClick={() => set({ ...p, alarm: undefined })}>
-              {L('取消提醒', 'Clear')}
+      </div>
+      <div className="plan-row">
+        <span>{L('提醒', 'Reminder')}</span>
+        <span className="plan-ctl">
+          <input
+            className="plan-time"
+            aria-label={L('提醒时间', 'Reminder time')}
+            placeholder="--:--"
+            inputMode="numeric"
+            maxLength={5}
+            pattern="([01]?\d|2[0-3]):?[0-5]\d"
+            title={L('24 小时制，例如 09:30', '24-hour time, e.g. 09:30')}
+            value={time}
+            onChange={(e) => {
+              const v = e.target.value.replace(/[^\d:]/g, '');
+              setTime(v);
+              set({ ...p, alarm: clock(v) });
+            }}
+            onBlur={() => p.alarm && setTime(p.alarm)}
+          />
+          {time && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                setTime('');
+                set({ ...p, alarm: undefined });
+              }}
+            >
+              {L('清除', 'Clear')}
             </button>
           )}
         </span>
-      </label>
-      {p.hold && (
-        <small>
-          {L('暂停提醒与重复，在看板中按状态找回', 'Alerts and repeats paused. Filter by status on the board.')}
-        </small>
+      </div>
+      {(p.hold || (!native() && p.alarm) || !!p.delays?.length) && (
+        <div className="plan-notes">
+          {p.hold && <small>{L('暂停提醒与重复，在看板中按状态找回', 'Alerts and repeats paused. Filter by status on the board.')}</small>}
+          {!native() && p.alarm && <small>{L('系统通知仅在桌面版可用', 'Notifications require the desktop app')}</small>}
+          {!!p.delays?.length && (
+            <small>
+              {L('延期记录', 'Deferred from')} {p.delays.join(' → ')}
+            </small>
+          )}
+        </div>
       )}
-      {!native() && p.alarm && (
-        <small>{L('系统通知仅在桌面版可用', 'Notifications require the desktop app')}</small>
-      )}
-      {!!p.delays?.length && (
-        <p>
-          {L('延期记录', 'Deferred from')} {p.delays.join(' → ')}
-        </p>
-      )}
-      <button className="primary">{L('保存', 'Save')}</button>
+      <footer>
+        <button type="button" className="btn ghost" onClick={close}>
+          {L('取消', 'Cancel')}
+        </button>
+        <button className="btn primary">{L('保存', 'Save')}</button>
+      </footer>
     </form>
   );
 }
