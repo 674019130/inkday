@@ -4,7 +4,8 @@ import { useRef, useState } from 'react';
 import type { Person } from '../../core/model';
 import { fmtShort } from '../../core/dates';
 import { S, L, emit, useApp } from '../../app/store';
-import { addPerson, go, removePerson, setAvatar, updatePerson } from '../../app/actions';
+import { addPerson, go, lex, linkMention, removePerson, setAvatar, updatePerson } from '../../app/actions';
+import { looseMentions } from '../../core/people';
 import { Avatar, cx, Icon } from '../bits';
 import { Line } from '../Tok';
 import { Say } from '../Say';
@@ -169,6 +170,7 @@ export function PeoplePage() {
   const people = s.vault.people;
   const { rows } = useRecords();
   const cur = people.find(p => p.id === s.ui.person) ?? people[0];
+  const unsure = looseMentions(s.vault, lex()).filter(x => x.near);
   const pick = (id: string) => { if (s.ui.person === id) return; s.ui.person = id; emit(); restart($('.pp-detail'), 'swap', 400); };
   const commitNew = (raw: string, li?: HTMLElement | null) => {
     const n = raw.trim();
@@ -184,6 +186,18 @@ export function PeoplePage() {
   return (
     <>
       <Head title={L('联系人', 'People')} sub={L(`${people.length} 人`, `${people.length} people`)} right={<button type="button" className="btn ghost" onClick={() => setAdding(true)}><Icon n="user-add" />{L('新建', 'New')}</button>} />
+      {unsure.length > 0 && (
+        <ul className="pp-ask" aria-label={L('待确认的名字', 'Names to confirm')}>
+          {unsure.map(x => (
+            <li key={x.name}>
+              <Avatar p={x.near!} />
+              <span>{L(`日记里的 @${x.name} 是 ${x.near!.name} 吗？`, `Is @${x.name} the same as ${x.near!.name}?`)}</span>
+              <button type="button" className="btn ghost" onClick={() => linkMention(x.name, x.near!.id)}>{L('是同一人', 'Same person')}</button>
+              <button type="button" className="btn ghost" onClick={() => addPerson(x.name)}>{L('新建联系人', 'New contact')}</button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="people">
         <ul className="pp-list" data-enter="">
           {adding && (

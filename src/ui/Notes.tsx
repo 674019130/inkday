@@ -9,7 +9,7 @@ import { Fragment, Slice } from 'prosemirror-model';
 import 'prosemirror-view/style/prosemirror.css';
 import 'prosemirror-gapcursor/style/gapcursor.css';
 import { S, L } from '../app/store';
-import { addTask, setNotes } from '../app/actions';
+import { addTask, adoptMentions, setNotes } from '../app/actions';
 import { parseMd, schema, toMd } from './editor/markdown';
 import { itemView, plugins } from './editor/setup';
 import { follow } from './editor/tokens';
@@ -74,6 +74,13 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
       },
       handleDOMEvents: {
         mousedown: follow,
+        /* Notes save on every keystroke; contacts wait until the writer leaves, so a half-typed @na is not one. */
+        blur: () => {
+          setTimeout(() => {
+            if (!v.hasFocus()) adoptMentions([date]);
+          }, 250);
+          return false;
+        },
         /* Pinyin and other IMEs write half-typed letters into the page; only the chosen words are saved. */
         compositionend: () => {
           setTimeout(save, 0);

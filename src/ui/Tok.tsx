@@ -1,10 +1,11 @@
 /* Renders one line of markdown as words: people, tags, works and projects read as part of the sentence. */
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import type { WorkKind } from '../core/model';
+import type { Person, WorkKind } from '../core/model';
+import { matchPerson } from '../core/people';
 import { mergeImplicit, tokenize, type Tok } from '../core/inline';
 import { personGuesses } from '../core/guess';
 import { S, L, personOf, projOf } from '../app/store';
-import { confirmGuess, go, ignoreGuess, jumpList, lex, openPerson } from '../app/actions';
+import { addPerson, confirmGuess, go, ignoreGuess, jumpList, lex, linkMention, openPerson } from '../app/actions';
 import { useEntities } from '../app/entities';
 import { Avatar, cx, vars, Icon } from './bits';
 import { openUrl } from './open';
@@ -57,9 +58,14 @@ export function Work({ v, kind }: { v: string; kind: WorkKind | 'place' }) {
   );
 }
 
-/** A person the recognizer found in plain text. Nothing changes until it is confirmed (written as
-    `@name`) or ignored (added to `.inkday/ignored.md`). */
-function Guess({ t, task }: { t: Extract<Tok, { t: 'guess' }>; task: string }) {
+/** A word that needs one decision from the user, with a small menu under it. Nothing in the line
+    changes until an option is picked. */
+function Ask({ word, label, tip, options }: {
+  word: string;
+  label: string;
+  tip: string;
+  options: { icon: ReactNode; text: string; act: () => void }[];
+}) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const host = useRef<HTMLSpanElement>(null);
@@ -81,25 +87,45 @@ function Guess({ t, task }: { t: Extract<Tok, { t: 'guess' }>; task: string }) {
     return () => { document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', esc); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, closing]);
-  const known = personOf(t.v);
   const toggle = () => { if (open) close(); else { clearTimeout(timer.current); setClosing(false); setOpen(true); } };
   return (
     <span ref={host} className={cx('tok guess', open && 'open')}>
-      <span role="button" tabIndex={0} aria-expanded={open} aria-label={L(`${t.v}，可能是人名`, `${t.v}, possibly a person`)}
-        data-tip={open ? undefined : L('像是人名', 'Looks like a person')}
+      <span role="button" tabIndex={0} aria-expanded={open} aria-label={label}
+        data-tip={open ? undefined : tip}
         onClick={stop(toggle)}
-        onKeyDown={keyAct(toggle)}>{t.v}</span>
+        onKeyDown={keyAct(toggle)}>{word}</span>
       {open && (
         <span className={cx('pop guess-pop', closing && 'out')} role="menu" onClick={e => e.stopPropagation()}>
-          <button type="button" className="opt" role="menuitem" autoFocus onClick={() => { setOpen(false); setClosing(false); confirmGuess(task, t.at, t.v); }}>
-            {known ? <Avatar name={known.id} /> : <Icon n="user-check" />}<b>{L(`标为人物 @${t.v}`, `Mark as @${t.v}`)}</b>
-          </button>
-          <button type="button" className="opt" role="menuitem" onClick={() => { setOpen(false); setClosing(false); ignoreGuess(t.v); }}>
-            <Icon n="question" /><b>{L('不是人名，不再提示', 'Not a person, stop suggesting')}</b>
-          </button>
+          {options.map((o, i) => (
+            <button key={i} type="button" className="opt" role="menuitem" autoFocus={i === 0} onClick={() => { setOpen(false); setClosing(false); o.act(); }}>
+              {o.icon}<b>{o.text}</b>
+            </button>
+          ))}
         </span>
       )}
     </span>
+  );
+}
+
+/** A person the recognizer found in plain text. Nothing changes until it is confirmed (written as
+    `@name`) or ignored (added to `.inkday/ignored.md`). */
+function Guess({ t, task }: { t: Extract<Tok, { t: 'guess' }>; task: string }) {
+  const known = personOf(t.v);
+  return (
+    <Ask word={t.v} label={L(`${t.v}，可能是人名`, `${t.v}, possibly a person`)} tip={L('像是人名', 'Looks like a person')} options={[
+      { icon: known ? <Avatar name={known.id} /> : <Icon n="user-check" />, text: L(`标为人物 @${t.v}`, `Mark as @${t.v}`), act: () => confirmGuess(task, t.at, t.v) },
+      { icon: <Icon n="question" />, text: L('不是人名，不再提示', 'Not a person, stop suggesting'), act: () => ignoreGuess(t.v) },
+    ]} />
+  );
+}
+
+/** `@name` that may be a contact written differently ("zhou" for "zhou xin"). */
+export function Maybe({ name, p }: { name: string; p: Person }) {
+  return (
+    <Ask word={'@' + name} label={L(`@${name}，可能是 ${p.name}`, `@${name}, possibly ${p.name}`)} tip={L(`是 ${p.name} 吗？`, `${p.name}?`)} options={[
+      { icon: <Avatar name={p.id} />, text: L(`就是 ${p.name}`, `Same as ${p.name}`), act: () => linkMention(name, p.id) },
+      { icon: <Icon n="user-add" />, text: L(`新建联系人「${name}」`, `New contact “${name}”`), act: () => addPerson(name) },
+    ]} />
   );
 }
 
@@ -143,11 +169,16 @@ export function renderToks(toks: Tok[], opts: { hotTime?: boolean; math?: boolea
   const out: ReactNode[] = [];
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
+    if (t.t === 'who' && !t.id) {
+      const m = matchPerson(t.v, S.vault.people);
+      if (m.kind === 'near') { out.push(<Maybe key={'m' + i} name={t.v} p={m.person} />); continue; }
+    }
     if (t.t === 'who') {
       const names = [t.id ?? t.v];
       let j = i + 1;
       while (j + 1 < toks.length && toks[j].t === 'text' && /^\s+$/.test((toks[j] as { v: string }).v) && toks[j + 1].t === 'who') {
         const w = toks[j + 1] as Extract<Tok, { t: 'who' }>;
+        if (!w.id && matchPerson(w.v, S.vault.people).kind === 'near') break;
         names.push(w.id ?? w.v);
         j += 2;
       }

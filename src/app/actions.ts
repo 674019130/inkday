@@ -14,6 +14,7 @@ import { serializeIgnored, writeMention } from '../core/guess';
 import type { PastedTask } from '../core/paste';
 import { plainText } from '../core/inline';
 import { heatStats, lexicon } from '../core/derive';
+import { looseMentions } from '../core/people';
 import { S, emit, L, locate, MARK, personOf, type View } from './store';
 import { scheduleSync } from './sync';
 import { toast } from '../ui/toast';
@@ -261,6 +262,7 @@ export function addTask(date: string, sec: SecKey, raw: string, parentId?: strin
     emit();
     touch(dayPath(date));
   });
+  adoptMentions([date]);
   return t;
 }
 
@@ -294,6 +296,7 @@ export function addTasks(date: string, sec: SecKey, items: PastedTask[], parentI
     emit();
     touch(dayPath(date));
   });
+  adoptMentions([date]);
 }
 
 export function editTask(id: string, raw: string) {
@@ -310,6 +313,7 @@ export function editTask(id: string, raw: string) {
     emit();
     touch(dayPath(g.date));
   });
+  adoptMentions([f.date]);
 }
 
 export function removeTask(id: string) {
@@ -524,23 +528,66 @@ export function setNotes(date: string, md: string) {
 }
 
 /* ---------- people ---------- */
-export function addPerson(name: string): Person {
+function makePerson(name: string): Person {
   const ids = new Set(S.vault.people.map(p => p.id));
   let id = slugId(name), n = 2;
   while (ids.has(id)) id = `${slugId(name)}-${n++}`;
   const p: Person = { id, name, aliases: [], tags: [], note: '' };
-  const prevSel = S.ui.person;
   S.vault.people.push(p);
-  emit();
   record(personPath(id), 'person:' + id, L(`新联系人 ${name}`, `New contact ${name}`));
-  undoable(L('新建联系人', 'Add contact'), () => {
+  return p;
+}
+function dropPeople(made: Person[]) {
+  for (const p of made) {
     const i = S.vault.people.indexOf(p);
     if (i >= 0) S.vault.people.splice(i, 1);
-    if (S.ui.person === id) S.ui.person = prevSel ?? S.vault.people[0]?.id ?? null;
+    if (S.ui.person === p.id) S.ui.person = S.vault.people[0]?.id ?? null;
+    touch(personPath(p.id));
+  }
+}
+export function addPerson(name: string): Person {
+  const prevSel = S.ui.person;
+  const p = makePerson(name);
+  emit();
+  undoable(L('新建联系人', 'Add contact'), () => {
+    dropPeople([p]);
+    if (prevSel && S.vault.people.some(x => x.id === prevSel)) S.ui.person = prevSel;
     emit();
-    touch(personPath(id));
   });
   return p;
+}
+
+/** Every `@name` in these days (all days when omitted) gets a contact file, so the People page,
+    Records, the Board and summaries count the same people. Near matches ("zhou" next to "zhou xin")
+    wait for the user; see `matchPerson`. */
+export function adoptMentions(days?: string[]): Person[] {
+  if (!S.ready) return [];
+  const loose = looseMentions(S.vault, lex(), days).filter(x => !x.near);
+  if (!loose.length) return [];
+  const made = loose.map(x => makePerson(x.name));
+  emit();
+  undoable(L('自动建档', 'Add contacts'), () => {
+    dropPeople(made);
+    emit();
+  });
+  const names = made.map(p => p.name).join(L('、', ', '));
+  toast({
+    type: 'ok',
+    icon: 'user-check',
+    title: L(`已建档 · ${names}`, `New contact${made.length > 1 ? 's' : ''} · ${names}`),
+    sub: L('日记里 @ 到的人会自动成为联系人', 'People you @mention become contacts'),
+    action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
+    life: 4200,
+  });
+  return made;
+}
+
+/** The user says `@name` is someone they already have: keep the text, remember the spelling. */
+export function linkMention(name: string, personId: string) {
+  const p = S.vault.people.find(x => x.id === personId);
+  if (!p || [p.name, ...p.aliases].some(n => n.toLowerCase() === name.toLowerCase())) return;
+  updatePerson(p.id, { aliases: [...p.aliases, name] });
+  toast({ type: 'ok', icon: 'user-check', title: L(`@${name} 就是 ${p.name}`, `@${name} is ${p.name}`), sub: L(`已记为 ${p.name} 的别名`, `Saved as another name for ${p.name}`), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo }, life: 3200 });
 }
 export function updatePerson(id: string, patch: Partial<Person>) {
   const p = S.vault.people.find(x => x.id === id);
@@ -566,15 +613,29 @@ export function updatePerson(id: string, patch: Partial<Person>) {
 export function removePerson(id: string) {
   const idx = S.vault.people.findIndex(x => x.id === id);
   if (idx < 0) return;
-  const [p] = S.vault.people.splice(idx, 1);
+  const v = S.vault;
+  const adoptable = () => looseMentions(v, lex()).filter(x => !x.near).map(x => x.name);
+  const before = new Set(adoptable().map(n => n.toLowerCase()));
+  const [p] = v.people.splice(idx, 1);
   if (S.ui.person === id || !S.ui.person) {
-    S.ui.person = (S.vault.people[idx] ?? S.vault.people[idx - 1])?.id ?? null;
+    S.ui.person = (v.people[idx] ?? v.people[idx - 1])?.id ?? null;
+  }
+  /* Its mentions stay in the journal. Without this, the next save would make the contact again. */
+  const prevIgnored = v.ignored;
+  const freed = adoptable().filter(n => !before.has(n.toLowerCase()));
+  if (freed.length) {
+    v.ignored = [...(v.ignored ?? []), ...freed];
+    record(IGNORED_PATH, 'ignored+' + id, L(`不再自动建档「${p.name}」`, `Stopped auto-adding “${p.name}”`));
   }
   emit();
   record(personPath(id), 'person-' + id, L(`删除联系人 ${p.name}`, `Removed contact ${p.name}`));
   undoable(L('删除联系人', 'Delete contact'), () => {
-    S.vault.people.splice(Math.min(idx, S.vault.people.length), 0, p);
+    v.people.splice(Math.min(idx, v.people.length), 0, p);
     S.ui.person = p.id;
+    if (freed.length) {
+      v.ignored = prevIgnored;
+      touch(IGNORED_PATH);
+    }
     emit();
     touch(personPath(p.id));
   });
@@ -787,9 +848,11 @@ export function confirmGuess(id: string, at: number, name: string) {
   const f = locate(id);
   const next = f && writeMention(f.task.text, at, name);
   if (!next) return;
-  if (/\s/.test(name) && !personOf(name)) addPerson(name);
+  const made = !personOf(name) && makePerson(name);
   editTask(id, next);
-  toast({ type: 'ok', icon: 'user-check', title: L(`已标为人物 @${name}`, `Marked @${name} as a person`), life: 2200 });
+  const edit = S.undo.at(-1);
+  if (made && edit) S.undo[S.undo.length - 1] = { label: edit.label, fn: () => { dropPeople([made]); edit.fn(); } };
+  toast({ type: 'ok', icon: 'user-check', title: made ? L(`已标为人物并建档 @${name}`, `Marked @${name} as a person and added the contact`) : L(`已标为人物 @${name}`, `Marked @${name} as a person`), life: 2200 });
 }
 
 export function ignoreGuess(name: string) {

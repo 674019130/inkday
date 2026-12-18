@@ -1,6 +1,6 @@
 [package]
 name = "inkday"
-version = "2.2.1"
+version = "2.2.2"
 description = "A calm daily journal: plain Markdown, synced with Git."
 authors = ["Inkday contributors"]
 license = "MIT"

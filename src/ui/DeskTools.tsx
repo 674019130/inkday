@@ -4,7 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { S, L, emit, locate, useApp } from '../app/store';
 import { backup, localKey, native, report, startRhythm } from '../app/rhythm';
-import { flush, setNotes, addTask } from '../app/actions';
+import { adoptMentions, flush, setNotes, addTask } from '../app/actions';
 import { todayKey } from '../core/dates';
 import { Recall } from './Recall';
 import { Schedule } from './Schedule';
@@ -197,6 +197,7 @@ function Quick({ close }: { close: () => void }) {
               date,
               [(S.vault.days[date]?.notes || '').trimEnd(), text.trim()].filter(Boolean).join('\n\n') + '\n',
             );
+          if (!task) adoptMentions([date]);
           saved.current = true;
         }
         try {
