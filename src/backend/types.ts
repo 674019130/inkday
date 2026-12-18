@@ -62,6 +62,7 @@ export interface Backend {
   /** Atomic write (temp file + rename). Creates parent folders. */
   writeFile(rel: string, content: string): Promise<void>;
   writeBinary(rel: string, bytes: Uint8Array): Promise<void>;
+  removeFile?(rel: string): Promise<void>;
   /** A URL the webview can load for a file inside the vault (avatars). */
   fileUrl(rel: string): string;
   /** External changes only (writes made through this interface are not reported). Debounced. */

@@ -3,8 +3,11 @@
    normalised to a length of 1 so any icon can draw itself on. */
 const D = {
   add: '<path d="M12 5v14M5 12h14"/>',
+  close: '<path d="M7 7l10 10M17 7 7 17"/>',
   'arrow-right': '<path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/>',
   'arrow-up': '<path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/>',
+  'arrow-down': '<path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/>',
+  subtask: '<path d="M6 4.5v8a3.5 3.5 0 0 0 3.5 3.5H19"/><path d="M14.5 11.5 19 16l-4.5 4.5"/>',
   'chevron-left': '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
   'chevron-right': '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
   'chevron-down': '<path d="M5.5 9.5 12 16l6.5-6.5"/>',

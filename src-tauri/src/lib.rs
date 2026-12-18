@@ -1,3 +1,4 @@
+mod desktop;
 pub mod git;
 mod ml;
 pub mod system;
@@ -148,6 +149,13 @@ async fn write_binary(
 }
 
 #[tauri::command]
+async fn remove_file(state: State<'_, AppState>, rel: String) -> Result<(), String> {
+    let root = state.root()?;
+    let writes = state.writes.clone();
+    blocking(move || vault::remove_file(&root, &rel, &writes)).await
+}
+
+#[tauri::command]
 async fn git_status(state: State<'_, AppState>) -> Result<GitStatus, String> {
     state.git(git::status).await
 }
@@ -228,12 +236,19 @@ pub fn run() {
             ml::detect_entities,
             ml::entity_status,
             ml::entity_warmup,
+            desktop::shortcut,
+            desktop::hide_capture,
+            desktop::authenticate,
+            desktop::reminders,
+            desktop::backup,
+            desktop::show_attachment,
             pick_vault,
             open_vault,
             list_files,
             read_file,
             write_file,
             write_binary,
+            remove_file,
             git_status,
             git_commit,
             git_sync,

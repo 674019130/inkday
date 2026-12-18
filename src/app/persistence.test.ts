@@ -71,3 +71,60 @@ it('does not expose the previous journal for editing when loading the new one fa
   expect(S.ready).toBe(false);
   expect(S.backend).toBeNull();
 });
+
+it('deletes removed person files from disk and restores them on undo', async () => {
+  const { addPerson, removePerson, addTask, moveTaskSec, reorderTask, stepTaskOrder, toggleShopGroup, setWorkSt, removeWork, addPlace, removePlace, runUndo } = await import('./actions');
+  const b = S.backend!;
+  addPerson('阿哲');
+  await flush();
+  const id = S.vault.people.find(p => p.name === '阿哲')!.id;
+  expect(await b.readFile(`people/${id}.md`)).toContain('阿哲');
+
+  removePerson(id);
+  await flush();
+  expect(S.vault.people.find(p => p.id === id)).toBeUndefined();
+  expect(await b.readFile(`people/${id}.md`)).toBeNull();
+
+  runUndo();
+  await flush();
+  expect(S.vault.people.find(p => p.id === id)?.name).toBe('阿哲');
+  expect(await b.readFile(`people/${id}.md`)).toContain('阿哲');
+
+  // Task section promotion/demotion & reordering + undo
+  S.today = day;
+  addTask(day, 'first', '写周报');
+  addTask(day, 'first', '改样式');
+  const [a, c] = S.vault.days[day].first.map(t => t.id);
+  stepTaskOrder(c, -1);
+  expect(S.vault.days[day].first.map(t => t.id)).toEqual([c, a]);
+  moveTaskSec(c, 'second');
+  expect(S.vault.days[day].second.map(t => t.id)).toEqual([c]);
+  reorderTask(c, a, 'after');
+  expect(S.vault.days[day].first.map(t => t.id)).toEqual([a, c]);
+
+  // Grouped shopping toggle + undo
+  addTask(day, 'second', '买洗衣液 ¥39');
+  addTask('2026-12-14', 'second', '买洗衣液 ¥39');
+  const shopIds = [S.vault.days[day].second.at(-1)!.id, S.vault.days['2026-12-14'].second.at(-1)!.id];
+  toggleShopGroup(shopIds, 2);
+  expect(S.vault.days[day].second.at(-1)!.st).toBe(2);
+  expect(S.vault.days['2026-12-14'].second.at(-1)!.st).toBe(2);
+  runUndo();
+  expect(S.vault.days[day].second.at(-1)!.st).toBe(0);
+  expect(S.vault.days['2026-12-14'].second.at(-1)!.st).toBe(0);
+
+  // Works & places CRUD + undo
+  setWorkSt('沙丘', 1, 'film');
+  expect(S.vault.works.find(w => w.title === '沙丘')?.st).toBe(1);
+  removeWork('沙丘');
+  expect(S.vault.works.find(w => w.title === '沙丘')).toBeUndefined();
+  runUndo();
+  expect(S.vault.works.find(w => w.title === '沙丘')?.st).toBe(1);
+
+  addPlace('景山公园');
+  expect(S.vault.places.find(p => p.name === '景山公园')?.st).toBe(0);
+  removePlace('景山公园');
+  expect(S.vault.places.find(p => p.name === '景山公园')).toBeUndefined();
+  runUndo();
+  expect(S.vault.places.find(p => p.name === '景山公园')?.st).toBe(0);
+});

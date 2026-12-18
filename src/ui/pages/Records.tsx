@@ -1,15 +1,16 @@
 import { dayLines } from '../../core/derive';
 import { toast } from '../toast';
-import { addDays } from '../../core/dates';
-import { useState } from 'react';
+import { addDays, fmtShort } from '../../core/dates';
+import { useEffect, useState } from 'react';
 import { categories, states, type Category, type Entry, type Phase } from '../../core/records';
-import { remember, useRecords } from '../../app/records';
+import { originalEntry, remember, useRecords } from '../../app/records';
 import { useEngine } from '../../app/entities';
 import type { EngineStatus } from '../../core/guess';
 import { go } from '../../app/actions';
-import { S, L } from '../../app/store';
+import { S, L, useApp } from '../../app/store';
 import { Head } from './Today';
-import { Icon } from '../bits';
+import { SelectField } from '../SelectPop';
+import { cx, Icon } from '../bits';
 import type { IconName } from '../icons';
 
 const kinds = Object.keys(categories) as Category[];
@@ -72,11 +73,12 @@ export function Footnotes({ date }: { date: string }) {
   return (
     <nav className="footnotes" aria-label={L('当天记录', 'Daily records')}>
       {shown.slice(0, 3).map((row) => (
-        <button key={row.id} onClick={() => openRecords(row)} data-tip={label(row.kind) + ' / ' + phase(row.phase)}>
+        <button key={row.id} type="button" onClick={() => openRecords(row)} data-tip={label(row.kind) + ' / ' + phase(row.phase)}>
           <Mark row={row} />
         </button>
       ))}
       <button
+        type="button"
         className="all-notes"
         aria-label={L('查看当天记录', 'Show daily records')}
         onClick={() => {
@@ -102,9 +104,18 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
     kind === row.kind &&
     ['person', 'project', 'place', 'work', 'organization', 'music', 'game'].includes(kind) &&
     name.trim() !== row.name;
+  const kindOptions = kinds.map((k) => ({ value: k, label: label(k), icon: icons[k] }));
+  const phaseOptions = (Object.keys(states) as Phase[]).map((p) => ({ value: p, label: phase(p) }));
   return (
     <form
       className="rec-form"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
@@ -119,25 +130,13 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
         if (!canAlias || !alias || row.phase !== status || row.detail !== detail.trim())
           edits[row.id] = { name: name.trim(), kind, phase: status, detail: detail.trim(), via: 'personal' };
         remember({ ...memory, edits, aliases });
-        toast({ type: 'ok', title: L('已更新记录', 'Record updated'), life: 1800 });
+        toast({ type: 'ok', icon: 'check-circle', title: L('已更新记录', 'Record updated'), life: 2200 });
         close();
       }}
     >
       <input aria-label={L('名称', 'Name')} value={name} onChange={(e) => setName(e.target.value)} required />
-      <select aria-label={L('类别', 'Category')} value={kind} onChange={(e) => setKind(e.target.value as Category)}>
-        {kinds.map((k) => (
-          <option key={k} value={k}>
-            {label(k)}
-          </option>
-        ))}
-      </select>
-      <select aria-label={L('状态', 'State')} value={status} onChange={(e) => setStatus(e.target.value as Phase)}>
-        {(Object.keys(states) as Phase[]).map((p) => (
-          <option key={p} value={p}>
-            {phase(p)}
-          </option>
-        ))}
-      </select>
+      <SelectField ariaLabel={L('类别', 'Category')} value={kind} options={kindOptions} onChange={setKind} />
+      <SelectField ariaLabel={L('状态', 'State')} value={status} options={phaseOptions} onChange={setStatus} />
       <input
         aria-label={L('详情', 'Detail')}
         placeholder={L('详情', 'Detail')}
@@ -145,24 +144,35 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
         onChange={(e) => setDetail(e.target.value)}
       />
       {canAlias && (
-        <label>
-          <input type="checkbox" checked={alias} onChange={(e) => setAlias(e.target.checked)} />
-          {L('同时合并同类别的同名记录', 'Merge this name across this category')}
-        </label>
+        <div className="rec-scope">
+          <button type="button" aria-pressed={alias} className={cx('rec-toggle', alias && 'is-on')} onClick={() => setAlias(!alias)}>
+            <Icon n={alias ? 'check' : 'add'} />
+            {L('同时合并同类别的同名记录', 'Merge this name across this category')}
+          </button>
+        </div>
       )}
       <div className="rec-actions">
-        <button className="rec-primary">{L('保存', 'Save')}</button>
-        <button type="button" onClick={close}>
+        <button type="submit" className="btn primary">{L('保存', 'Save')}</button>
+        <button type="button" className="btn ghost" onClick={close}>
           {L('取消', 'Cancel')}
         </button>
         <button
           type="button"
+          className="btn ghost danger rec-ignore"
           onClick={() => {
+            const prev = memory;
             remember({ ...memory, edits: { ...memory.edits, [row.id]: null } });
-            toast({ title: L('已忽略这条记录', 'Record hidden'), life: 2000 });
+            toast({
+              type: 'info',
+              icon: 'undo',
+              title: L('已忽略这条记录', 'Record hidden'),
+              action: { label: L('撤销', 'Undo'), fn: () => remember(prev) },
+              life: 3600,
+            });
             close();
           }}
         >
+          <Icon n="trash" />
           {L('忽略这条', 'Ignore this record')}
         </button>
       </div>
@@ -171,13 +181,21 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
 }
 
 export function RecordsPage() {
+  const s = useApp();
   const { rows, memory } = useRecords();
   const engine = useEngine();
-  const [filter, setFilter] = useState(S.ui.recordFilter ?? {});
+  const [filter, setFilter] = useState(() => S.ui.recordFilter ?? {});
   const [q, search] = useState(''),
     [edit, setEdit] = useState(''),
     [limit, setLimit] = useState(40);
   const [week, setWeek] = useState(false);
+  useEffect(() => {
+    if (s.ui.recordFilter) {
+      setFilter(s.ui.recordFilter);
+      S.ui.recordFilter = undefined;
+    }
+  }, [s.ui.nav, s.ui.recordFilter]);
+  useEffect(() => () => { S.ui.recordFilter = undefined; }, []);
   const since = addDays(S.today, -6);
   const selected = rows.filter(
     (r) =>
@@ -190,6 +208,7 @@ export function RecordsPage() {
   const counts = new Map<Category, number>();
   for (const r of rows) if (!week || (r.date >= since && r.date <= S.today)) counts.set(r.kind, (counts.get(r.kind) ?? 0) + 1);
   const reset = (next: typeof filter = {}) => {
+    S.ui.recordFilter = undefined;
     setFilter(next);
     setEdit('');
     search('');
@@ -209,93 +228,136 @@ export function RecordsPage() {
               ))
         }
         right={
-          <input
-            className="rec-query"
-            type="search"
-            value={q}
-            placeholder={L('搜索记录', 'Search records')}
-            onChange={(e) => search(e.target.value)}
-          />
+          <div className="rec-search">
+            <Icon n="search" />
+            <input
+              className="rec-query"
+              type="search"
+              aria-label={L('搜索记录', 'Search records')}
+              value={q}
+              placeholder={L('搜索记录', 'Search records')}
+              onChange={(e) => search(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && q) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  search('');
+                }
+              }}
+            />
+            {q && <button type="button" className="rec-clear" aria-label={L('清空搜索', 'Clear search')} onClick={() => search('')}><Icon n="close" /></button>}
+          </div>
         }
       />
       <div className="records">
         <div className="rec-filters">
-          <button aria-pressed={week} onClick={() => { setWeek(!week); reset(); }}>
+          <button type="button" aria-pressed={week} onClick={() => { setWeek(!week); reset(); }}>
             {L('近七天', 'Past week')}
           </button>
-          <button aria-pressed={!week && !filter.kind && !filter.date} onClick={() => { setWeek(false); reset(); }}>
+          <button type="button" aria-pressed={!week && !filter.kind && !filter.date && !filter.name} onClick={() => { setWeek(false); reset(); }}>
             {L('全部', 'All')}
           </button>
+          {filter.name && (
+            <button type="button" className="rec-chip" aria-label={L(`清除筛选 ${filter.name}`, `Clear filter ${filter.name}`)} onClick={() => reset(filter.kind ? { kind: filter.kind } : {})}>
+              {filter.name}<Icon n="close" />
+            </button>
+          )}
+          {filter.date && (
+            <button type="button" className="rec-chip" aria-label={L(`清除日期 ${filter.date}`, `Clear date ${filter.date}`)} onClick={() => reset({})}>
+              {filter.date}<Icon n="close" />
+            </button>
+          )}
           {kinds
             .filter((k) => counts.has(k))
             .map((k) => (
-              <button key={k} aria-pressed={filter.kind === k} onClick={() => reset({ kind: k })}>
+              <button key={k} type="button" aria-pressed={filter.kind === k && !filter.name} onClick={() => reset({ kind: k })}>
                 {label(k)} <small>{counts.get(k)}</small>
               </button>
             ))}
         </div>
         <details className="rec-settings">
-          <summary>{L('整理偏好', 'Preferences')}</summary>
+          <summary><Icon n="settings" />{L('整理偏好', 'Preferences')}</summary>
           <p>{engineText(engine)}</p>
-          <div>
-            {kinds.map((k) => (
-              <label key={k}>
-                <input
-                  type="checkbox"
-                  checked={!memory.muted.includes(k)}
-                  onChange={(e) =>
+          <div className="rec-toggles">
+            {kinds.map((k) => {
+              const on = !memory.muted.includes(k);
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={on}
+                  className={cx('rec-toggle', on && 'is-on')}
+                  onClick={() =>
                     remember({
                       ...memory,
-                      muted: e.target.checked ? memory.muted.filter((x) => x !== k) : [...memory.muted, k],
+                      muted: on ? [...memory.muted, k] : memory.muted.filter((x) => x !== k),
                     })
                   }
-                />
-                {label(k)}
-              </label>
-            ))}
+                >
+                  <Icon n={on ? 'check' : 'close'} />
+                  {label(k)}
+                </button>
+              );
+            })}
           </div>
-          {memory.aliases.map((a, i) => (
-            <button key={i} onClick={() => remember({ ...memory, aliases: memory.aliases.filter((x) => x !== a) })}>
-              {a.from} → {a.to} {L('解除合并', 'Unmerge')}
-            </button>
-          ))}
-          {Object.entries(memory.edits).map(([id, edit]) => (
-            <button
-              key={id}
-              onClick={() => {
-                const edits = { ...memory.edits };
-                delete edits[id];
-                remember({ ...memory, edits });
-              }}
-            >
-              {id.slice(0, 10)} / {label(id.split(':')[3] as Category)} / {edit?.name ?? L('已忽略', 'Hidden')}{' '}
-              {L('恢复', 'Restore')}
-            </button>
-          ))}
+          {(memory.aliases.length > 0 || Object.keys(memory.edits).length > 0) && (
+            <div className="rec-mem-group">
+              {memory.aliases.map((a, i) => (
+                <button key={i} type="button" className="rec-mem-chip" onClick={() => remember({ ...memory, aliases: memory.aliases.filter((x) => x !== a) })}>
+                  {a.from} → {a.to} · {L('解除合并', 'Unmerge')}<Icon n="close" />
+                </button>
+              ))}
+              {Object.entries(memory.edits).map(([id, ed]) => {
+                const orig = originalEntry(id);
+                const dateLabel = fmtShort(orig?.date ?? id.slice(0, 10));
+                const rawKind = (ed?.kind ?? orig?.kind ?? id.split(':')[3]) as Category;
+                const kindLabel = categories[rawKind] ? label(rawKind) : '';
+                const summary = ed === null
+                  ? (orig ? `${orig.name}（${dateLabel} · ${kindLabel} · ${L('已忽略', 'Hidden')}）` : `${dateLabel} · ${kindLabel} · ${L('已忽略', 'Hidden')}`)
+                  : (orig && ed.name && orig.name !== ed.name
+                    ? `${orig.name} → ${ed.name}（${dateLabel}）`
+                    : `${ed.name ?? orig?.name ?? ''}（${dateLabel} · ${kindLabel}）`);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className="rec-mem-chip"
+                    onClick={() => {
+                      const edits = { ...memory.edits };
+                      delete edits[id];
+                      remember({ ...memory, edits });
+                    }}
+                  >
+                    {summary} · {L('恢复', 'Restore')}<Icon n="undo" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </details>
-        {!selected.length && <p>{L('没有匹配的记录', 'No matching records')}</p>}
+        {!selected.length && <p className="pj-empty">{L('没有匹配的记录', 'No matching records')}</p>}
         {selected.slice(0, limit).map((row, i) => {
           const first = selected[i - 1]?.date !== row.date;
           return (
             <div key={row.id} className={'rec-row' + (first ? ' first-day' : '')}>
-              {first ? <button className="rec-day" onClick={() => go('today', { day: row.date })}>
+              {first ? <button type="button" className="rec-day" onClick={() => go('today', { day: row.date })}>
                 {row.date}
               </button> : <span />}
               <div>
                 <div className="rec-main">
-                  <button className="rec-item" onClick={() => reset({ kind: row.kind, name: row.name })}>
+                  <button type="button" className="rec-item" onClick={() => reset({ kind: row.kind, name: row.name })}>
                     <Mark row={row} />
                   </button>
                   <small>
                     {label(row.kind)}
                     {row.phase !== 'mentioned' && row.phase !== 'happened' && ' / ' + phase(row.phase)}
                   </small>
-                  <button className="rec-edit" onClick={() => setEdit(edit === row.id ? '' : row.id)}>
+                  <button type="button" className="rec-edit" aria-expanded={edit === row.id} onClick={() => setEdit(edit === row.id ? '' : row.id)}>
                     {L('纠正', 'Edit')}
                   </button>
                 </div>
                 {(first || selected[i - 1]?.text !== row.text) && (
-                  <button className="rec-source" onClick={() => go('today', { day: row.date })}>
+                  <button type="button" className="rec-source" onClick={() => go('today', { day: row.date })}>
                     {row.text}
                   </button>
                 )}
@@ -305,9 +367,11 @@ export function RecordsPage() {
           );
         })}
         {selected.length > limit && (
-          <button className="rec-more" onClick={() => setLimit(limit + 40)}>
-            {L('显示更多', 'Show more')}
-          </button>
+          <div className="rec-more-wrap">
+            <button type="button" className="btn ghost" onClick={() => setLimit(limit + 40)}>
+              {L('显示更多', 'Show more')}
+            </button>
+          </div>
         )}
       </div>
     </>

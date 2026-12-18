@@ -9,7 +9,7 @@ import { S, L } from '../app/store';
 import { addPerson } from '../app/actions';
 import { Avatar, cx, vars, Icon } from './bits';
 import { toast } from './toast';
-import { $ } from './fx';
+import { $, reduced } from './fx';
 
 export interface MItem { id?: string; create?: string }
 export interface Anchor { left: number; top: number; bottom: number }
@@ -62,12 +62,23 @@ export interface MentionCtl {
 }
 
 export function useMention(): [MentionCtl, (view: EditorView | null) => ReactNode] {
-  const [open, setOpen] = useState<Open | null>(null);
+  const [shown, setShown] = useState<(Open & { out?: boolean }) | null>(null);
   const cur = useRef<Open | null>(null);
   const dismissed = useRef(-1);
+  const outT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(outT.current), []);
   const set = (o: Open | null) => {
+    clearTimeout(outT.current);
+    const prev = cur.current;
     cur.current = o;
-    setOpen(o);
+    if (o) {
+      setShown(o);
+    } else if (prev && !reduced()) {
+      setShown({ ...prev, out: true });
+      outT.current = setTimeout(() => setShown(null), 180);
+    } else {
+      setShown(null);
+    }
   };
   const ctl = useMemo<MentionCtl>(() => ({
     update(view) {
@@ -109,14 +120,14 @@ export function useMention(): [MentionCtl, (view: EditorView | null) => ReactNod
     },
   }), []);
   const render = (view: EditorView | null) => {
-    if (!open || !view) return null;
-    const items = mentionItems(open.q);
-    return <MentionPop at={open.at} i={open.i} items={items} onPick={x => { const o = cur.current; set(null); if (o) pickPerson(view, o.from, o.to, x); }} />;
+    if (!shown || !view) return null;
+    const items = mentionItems(shown.q);
+    return <MentionPop at={shown.at} i={shown.i} out={shown.out} items={items} onPick={x => { const o = cur.current; set(null); if (o) pickPerson(view, o.from, o.to, x); }} />;
   };
   return [ctl, render];
 }
 
-function MentionPop({ at, i, items, onPick }: { at: Anchor; i: number; items: MItem[]; onPick: (x: MItem) => void }) {
+function MentionPop({ at, i, out, items, onPick }: { at: Anchor; i: number; out?: boolean; items: MItem[]; onPick: (x: MItem) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   useEffect(() => {
@@ -137,15 +148,15 @@ function MentionPop({ at, i, items, onPick }: { at: Anchor; i: number; items: MI
   const win = $('#win');
   if (!win) return null;
   return createPortal(
-    <div ref={ref} className={cx('pop mention', live && 'live')} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}>
+    <div ref={ref} className={cx('pop mention', live && 'live', out && 'out')} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}>
       {items.length ? items.map((x, j) => {
         const p = x.id ? S.vault.people.find(pp => pp.id === x.id) : undefined;
         return p ? (
-          <button key={p.id} className={cx('opt', j === i && 'is-on')} style={vars({ '--i': j })} onClick={() => onPick(x)}>
+          <button key={p.id} type="button" className={cx('opt', j === i && 'is-on')} style={vars({ '--i': j })} onClick={() => onPick(x)}>
             <Avatar p={p} size="lg" /><b>{p.name}</b><small>{p.org || p.aliases.join(' · ')}</small>
           </button>
         ) : (
-          <button key="new" className={cx('opt new', j === i && 'is-on')} style={vars({ '--i': j })} onClick={() => onPick(x)}>
+          <button key="new" type="button" className={cx('opt new', j === i && 'is-on')} style={vars({ '--i': j })} onClick={() => onPick(x)}>
             <span className="plus-av"><Icon n="user-add" /></span><b>{L(`新建「${x.create}」`, `New “${x.create}”`)}</b>
           </button>
         );

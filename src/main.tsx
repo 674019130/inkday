@@ -1,3 +1,4 @@
+import {Privacy,Rhythm} from './ui/DeskTools';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
@@ -28,7 +29,7 @@ function Root() {
 }
 
 pageMotion();
-createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><Rhythm /><Privacy><Root /></Privacy></StrictMode>);
 watchToday();
 void start();
 void fitToWindow();

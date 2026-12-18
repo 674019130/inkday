@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import type { Person } from '../../core/model';
 import { fmtShort } from '../../core/dates';
 import { S, L, emit, useApp } from '../../app/store';
-import { addPerson, go, setAvatar, updatePerson } from '../../app/actions';
+import { addPerson, go, removePerson, setAvatar, updatePerson } from '../../app/actions';
 import { Avatar, cx, Icon } from '../bits';
 import { Line } from '../Tok';
 import { Say } from '../Say';
@@ -40,24 +40,33 @@ const fit = (el: HTMLTextAreaElement) => {
 
 function Kv({ p, f, label }: { p: Person; f: Field; label: string }) {
   const [edit, setEdit] = useState<number | null | false>(false);
+  const cancelling = useRef(false);
   const raw = listy(f) ? (p[f] as string[]).join(L('、', ', ')) : ((p[f] as string | undefined) ?? '');
   const save = (v: string) => {
     setEdit(false);
     const val = listy(f) ? v.split(/[、,，]\s*/).map(x => x.trim()).filter(Boolean) : v.trim() || undefined;
     if (f === 'birthday' && typeof val === 'string' && !/^\d{2}-\d{2}$/.test(val)) { shake($(`.pp-kv [data-f="${f}"]`)); return; }
-    updatePerson(p.id, { [f]: val } as Partial<Person>);
+    const same = listy(f) ? (val as string[]).join('\0') === (p[f] as string[]).join('\0') : val === p[f];
+    if (!same) updatePerson(p.id, { [f]: val } as Partial<Person>);
   };
   return (
     <>
       <dt>{label}</dt>
-      <dd data-f={f} onClick={e => { if (edit === false) setEdit(raw ? offsetAt(e.currentTarget, e.clientX, e.clientY) : 0); }} className={cx(!raw && 'ph', edit !== false && 'is-editing')}>
+      <dd data-f={f} tabIndex={edit === false ? 0 : undefined} role={edit === false ? 'button' : undefined}
+        onClick={e => { if (edit === false) setEdit(raw ? offsetAt(e.currentTarget, e.clientX, e.clientY) : 0); }}
+        onKeyDown={e => { if (edit === false && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setEdit(raw.length); } }}
+        className={cx(!raw && 'ph', edit !== false && 'is-editing')}>
         {edit !== false ? (
           <input ref={placeCaret(edit)} defaultValue={raw} placeholder={f === 'birthday' ? 'MM-DD' : '—'} spellCheck={false} autoComplete="off"
             onKeyDown={e => {
               if (e.nativeEvent.isComposing) return;
-              if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); }
+              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelling.current = true; setEdit(false); return; }
+              if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); }
             }}
-            onBlur={e => save(e.currentTarget.value)} />
+            onBlur={e => {
+              if (cancelling.current) { cancelling.current = false; return; }
+              save(e.currentTarget.value);
+            }} />
         ) : raw || '—'}
       </dd>
     </>
@@ -65,10 +74,21 @@ function Kv({ p, f, label }: { p: Person; f: Field; label: string }) {
 }
 
 function Detail({ p }: { p: Person }) {
-  const ms = timeline(S.vault,p,useRecords().rows);
+  const ms = timeline(S.vault, p, useRecords().rows);
   const [over, setOver] = useState(false);
+  const [nameEdit, setNameEdit] = useState<number | null | false>(false);
   const [noteEdit, setNoteEdit] = useState<number | null | false>(false);
+  const nameCancel = useRef(false);
+  const noteCancel = useRef(false);
   const file = useRef<HTMLInputElement>(null);
+  const saveName = (raw: string) => {
+    setNameEdit(false);
+    const next = raw.trim();
+    if (!next || next === p.name) return;
+    if (S.vault.people.some(x => x.id !== p.id && x.name.toLowerCase() === next.toLowerCase())) { shake($('.pp-head-row')); return; }
+    const aliases = ms.length && !p.aliases.includes(p.name) ? [...p.aliases, p.name] : p.aliases;
+    updatePerson(p.id, { name: next, aliases });
+  };
   return (
     <section className="pp-detail" data-enter="" data-pid={p.id}>
       <label className={cx('pp-av', over && 'over')} data-tip={L('拖入或点击更换头像', 'Drop or click to change the photo')}
@@ -78,19 +98,48 @@ function Detail({ p }: { p: Person }) {
         <span className="pp-av-hint"><Icon n="image" /></span>
         <input ref={file} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void setAvatar(p.id, f); }} />
       </label>
-      <h2 className="pp-name">{p.name}</h2>
+      <div className="pp-head-row">
+        {nameEdit !== false ? (
+          <input className="pp-name-ed" ref={placeCaret(nameEdit)} defaultValue={p.name} spellCheck={false} autoComplete="off"
+            onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); nameCancel.current = true; setNameEdit(false); return; }
+              if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); }
+            }}
+            onBlur={e => {
+              if (nameCancel.current) { nameCancel.current = false; return; }
+              saveName(e.currentTarget.value);
+            }} />
+        ) : (
+          <>
+            <h2 className="pp-name" tabIndex={0} role="button" data-tip={L('点按改名', 'Click to rename')}
+              onClick={e => setNameEdit(offsetAt(e.currentTarget, e.clientX, e.clientY))}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setNameEdit(p.name.length); } }}>{p.name}</h2>
+            <button type="button" className="pp-del" aria-label={L(`删除 ${p.name}`, `Delete ${p.name}`)} data-tip={L('删除联系人', 'Delete contact')} onClick={() => removePerson(p.id)}>
+              <Icon n="trash" />
+            </button>
+          </>
+        )}
+      </div>
       <Say k={'person:' + p.id} />
       {noteEdit !== false ? (
         <textarea className="pp-note-ed" defaultValue={p.note} rows={1} placeholder={L('写点关于 TA 的…', 'A note about them…')} spellCheck={false}
           ref={el => { if (el) { fit(el); placeCaret(noteEdit)(el); } }}
           onInput={e => fit(e.currentTarget)}
-          onBlur={e => { setNoteEdit(false); if (e.currentTarget.value.trim() !== p.note) updatePerson(p.id, { note: e.currentTarget.value.trim() }); }}
+          onBlur={e => {
+            if (noteCancel.current) { noteCancel.current = false; return; }
+            setNoteEdit(false);
+            if (e.currentTarget.value.trim() !== p.note) updatePerson(p.id, { note: e.currentTarget.value.trim() });
+          }}
           onKeyDown={e => {
             if (e.nativeEvent.isComposing) return;
-            if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); }
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); noteCancel.current = true; setNoteEdit(false); return; }
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); }
           }} />
       ) : (
-        <p className={cx('pp-note', !p.note && 'ph')} onClick={e => setNoteEdit(p.note ? offsetAt(e.currentTarget, e.clientX, e.clientY) : 0)}>{p.note || L('写点关于 TA 的…', 'A note about them…')}</p>
+        <p className={cx('pp-note', !p.note && 'ph')} tabIndex={0} role="button"
+          onClick={e => setNoteEdit(p.note ? offsetAt(e.currentTarget, e.clientX, e.clientY) : 0)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setNoteEdit(p.note.length); } }}>{p.note || L('写点关于 TA 的…', 'A note about them…')}</p>
       )}
       <dl className="pp-kv">
         <Kv p={p} f="aliases" label={L('也叫', 'Also')} />
@@ -100,7 +149,13 @@ function Detail({ p }: { p: Person }) {
       </dl>
       <h3 className="sec-label">{L(`提到 ${p.name}`, `Mentions of ${p.name}`)}<span className="sec-count num">{ms.length}</span></h3>
       <ul className="pp-ms" id="pp-ms">
-        {ms.map((m, i) => <li key={i} onClick={e => { if (!(e.target as HTMLElement).closest('a')) go('today', { day: m.date }); }}><span className="num">{fmtShort(m.date)}</span><span className="pp-mtx"><Line text={m.text} date={m.date} /></span></li>)}
+        {ms.map((m, i) => (
+          <li key={i} tabIndex={0} role="button"
+            onClick={e => { if (!(e.target as HTMLElement).closest('a, [role="button"]:not(li)')) go('today', { day: m.date }); }}
+            onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go('today', { day: m.date }); } }}>
+            <span className="num">{fmtShort(m.date)}</span><span className="pp-mtx"><Line text={m.text} date={m.date} /></span>
+          </li>
+        ))}
         {!ms.length && <li className="pp-empty">{L(`在日记里写 @${p.name}，就会出现在这里`, `Write @${p.name} in a day and it shows up here`)}</li>}
       </ul>
     </section>
@@ -110,13 +165,25 @@ function Detail({ p }: { p: Person }) {
 export function PeoplePage() {
   const s = useApp();
   const [adding, setAdding] = useState(false);
+  const closingRef = useRef(false);
   const people = s.vault.people;
-  const {rows}=useRecords();
+  const { rows } = useRecords();
   const cur = people.find(p => p.id === s.ui.person) ?? people[0];
   const pick = (id: string) => { if (s.ui.person === id) return; s.ui.person = id; emit(); restart($('.pp-detail'), 'swap', 400); };
+  const commitNew = (raw: string, li?: HTMLElement | null) => {
+    const n = raw.trim();
+    if (!n) { if (li) shake(li); return false; }
+    const ex = people.find(p => p.name.toLowerCase() === n.toLowerCase());
+    if (ex) { if (li) shake(li); pick(ex.id); setAdding(false); return true; }
+    const p = addPerson(n);
+    setAdding(false);
+    s.ui.person = p.id;
+    emit();
+    return true;
+  };
   return (
     <>
-      <Head title={L('联系人', 'People')} sub={L(`${people.length} 人`, `${people.length} people`)} right={<button className="btn ghost" onClick={() => setAdding(true)}><Icon n="user-add" />{L('新建', 'New')}</button>} />
+      <Head title={L('联系人', 'People')} sub={L(`${people.length} 人`, `${people.length} people`)} right={<button type="button" className="btn ghost" onClick={() => setAdding(true)}><Icon n="user-add" />{L('新建', 'New')}</button>} />
       <div className="people">
         <ul className="pp-list" data-enter="">
           {adding && (
@@ -126,26 +193,31 @@ export function PeoplePage() {
                 onKeyDown={e => {
                   if (e.nativeEvent.isComposing) return;
                   const li = e.currentTarget.closest('li') as HTMLElement;
-                  if (e.key === 'Escape') { e.stopPropagation(); collapseOut(li, () => setAdding(false)); }
+                  if (e.key === 'Escape') {
+                    e.preventDefault(); e.stopPropagation();
+                    closingRef.current = true;
+                    e.currentTarget.value = '';
+                    collapseOut(li, () => { closingRef.current = false; setAdding(false); });
+                  }
                   if (e.key === 'Enter') {
-                    const n = e.currentTarget.value.trim();
-                    if (!n) { shake(li); return; }
-                    const ex = people.find(p => p.name === n);
-                    if (ex) { shake(li); pick(ex.id); return; }
-                    const p = addPerson(n);
-                    setAdding(false);
-                    s.ui.person = p.id;
-                    emit();
+                    e.preventDefault();
+                    commitNew(e.currentTarget.value, li);
                   }
                 }}
-                onBlur={e => { if (!e.currentTarget.value.trim()) setAdding(false); }} />
+                onBlur={e => {
+                  if (closingRef.current) return;
+                  if (e.currentTarget.value.trim()) commitNew(e.currentTarget.value);
+                  else setAdding(false);
+                }} />
             </li>
           )}
           {people.map(p => (
-            <li key={p.id} className={cx('pp-row', p === cur && 'is-on')} data-pid={p.id} onClick={() => pick(p.id)}>
+            <li key={p.id} tabIndex={0} role="button" aria-current={p === cur ? 'true' : undefined} className={cx('pp-row', p === cur && 'is-on')} data-pid={p.id}
+              onClick={() => pick(p.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(p.id); } }}>
               <Avatar p={p} size="xl" />
               <span className="pp-tx"><b>{p.name}</b><small>{p.org || p.tags.join(' · ') || '—'}</small></span>
-              <span className="num pp-n">{timeline(S.vault,p,rows).length || ''}</span>
+              <span className="num pp-n">{timeline(S.vault, p, rows).length || ''}</span>
             </li>
           ))}
         </ul>

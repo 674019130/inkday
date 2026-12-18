@@ -115,7 +115,7 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) -> std::io::Result<()> {
         let kind = entry.file_type()?;
         if kind.is_dir() {
             let hidden = name.starts_with('.') && !(dir == root && name == ".inkday");
-            if hidden || name == "node_modules" {
+            if hidden || name == "node_modules" || (dir == root && name == "attachments") {
                 continue;
             }
             walk(root, &entry.path(), out)?;
@@ -176,4 +176,21 @@ pub fn write_atomic(root: &Path, rel: &str, bytes: &[u8], writes: &WriteLog) -> 
         return Err(format!("Cannot write {rel}: {e}"));
     }
     Ok(())
+}
+
+pub fn remove_file(root: &Path, rel: &str, writes: &WriteLog) -> Result<(), String> {
+    let path = resolve(root, rel)?;
+    if !path.exists() {
+        return Ok(());
+    }
+    ensure_inside(root, &path, rel)?;
+    if path.is_dir() {
+        return Err(format!("Cannot remove folder {rel}"));
+    }
+    writes.record_removed(path.clone());
+    match fs::remove_file(&path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("Cannot remove {rel}: {e}")),
+    }
 }

@@ -151,6 +151,7 @@ export function createMemoryBackend(seed: Record<string, string>, opts: MemoryOp
     readFile: async rel => files.get(rel) ?? null,
     writeFile: async (rel, content) => void files.set(rel, content),
     writeBinary: async (rel, bytes) => void bins.set(rel, bytes),
+    removeFile: async (rel) => { files.delete(rel); bins.delete(rel); },
     // Bundled demo avatars are served from public/demo/avatars/.
     fileUrl: rel => (bins.has(rel) ? dataUrl(rel, bins.get(rel)!) : `${base}demo/${rel.replace(/^people\//, '')}`),
     onChange(cb) {

@@ -160,17 +160,19 @@ export function itemView(node: PMNode, view: EditorView, getPos: () => number | 
   let st = node.attrs.checked as number | null;
   if (st == null) return { dom: li, contentDOM: li, update: next => next.type === node.type && next.attrs.checked == null };
 
-  const paint = () => {
-    li.className = `n-task st-${st}`;
-    li.style.setProperty('--p', st === 1 ? '0.5' : '0');
-  };
   const box = document.createElement('button');
   box.type = 'button';
   box.className = 'box';
   box.contentEditable = 'false';
-  box.setAttribute('aria-label', L('完成', 'Done'));
-  box.setAttribute('data-tip', L('完成 · ⌥ 点按标为进行中', 'Done · ⌥-click for in progress'));
   box.innerHTML = BOX;
+  const paint = () => {
+    li.className = `n-task st-${st}`;
+    li.style.setProperty('--p', st === 1 ? '0.5' : '0');
+    const lbl = st === 2 ? L('重新打开', 'Reopen') : st === 1 ? L('标为完成', 'Mark done') : L('完成', 'Done');
+    box.setAttribute('aria-label', lbl);
+    box.setAttribute('aria-pressed', st === 2 ? 'true' : st === 1 ? 'mixed' : 'false');
+    box.setAttribute('data-tip', st === 2 ? lbl : L('完成 · ⌥ 点按标为进行中', 'Done · ⌥-click for in progress'));
+  };
   box.addEventListener('mousedown', e => e.preventDefault());
   box.addEventListener('click', e => {
     e.preventDefault();
@@ -179,7 +181,7 @@ export function itemView(node: PMNode, view: EditorView, getPos: () => number | 
     const cur = pos == null ? null : view.state.doc.nodeAt(pos);
     if (pos == null || !cur) return;
     const next = e.altKey ? 1 : cur.attrs.checked === 2 ? 0 : 2;
-    box.classList.toggle('pop', next === 2);
+    box.classList.toggle('bursting', next === 2);
     view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...cur.attrs, checked: next }));
   });
   const body = document.createElement('div');

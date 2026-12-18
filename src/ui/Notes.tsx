@@ -1,3 +1,4 @@
+import {attach,linkView} from './editor/attachment';
 /* 随记 is one Markdown document per day. You select, copy and paste across lines the way you
    would in any editor; headings, lists, quotes and math render in place, and Inkday's words
    (@people, #tags, 《works》) are coloured without ever leaving the text. ⌘-click follows them. */
@@ -41,6 +42,21 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
     const v = new EditorView(el, {
       state: EditorState.create({ doc, plugins: plugins(date) }),
       attributes: { class: 'n-doc', spellcheck: 'false', 'aria-label': L('随记', 'Notes') },
+      markViews: {link:linkView},
+      handlePaste(view,e){
+        const files=Array.from(e.clipboardData?.files??[]);
+        if(!files.length)return false;
+        void attach(view,files);
+        return true;
+      },
+      handleDrop(view,e){
+        const files=Array.from(e.dataTransfer?.files??[]);
+        if(!files.length)return false;
+        const at=view.posAtCoords({left:e.clientX,top:e.clientY});
+        if(at)view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(at.pos))));
+        void attach(view,files);
+        return true;
+      },
       nodeViews: { list_item: itemView },
       /* Plain text pasted in is read as Markdown, so lists and quotes from elsewhere keep their shape. */
       clipboardTextParser(text) {
@@ -129,6 +145,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
   };
 
   return (
+    <>
     <div
       ref={host}
       className={cx('notes-ed', empty && 'is-empty')}
@@ -150,5 +167,11 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
         toEnd();
       }}
     />
+    <label className="attach-pick">{L('添加附件','Attach files')}<input type="file" multiple onChange={e=>{
+      const files=Array.from(e.target.files??[]);
+      if(files.length&&view.current)void attach(view.current,files);
+      e.target.value='';
+    }}/></label>
+    </>
   );
 }

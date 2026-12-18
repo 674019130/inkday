@@ -156,6 +156,18 @@ impl Lex {
             }
             s.put(out, regular(l, r, "person", "kin"));
         }
+        // A reporting verb provides evidence for unregistered romanized names.
+        for m in re!(r"(?i)(?:zhou|zhang|zheng|zhao|wang|huang|chen|yang|liu|li|xu|wu|sun|hu|lin|he|gao|luo|ma|guo|feng|zhu|xie|tang|song|deng|han|cao|peng|xiao|dong|shen|yuan|jiang|qin|cai|du|ye|wei|su|lu) ?(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:ang|eng|ong|ing|ian|iao|uan|iang|uang|iong|ai|ei|ao|ou|an|en|in|un|ua|uo|ia|ie|iu|ui|ue|[aeiouv])){1,2}")
+            .find_iter(s.t)
+        {
+            let (l, r) = s.pos(m);
+            if s.boundary(l, r)
+                && !self.blocked(m.as_str())
+                && re!(r"^\s*(?:提出|反馈|建议|提到|指出)").is_match(s.right(r))
+            {
+                s.put(out, regular(l, r, "person", "pinyin"));
+            }
+        }
         let latin = re!("[A-Za-z][A-Za-z0-9]*")
             .find_iter(s.t)
             .map(|m| s.pos(m))

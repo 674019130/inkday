@@ -60,7 +60,7 @@ export function Welcome() {
                 {S.settings.lang === 'zh' ? facts.map(f => <span key={f.kind + f.name}>
                   <Icon n={f.kind === 'work' ? 'book' : f.kind === 'exercise' ? 'walk' : 'wallet'} />
                   {f.name} {f.detail}
-                </span>) : other ? <span>Book Kafka on the Shore</span> : <><span>Run 5 km</span><span>Dinner $12</span></>}
+                </span>) : other ? <span><Icon n="book" />Kafka on the Shore</span> : <><span><Icon n="walk" />Run 5 km</span><span><Icon n="wallet" />Dinner $12</span></>}
               </div>
             </>}
           </div>
@@ -76,6 +76,7 @@ export function Welcome() {
           </div>
           {error && <p role="alert">{error}</p>}
         </main>
+        <div className="toasts" id="toasts" aria-live="polite" />
       </div>
     </div>
   );

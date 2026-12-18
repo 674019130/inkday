@@ -1,5 +1,5 @@
 /* Renders one line of markdown as words: people, tags, works and projects read as part of the sentence. */
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { WorkKind } from '../core/model';
 import { mergeImplicit, tokenize, type Tok } from '../core/inline';
 import { personGuesses } from '../core/guess';
@@ -10,6 +10,7 @@ import { Avatar, cx, vars, Icon } from './bits';
 import { openUrl } from './open';
 import type { IconName } from './icons';
 import { Math as TeX } from './math';
+import { reduced } from './fx';
 
 export const KINDS: Record<WorkKind | 'place', { h: number; icon: IconName }> = {
   book: { h: 70, icon: 'book' },
@@ -20,11 +21,15 @@ export const KINDS: Record<WorkKind | 'place', { h: number; icon: IconName }> = 
 };
 
 const stop = (fn: () => void) => (e: { stopPropagation(): void }) => { e.stopPropagation(); fn(); };
+const keyAct = (fn: () => void) => (e: KeyboardEvent) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); fn(); }
+};
 
 export function Who({ names }: { names: string[] }) {
   const shown = names.map(n => personOf(n)?.name ?? n);
+  const act = () => openPerson(names[0]);
   return (
-    <a className={'tok who' + (names.length > 1 ? ' duo' : '')} onClick={stop(() => openPerson(names[0]))}>
+    <a className={'tok who' + (names.length > 1 ? ' duo' : '')} role="button" tabIndex={0} onClick={stop(act)} onKeyDown={keyAct(act)}>
       {names.map((n, i) => <Avatar key={i} name={n} />)}
       {shown.join(L('、', ', '))}
     </a>
@@ -34,8 +39,9 @@ export function Who({ names }: { names: string[] }) {
 export function Proj({ id }: { id: string }) {
   const p = projOf(id);
   if (!p) return <>{id}</>;
+  const act = () => go('project', { proj: p.id });
   return (
-    <a className="tok proj" style={vars({ '--h': p.h })} onClick={stop(() => go('project', { proj: p.id }))}>
+    <a className="tok proj" role="button" tabIndex={0} style={vars({ '--h': p.h })} onClick={stop(act)} onKeyDown={keyAct(act)}>
       <b className="pj">{[...p.name][0]}</b>{p.name}
     </a>
   );
@@ -45,7 +51,7 @@ export function Work({ v, kind }: { v: string; kind: WorkKind | 'place' }) {
   const k = KINDS[kind];
   const open = () => { if (kind !== 'place') S.ui.workKind = kind; jumpList(kind === 'place' ? 'l-place' : 'l-works'); };
   return (
-    <a className="tok work" data-kind={kind} style={vars({ '--h': k.h })} onClick={stop(open)}>
+    <a className="tok work" role="button" tabIndex={0} data-kind={kind} style={vars({ '--h': k.h })} onClick={stop(open)} onKeyDown={keyAct(open)}>
       {kind === 'place' || kind === 'game' ? <><Icon n={k.icon} solid />{v}</> : <><span className="qm">《</span>{v}<span className="qm">》</span></>}
     </a>
   );
@@ -55,28 +61,40 @@ export function Work({ v, kind }: { v: string; kind: WorkKind | 'place' }) {
     `@name`) or ignored (added to `.inkday/ignored.md`). */
 function Guess({ t, task }: { t: Extract<Tok, { t: 'guess' }>; task: string }) {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const host = useRef<HTMLSpanElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const close = () => {
+    if (!open || closing) return;
+    if (reduced()) { setOpen(false); return; }
+    setClosing(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { setClosing(false); setOpen(false); }, 120);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (!open) return;
-    const away = (e: Event) => { if (!host.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const away = (e: Event) => { if (!host.current?.contains(e.target as Node)) close(); };
+    const esc = (e: KeyboardEvent | globalThis.KeyboardEvent) => { if (e.key === 'Escape') close(); };
     document.addEventListener('pointerdown', away, true);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', esc); };
-  }, [open]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, closing]);
   const known = personOf(t.v);
+  const toggle = () => { if (open) close(); else { clearTimeout(timer.current); setClosing(false); setOpen(true); } };
   return (
     <span ref={host} className={cx('tok guess', open && 'open')}>
       <span role="button" tabIndex={0} aria-expanded={open} aria-label={L(`${t.v}，可能是人名`, `${t.v}, possibly a person`)}
         data-tip={open ? undefined : L('像是人名', 'Looks like a person')}
-        onClick={stop(() => setOpen(!open))}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOpen(!open); } }}>{t.v}</span>
+        onClick={stop(toggle)}
+        onKeyDown={keyAct(toggle)}>{t.v}</span>
       {open && (
-        <span className="pop guess-pop" role="menu" onClick={e => e.stopPropagation()}>
-          <button className="opt" role="menuitem" autoFocus onClick={() => { setOpen(false); confirmGuess(task, t.at, t.v); }}>
+        <span className={cx('pop guess-pop', closing && 'out')} role="menu" onClick={e => e.stopPropagation()}>
+          <button type="button" className="opt" role="menuitem" autoFocus onClick={() => { setOpen(false); setClosing(false); confirmGuess(task, t.at, t.v); }}>
             {known ? <Avatar name={known.id} /> : <Icon n="user-check" />}<b>{L(`标为人物 @${t.v}`, `Mark as @${t.v}`)}</b>
           </button>
-          <button className="opt" role="menuitem" onClick={() => { setOpen(false); ignoreGuess(t.v); }}>
+          <button type="button" className="opt" role="menuitem" onClick={() => { setOpen(false); setClosing(false); ignoreGuess(t.v); }}>
             <Icon n="question" /><b>{L('不是人名，不再提示', 'Not a person, stop suggesting')}</b>
           </button>
         </span>
@@ -89,18 +107,25 @@ function one(t: Tok, i: number, hotTime: boolean, math: boolean, task?: string):
   switch (t.t) {
     case 'guess': return task ? <Guess key={i} t={t} task={task} /> : <Fragment key={i}>{t.v}</Fragment>;
     case 'text': return <Fragment key={i}>{t.v}</Fragment>;
-    case 'tag': return <a key={i} className="tok tag" style={vars({ '--h': tagHue(t.v) })} onClick={stop(() => jumpList('l-tags'))}><b>#</b>{t.v}</a>;
+    case 'tag': {
+      const act = () => jumpList('tag:' + t.v);
+      return <a key={i} className="tok tag" role="button" tabIndex={0} style={vars({ '--h': tagHue(t.v) })} onClick={stop(act)} onKeyDown={keyAct(act)}><b>#</b>{t.v}</a>;
+    }
     case 'proj': return <Proj key={i} id={t.id} />;
     case 'work': return <Work key={i} v={t.v} kind={t.kind} />;
     case 'place': return <Work key={i} v={t.v} kind="place" />;
     case 'time': return <span key={i} className={'tok time' + (hotTime ? ' hot' : '')}><Icon n="time" />{t.v}</span>;
-    case 'date': return <span key={i} className="tok date" onClick={t.key ? stop(() => go('today', { day: t.key! })) : undefined}><Icon n="calendar" />{t.v}</span>;
+    case 'date': {
+      const act = t.key ? () => go('today', { day: t.key! }) : undefined;
+      return <span key={i} className={cx('tok date', act && 'is-link')} role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined} onClick={act ? stop(act) : undefined} onKeyDown={act ? keyAct(act) : undefined}><Icon n="calendar" />{t.v}</span>;
+    }
     case 'money': return <span key={i} className="tok money">{t.v}</span>;
     case 'carry': return <span key={i} className="tok carry" data-tip={L(`从 ${t.v} 带过来`, `Carried over from ${t.v}`)}><Icon n="enter" />{t.v}</span>;
     case 'url':
     case 'link': {
       const gh = /github\.com/.test(t.href);
-      return <a key={i} className="tok link" data-tip={t.href} onClick={stop(() => openUrl(t.href))}><Icon n={gh ? 'github' : 'link'} solid={gh} />{t.t === 'url' ? t.v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : t.v}</a>;
+      const act = () => void openUrl(t.href);
+      return <a key={i} className="tok link" role="button" tabIndex={0} data-tip={t.href} onClick={stop(act)} onKeyDown={keyAct(act)}><Icon n={gh ? 'github' : 'link'} solid={gh} />{t.t === 'url' ? t.v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : t.v}</a>;
     }
     case 'math': return math ? <TeX key={i} src={t.v} /> : <Fragment key={i}>${t.v}$</Fragment>;
     case 'bold': return <strong key={i}>{t.v}</strong>;

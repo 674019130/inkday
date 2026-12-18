@@ -51,14 +51,22 @@ export function Rain({ amount }: { amount: number }) {
         ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(d.x, d.y); ctx.stroke();
       }
     };
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    let still = mq.matches;
     const loop = (t: number) => {
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
       last = t;
       draw(t, dt);
-      raf = on && amt.current > 0.001 ? requestAnimationFrame(loop) : 0;
+      raf = on && !still && amt.current > 0.001 ? requestAnimationFrame(loop) : 0;
     };
-    const wake = () => { if (!raf && on && !still) { last = 0; raf = requestAnimationFrame(loop); } };
+    const wake = () => { if (!raf && on && !still && amt.current > 0.001) { last = 0; raf = requestAnimationFrame(loop); } };
+    const onMotion = () => {
+      still = mq.matches;
+      if (still) { cancelAnimationFrame(raf); raf = 0; draw(0, 0); }
+      else wake();
+      wakeRef.current = still ? () => draw(0, 0) : wake;
+    };
+    mq.addEventListener('change', onMotion);
     size();
     if (still) draw(0, 0); else wake();
     const ro = new ResizeObserver(() => { size(); if (still) draw(0, 0); });
@@ -68,7 +76,7 @@ export function Rain({ amount }: { amount: number }) {
     const vis = () => { on = !document.hidden; wake(); };
     document.addEventListener('visibilitychange', vis);
     wakeRef.current = still ? () => draw(0, 0) : wake;
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); wakeRef.current = undefined; document.removeEventListener('visibilitychange', vis); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); wakeRef.current = undefined; document.removeEventListener('visibilitychange', vis); mq.removeEventListener('change', onMotion); };
   }, []);
   return <canvas ref={ref} className="rain" aria-hidden />;
 }

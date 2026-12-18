@@ -4,7 +4,7 @@ import type { Entry } from '../core/records';
 /* One-sentence summaries. Glue words stay light; only the facts are dark, and every fact can be pressed.
    At most three facts so the sentence never runs past two lines. */
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { allTasks, heatStats, nextBirthday, projData, shopItems } from '../core/derive';
+import { activeTasks, heatStats, nextBirthday, openShopGroups, projData, shopItems } from '../core/derive';
 import { addDays, fmtMonthDay, fmtWeekday } from '../core/dates';
 import { tokenize } from '../core/inline';
 import { S, L, personOf } from '../app/store';
@@ -26,7 +26,13 @@ function Num({ v, k }: { v: number; k: string }) {
 }
 
 function Sv({ children, on, cheer, tip }: { children: ReactNode; on: () => void; cheer?: boolean; tip?: string }) {
-  return <a className={cx('sv', cheer && 'cheer')} data-tip={tip} onClick={e => { e.stopPropagation(); on(); }}>{children}</a>;
+  return (
+    <a className={cx('sv', cheer && 'cheer')} role="button" tabIndex={0} data-tip={tip}
+      onClick={e => { e.stopPropagation(); on(); }}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); on(); } }}>
+      {children}
+    </a>
+  );
 }
 
 const toSel = (sel: string) => () => {
@@ -44,7 +50,7 @@ interface Said { shape: string; facts: ReactNode[] }
 function sayDay(k: string): Said | null {
   const d = S.vault.days[k];
   if (!d) return null;
-  const all = allTasks(d);
+  const all = activeTasks(d);
   if (!all.length) return null;
   const go1 = toSel('.tasks.first');
   const facts: ReactNode[] = [];
@@ -61,14 +67,16 @@ function sayDay(k: string): Said | null {
     const ppl = [...new Set([...all.map(t => t.text), d.notes].flatMap(s => tokenize(s, lex()).flatMap(t => (t.t === 'who' && t.id ? [t.id] : [])))) ];
     if (ppl.length) facts.push(<>{L('写到了 ', 'with ')}{whoList(ppl.slice(0, 3))}</>);
   } else {
-    const F = d.first, fd = F.filter(t => t.st === 2).length, fi = F.filter(t => t.st === 1).length;
+    const F = d.first.filter(t => !t.forwarded), fd = F.filter(t => t.st === 2).length, fi = F.filter(t => t.st === 1).length;
     shape = 'zero';
     if (F.length) {
       shape = fd === F.length ? 'all' : fd ? 'some' : fi ? 'doing' : 'zero';
       facts.push(
         F.length === 1 ? <Sv on={go1} cheer={fd === 1}>{fd ? L('最重要的事完成了', 'Your top priority is done') : fi ? L('最重要的事正在进行中', 'Your top priority is underway') : L('专注这一件事', 'Focus on one thing')}</Sv>
         : fd === F.length ? <>{L('最重要的 ', 'the ')}<Num v={F.length} k="fl" />{L(' 件，', ' that matter most are ')}<Sv on={go1} cheer>{L('都做完了', 'all done')}</Sv></>
-        : fd ? <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', '')}</Sv>{L('做完了 ', '')}<Sv on={go1}><Num v={fd} k="fd" />{L(' 件', ' done')}</Sv>{L('', ' of the ones that matter most')}</>
+        : fd ? (S.settings.lang === 'en'
+          ? <><Sv on={go1}><Num v={fd} k="fd" /></Sv>{' of the '}<Sv on={go1}><Num v={F.length} k="fl" /></Sv>{' that matter most done'}</>
+          : <>{'最重要的 '}<Sv on={go1}><Num v={F.length} k="fl" />{' 件'}</Sv>{'做完了 '}<Sv on={go1}><Num v={fd} k="fd" />{' 件'}</Sv></>)
         : fi ? <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', ' important things, ')}</Sv>{L('，', '')}<Sv on={go1}><Num v={fi} k="fi" />{L(' 件', ' under way')}</Sv>{L('正在做', '')}</>
         : <>{L('最重要的 ', '')}<Sv on={go1}><Num v={F.length} k="fl" />{L(' 件', ' important things')}</Sv>{L('都还在等你', ' are waiting')}</>,
       );
@@ -81,7 +89,7 @@ function sayDay(k: string): Said | null {
       const bare = toks.filter(x => !['time', 'date', 'money', 'carry', 'tag', 'url', 'link'].includes(x.t));
       facts.push(<><Sv on={() => { setFocus(ev.id); ping($(`#page [data-id="${ev.id}"]`)); }}><Icon n="time" />{(tm as { v: string }).v}</Sv> {renderBare(bare)}</>);
     }
-    const shop = shopItems(S.vault).filter(x => x.st !== 2).length;
+    const shop = openShopGroups(shopItems(S.vault)).length;
     if (shop) { shape += '+shop'; facts.push(<>{L('还有 ', '')}<Sv on={() => jumpList('l-shop')}><Num v={shop} k="shop" />{L(' 件', ' to buy')}</Sv>{L('要买', '')}</>); }
   }
   return { shape, facts };

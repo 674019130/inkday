@@ -25,17 +25,30 @@ export const sagAt = (t: number, g = gust(t)) => -g * 7 * (0.75 + 0.25 * Math.si
 export function useWind(sky: RefObject<HTMLElement | null>, line: RefObject<SVGPathElement | null>, scene: string) {
   useEffect(() => {
     const el = sky.current, path = line.current;
-    if (!el || !path || el.closest('[data-still]') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !path || el.closest('[data-still]')) return;
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
     let raf = 0;
+    const rest = () => {
+      path.setAttribute('d', wirePath(0));
+      el.style.setProperty('--dv', '0');
+      el.querySelectorAll<HTMLElement>('.charm').forEach(c => c.style.setProperty('--sway', '0'));
+    };
     const frame = (now: number) => {
-      // wall-clock time keeps the motion continuous when the page is rebuilt for another day
+      if (mq.matches) { raf = 0; rest(); return; }
       const t = now / 1000, g = gust(t), sag = sagAt(t, g);
       path.setAttribute('d', wirePath(sag));
       el.style.setProperty('--dv', (sag / 2.3).toFixed(3));
       el.querySelectorAll<HTMLElement>('.charm').forEach((c, i) => c.style.setProperty('--sway', swayAt(t, i, g).toFixed(2)));
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    const onMotion = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (mq.matches) rest();
+      else raf = requestAnimationFrame(frame);
+    };
+    mq.addEventListener('change', onMotion);
+    if (!mq.matches) raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); mq.removeEventListener('change', onMotion); };
   }, [sky, line, scene]);
 }
