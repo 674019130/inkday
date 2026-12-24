@@ -56,6 +56,7 @@ function Preview({ items, day, set }: { items: OrganizedItem[]; day: string; set
                   <button
                     type="button"
                     className="org-main"
+                    data-i={i}
                     data-tip={L('换个分区', 'Move to another group')}
                     onClick={() => set(items.map((x, k) => (k === i ? { ...x, bucket: NEXT[x.bucket] } : x)))}
                   >
@@ -130,9 +131,7 @@ export function OrganizeBox({ day, variant, onDone, onClose }: { day: string; va
         shake(area.current);
         return;
       }
-      adopt(list, day);
-      reset();
-      onClose?.();
+      adopt(list, day, () => { reset(); onClose?.(); });
       if (variant === 'sheet') {
         await flush();
         onDone?.();

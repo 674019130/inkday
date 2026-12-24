@@ -111,6 +111,10 @@
   .stream:not([data-wait]) .sticker { animation: st-stick 320ms var(--ease-emph) backwards; animation-delay: calc(var(--k, 0) * 36ms); }
 }
 
+/* Copies of words on their way to somewhere else on the page (ui/move.ts). */
+.fly { position: fixed; inset: 0; z-index: 34; pointer-events: none; contain: layout style; }
+.fly > span { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
   .org-row { animation: none; }
   .st-w, .st-it, .stream .sticker { transition: none; }

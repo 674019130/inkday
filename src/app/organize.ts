@@ -13,7 +13,8 @@ import { appendNotes, arrange, place } from '../core/organizePlace';
 import { pickOf, type IconPick } from '../core/iconsCatalog';
 import type { Task } from '../core/model';
 import { toast } from '../ui/toast';
-import { $, afterPaint } from '../ui/fx';
+import { $, $$, afterPaint } from '../ui/fx';
+import { landed, travel, type Job } from '../ui/move';
 
 let seq = 0;
 
@@ -32,11 +33,13 @@ export async function organize(text: string, viewDay: string): Promise<OrganizeR
   return { ...done, items: arrange(done.items, S.vault, viewDay) };
 }
 
-/** Writes the accepted items. One undo step takes every day back to how it was. */
-export function adopt(items: OrganizedItem[], viewDay: string): number {
+/** Writes the accepted items. One undo step takes every day back to how it was. `close` puts the preview away, in the same
+    redraw that writes them out. */
+export function adopt(items: OrganizedItem[], viewDay: string, close?: () => void): number {
   const rows = place(items, viewDay, () => crypto.randomUUID());
-  if (!rows.length) return 0;
-  const added: Array<[Task[], Task]> = [];
+  if (!rows.length) { close?.(); return 0; }
+  const added: Array<[Task[], Task]> = [], jobs: Job[] = [];
+  const lines = typeof document === 'undefined' ? [] : $$('.org-main');
   const notesBefore = new Map<string, string>();
   const dates = [...new Set(rows.map((r) => r.date))];
   const fresh = dates.filter((date) => !S.vault.days[date]);
@@ -47,11 +50,13 @@ export function adopt(items: OrganizedItem[], viewDay: string): number {
       notesBefore.set(date, d.notes);
       d.notes = appendNotes(d.notes, notes);
     }
-    for (const r of rows) {
+    for (const [i, r] of rows.entries()) {
       if (r.kind !== 'task' || r.date !== date) continue;
       const t: Task = { ...newTask(r.text), subs: r.subs.map((s) => newTask(s)), ...(r.plan ? { plan: r.plan } : {}) };
       d[r.sec].push(t);
       added.push([d[r.sec], t]);
+      const line = lines.find((e) => e.dataset.i === String(i));
+      if (line) jobs.push({ from: line, to: t.id, day: date });
     }
     const tasks = rows.filter((r) => r.kind === 'task' && r.date === date);
     const head = tasks[0] ? plainOf(tasks[0].text) : '';
@@ -65,8 +70,8 @@ export function adopt(items: OrganizedItem[], viewDay: string): number {
           : L(`随记 ${date.slice(5)}`, `Notes ${date.slice(5)}`),
     );
   }
-  emit();
-  afterPaint(() => added.forEach(([, t]) => $(`#page [data-id="${t.id}"]`)?.classList.add('born')));
+  const up = travel(jobs, () => { close?.(); emit(); });
+  afterPaint(() => added.forEach(([, t]) => !up.has(t.id) && $(`#page [data-id="${t.id}"]`)?.classList.add('born')));
   undoable(L('整理', 'Sort'), () => {
     for (const [list, t] of added.reverse()) {
       const i = list.indexOf(t);
@@ -106,7 +111,7 @@ function ask() {
   const texts = [...wanted].slice(0, MAX_TEXTS);
   texts.forEach((t) => wanted.delete(t));
   if (!texts.length) return;
-  void classify(texts).then(() => {
+  void classify(texts).then(landed).then(() => {
     emit();
     ask();
   });

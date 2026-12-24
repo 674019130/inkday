@@ -66,6 +66,30 @@ export function flip(sel: string, mutate: () => void) {
   });
 }
 
+/** Readies a fading copy of a line that is about to go, shown where it stood once it has. `but` is left out of it. */
+export function fading(el: HTMLElement) {
+  const parent = el.parentElement!, ghost = el.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute('data-id');
+  ghost.querySelectorAll('[data-id]').forEach(n => n.removeAttribute('data-id'));
+  ghost.setAttribute('aria-hidden', 'true');
+  const prev = parent.style.position, plain = getComputedStyle(parent).position === 'static';
+  if (plain) parent.style.position = 'relative';
+  ghost.style.cssText = `position:absolute;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;margin:0;pointer-events:none;z-index:2;`;
+  parent.style.position = prev;
+  return (but?: string) => {
+    if (but) $$(but, ghost).forEach(n => { n.style.visibility = 'hidden'; });
+    if (plain) parent.style.position = 'relative';
+    parent.append(ghost);
+    ghost.animate(
+      [{ opacity: 1, scale: 1, translate: '0 0' }, { opacity: 0, scale: 0.97, translate: '0 -4px' }],
+      { duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+    ).onfinish = () => {
+      ghost.remove();
+      if (!parent.querySelector(':scope > [aria-hidden="true"]')) parent.style.position = prev;
+    };
+  };
+}
+
 /** Synchronous removal/move with an in-place fading ghost and FLIP glide for remaining siblings. */
 export function leaveTask(id: string, mutate: () => void) {
   if (typeof document === 'undefined' || reduced()) { mutate(); return; }
@@ -73,21 +97,7 @@ export function leaveTask(id: string, mutate: () => void) {
   const parent = el?.parentElement;
   if (!el || !parent) { mutate(); return; }
   const before = new Map($$('#page [data-id]').map(e => [e.dataset.id, e.getBoundingClientRect()]));
-  const prevPos = parent.style.position;
-  if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-  const ghost = el.cloneNode(true) as HTMLElement;
-  ghost.removeAttribute('data-id');
-  ghost.querySelectorAll('[data-id]').forEach(n => n.removeAttribute('data-id'));
-  ghost.setAttribute('aria-hidden', 'true');
-  ghost.style.cssText = `position:absolute;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;margin:0;pointer-events:none;z-index:2;`;
-  parent.append(ghost);
-  ghost.animate(
-    [{ opacity: 1, scale: 1, translate: '0 0' }, { opacity: 0, scale: 0.97, translate: '0 -4px' }],
-    { duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
-  ).onfinish = () => {
-    ghost.remove();
-    if (!parent.querySelector('[aria-hidden="true"]')) parent.style.position = prevPos;
-  };
+  fading(el)();
   flushSync(mutate);
   afterPaint(() => {
     $$('#page [data-id]').forEach(e => {

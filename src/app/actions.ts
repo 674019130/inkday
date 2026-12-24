@@ -17,11 +17,12 @@ import type { PastedTask } from '../core/paste';
 import { plainText } from '../core/inline';
 import { heatStats, lexicon } from '../core/derive';
 import { looseMentions } from '../core/people';
-import { S, emit, L, locate, MARK, personOf, type View } from './store';
+import { S, asList, emit, L, locate, MARK, personOf, type View } from './store';
 import { scheduleSync } from './sync';
 import { toast } from '../ui/toast';
 import { $, $$, afterPaint, flip, growIn, leaveTask, ping, reduced, restart, shake } from '../ui/fx';
 import { pop, ready, streak } from '../ui/cheer';
+import { cellOf, travel } from '../ui/move';
 const emitLeave = (id: string) => {
   if (typeof document === 'undefined') { emit(); return; }
   leaveTask(id, emit);
@@ -147,10 +148,12 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
     }
   };
   const glad = st === 2 && !opts.fromUndo, onBoard = S.ui.view === 'board';
+  // a day that has passed is told as what got done and what did not, so there it changes places too
+  const moves = !f.parent && (onBoard || (S.ui.view === 'today' && S.ui.day < S.today && !asList()));
   const answer = ready(id, glad);
   // drawn at once, so the answer starts in the same frame as the change
-  const draw = () => flushSync(() => { commit(); emit(); });
-  if (onBoard) flip('.board', draw); else draw();
+  if (moves) travel([{ from: id }], () => { commit(); emit(); });
+  else flushSync(() => { commit(); emit(); });
   const plain = plainOf(t);
   const verb = verbOf(st);
   record(dayPath(f.date), id, `${verb}「${plain}」`);
@@ -162,7 +165,7 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
     const whole = here && (allFirst || [...first, ...day.second].every(x => x.forwarded || x.st === 2));
     const force = (f.sec === 'first' ? 2 : 1) + run;
     // a card is still on its way to the other column; a parent answers for its last sub-task, just after it
-    answer({ force: f.parent ? 0 : force, after: onBoard ? 360 : 0, whole: whole && !f.parent });
+    answer({ force: f.parent ? 0 : force, after: moves ? 360 : 0, whole: whole && !f.parent });
     if (parentJustFinished && f.parent) ready(f.parent.id, true)({ force, after: 160, whole });
   } else answer();
   if (glad && (allFirst || f.date !== S.ui.day)) afterPaint(() => lightDay(f.date));
@@ -347,12 +350,7 @@ export function moveTaskSec(id: string, targetSec?: SecKey) {
     toList.push(t);
     S.ui.focus = t.id;
   };
-  if (typeof document !== 'undefined' && S.ui.view === 'today') {
-    flip('#page', () => { flushSync(() => { run(); emit(); }); });
-  } else {
-    run();
-    emit();
-  }
+  travel([{ from: id }], () => { run(); emit(); });
   const label = toSec === 'first' ? L('设为重点', 'Make priority') : L('移到次要', 'Move to secondary');
   record(dayPath(date), id + ':sec', `${label}「${plainOf(t)}」`);
   undoable(label, () => {
@@ -360,7 +358,7 @@ export function moveTaskSec(id: string, targetSec?: SecKey) {
     if (i >= 0) toList.splice(i, 1);
     fromList.splice(Math.min(fromIdx, fromList.length), 0, t);
     S.ui.focus = t.id;
-    emit();
+    travel([{ from: id }], emit);
     touch(dayPath(date));
   });
 }
@@ -386,19 +384,17 @@ export function reorderTask(dragId: string, targetId: string, pos: 'before' | 'a
     toList.splice(insertAt, 0, t);
     S.ui.focus = t.id;
   };
-  if (typeof document !== 'undefined' && S.ui.view === 'today') {
-    flip('#page', () => { flushSync(() => { run(); emit(); }); });
-  } else {
-    run();
-    emit();
-  }
+  if (fromList !== toList) travel([{ from: dragId }], () => { run(); emit(); });
+  else if (typeof document !== 'undefined' && S.ui.view === 'today') flip('#page', () => { flushSync(() => { run(); emit(); }); });
+  else { run(); emit(); }
   record(dayPath(date), dragId + ':ord', L(`调整「${plainOf(t)}」顺序`, `Reordered “${plainOf(t)}”`));
   undoable(L('排序', 'Reorder'), () => {
     const i = toList.indexOf(t);
     if (i >= 0) toList.splice(i, 1);
     fromList.splice(Math.min(fromIdx, fromList.length), 0, t);
     S.ui.focus = t.id;
-    emit();
+    if (fromList !== toList) travel([{ from: dragId }], emit);
+    else emit();
     touch(dayPath(date));
   });
 }
@@ -441,15 +437,14 @@ export function stepTaskOrder(id: string, dir: -1 | 1) {
       d.second.unshift(f.task);
       S.ui.focus = id;
     };
-    if (typeof document !== 'undefined' && S.ui.view === 'today') flip('#page', () => { flushSync(() => { run(); emit(); }); });
-    else { run(); emit(); }
+    travel([{ from: id }], () => { run(); emit(); });
     record(dayPath(f.date), id + ':sec', L(`移到次要「${plainOf(f.task)}」`, `Moved “${plainOf(f.task)}” to secondary`));
     undoable(L('移到次要', 'Move to secondary'), () => {
       const k = d.second.indexOf(f.task);
       if (k >= 0) d.second.splice(k, 1);
       d.first.splice(Math.min(fromIdx, d.first.length), 0, f.task);
       S.ui.focus = id;
-      emit();
+      travel([{ from: id }], emit);
       touch(dayPath(f.date));
     });
   } else if (typeof document !== 'undefined') {
@@ -468,12 +463,14 @@ export function moveToDay(id: string, nk: string) {
   const idx = list.indexOf(t);
   if (date === nk || t.forwarded) return;
   const plain = plainOf(t);
-  list.splice(idx, 1);
-  if (S.ui.focus === id) S.ui.focus = null;
   const previous = t.plan;
-  postpone(t,date,nk);
-  ensureDay(nk)[sec].unshift(t);
-  emitLeave(id);
+  travel([{ from: id, day: nk }], () => {
+    list.splice(idx, 1);
+    if (S.ui.focus === id) S.ui.focus = null;
+    postpone(t,date,nk);
+    ensureDay(nk)[sec].unshift(t);
+    emit();
+  });
   record(dayPath(date), id, L(`移动「${plain}」`, `Moved “${plain}”`));
   touch(dayPath(nk));
   undoable(L('移动', 'Move'), () => {
@@ -482,9 +479,10 @@ export function moveToDay(id: string, nk: string) {
     const i = nl.indexOf(t);
     if (i >= 0) nl.splice(i, 1);
     list.splice(Math.min(idx, list.length), 0, t);
-    emit();
+    const cell = typeof document !== 'undefined' && S.ui.view === 'today' && S.ui.day === date ? cellOf(nk) : null;
+    const back = travel(cell ? [{ from: cell, to: id }] : [{ from: id }], emit);
     touch(dayPath(date)); touch(dayPath(nk));
-    afterPaint(() => growIn(id));
+    if (!back.has(id) && S.ui.view === 'today') afterPaint(() => growIn(id));
   });
   toast({ type: 'info', icon: 'forward', title: L(`移到${fmtMonthDay(nk, 'zh')}`, `Moved to ${fmtMonthDay(nk, 'en')}`), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
@@ -502,16 +500,16 @@ export function carryOver(date: string, id: string) {
   const copy = forward(t, date);
   postpone(copy,k,date);
   list.push(copy);
-  emit();
+  const up = travel([{ from: id, to: copy.id }], emit);
   touch(dayPath(k));
   record(dayPath(date), copy.id, L('带过来', 'Carried over'));
-  afterPaint(() => $(`#page [data-id="${copy.id}"]`)?.classList.add('born'));
+  if (!up.has(copy.id)) afterPaint(() => $(`#page [data-id="${copy.id}"]`)?.classList.add('born'));
   undoable(L('带过来', 'Carry over'), () => {
     const i = list.indexOf(copy);
     if (i < 0) return;
     list.splice(i, 1);
     delete t.forwarded;
-    emit();
+    travel([{ from: copy.id, to: id }], emit);
     touch(dayPath(k));
     touch(dayPath(date));
   });

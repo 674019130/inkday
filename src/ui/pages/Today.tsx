@@ -398,7 +398,7 @@ function BacklogItem({ today, item, at }: { today: string; item: ReturnType<type
   const shownSt = completing ? 2 : t.st;
   const prog = t.subs.length ? t.subs.filter(s => s.st === 2).length / t.subs.length : shownSt === 1 ? 0.5 : 0;
   return (
-    <li ref={rowRef} className={cx('backlog-row', `st-${shownSt}`, completing && 'is-completing')} style={vars({ '--p': prog, '--k': Math.min(at, LAST_IN) })}>
+    <li ref={rowRef} data-task={t.id} className={cx('backlog-row', `st-${shownSt}`, completing && 'is-completing')} style={vars({ '--p': prog, '--k': Math.min(at, LAST_IN) })}>
       <Box
         st={shownSt}
         onToggle={alt => {
