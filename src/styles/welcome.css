@@ -7,11 +7,11 @@
 .window.welcome { display: block; position: relative; overflow: hidden auto; isolation: isolate; }
 .wl-drag { position: absolute; inset: 0 0 auto; height: calc(52px / var(--z)); -webkit-app-region: drag; }
 .wl-sky { --sky-h: clamp(290px, 58vh, 620px); position: absolute; inset: 0 0 auto; height: var(--sky-h); z-index: -1; mask-image: linear-gradient(black 48%, transparent 97%); }
-.wl-sky i { position: absolute; inset: 0; background: url(../assets/sky/rain-0.jpg) 0 0 / 114% auto; transition: opacity 1400ms cubic-bezier(0.4, 0, 0.2, 1); }
-.wl-sky .clear { background-image: url(../assets/sky/rain-clear-0.jpg); opacity: 0; }
+.wl-sky i { position: absolute; inset: 0; background: url(../assets/sky/storm-0.jpg) 0 0 / 172% auto; transition: opacity 1400ms cubic-bezier(0.4, 0, 0.2, 1); }
+.wl-sky .clear { background-image: url(../assets/sky/sea-0.jpg); background-size: 114% auto; opacity: 0; }
 .is-clear .wl-sky .clear { opacity: 1; }
-[data-theme="dark"] .wl-sky i { background-image: url(../assets/sky/rain-2.jpg); }
-[data-theme="dark"] .wl-sky .clear { background-image: url(../assets/sky/rain-clear-2.jpg); }
+[data-theme="dark"] .wl-sky i { background-image: url(../assets/sky/storm-2.jpg); }
+[data-theme="dark"] .wl-sky .clear { background-image: url(../assets/sky/sea-2.jpg); }
 
 .wl-hang { --thread: clamp(28px, 9vh, 96px); position: absolute; inset: 0 0 auto; margin: 0 auto; width: 160px; z-index: -1; color: #22303e; }
 .wl-hang .doll { --doll: #fdfeff; --face: #33404a; width: clamp(104px, 19vh, 160px); height: auto; filter: drop-shadow(0 6px 12px rgb(24 40 60 / 0.28)); }

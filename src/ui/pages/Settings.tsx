@@ -23,8 +23,8 @@ export function SettingsPage() {
     : engine.state === 'error' ? L('识别暂时用不了', 'Not available right now') : undefined;
   const { remote } = s.sync, place = placeOf(remote ?? '');
   const themes: Theme[] = ['sky', 'system', 'light', 'dark'];
-  const pals: Pal[] = ['base', 'summer', 'rain', 'storm'];
-  const palName = (p: Pal) => ({ base: L('默认', 'Plain'), summer: L('盛夏', 'Midsummer'), rain: L('雨后', 'After rain'), storm: L('风暴', 'Storm') })[p];
+  const pals: Pal[] = ['base', 'summer', 'storm'];
+  const palName = (p: Pal) => ({ base: L('默认', 'Plain'), summer: L('盛夏', 'Midsummer'), storm: L('风暴', 'Storm') })[p];
   const change = async () => {
     const { switchVault } = await import('../../main-boot');
     await switchVault();

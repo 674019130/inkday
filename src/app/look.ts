@@ -4,7 +4,7 @@ import { outside, turns, type Outside } from '../core/daylight';
 import { S, saveSettings, type Pal, type Theme } from './store';
 
 /** How long before sunset it is already dusk under each sky, in minutes. */
-const EARLY: Record<Pal, number> = { storm: 100, rain: 70, summer: 35, base: 0 };
+const EARLY: Record<Pal, number> = { storm: 100, summer: 35, base: 0 };
 
 /** The clock on the wall. `?at=17:40` holds it still, for looking at one moment of the day. */
 export function clock(): Date {

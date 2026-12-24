@@ -36,13 +36,6 @@ describe('the view', () => {
     expect(outlookOf(day([], tasks(2, 0)), 'storm', 1).lit).toEqual([1, 0]);
   });
 
-  it('clears after rain when everything is done; a storm does not', () => {
-    expect(outlookOf(day(tasks(2, 2)), 'rain', 0).clear).toBe(true);
-    expect(outlookOf(day(tasks(2, 0)), 'rain', 0).clear).toBe(false);
-    expect(outlookOf(day(tasks(2, 2)), 'storm', 0).clear).toBe(false);
-    expect(outlookOf(undefined, 'rain', 0).clear).toBe(false);
-  });
-
   it('finds the two moments a time of day lies between', () => {
     expect(momentOf(0)).toEqual([0, 0]);
     expect(momentOf(0.4)).toEqual([1, 0]);
@@ -53,14 +46,14 @@ describe('the view', () => {
   });
 
   it('has a different name for every different picture', () => {
-    const o = outlookOf(day(tasks(2, 0)), 'rain', 0.5);
+    const o = outlookOf(day(tasks(2, 0)), 'storm', 0.5);
     expect(keyOf(o)).toBe(keyOf({ ...o }));
-    expect(new Set([keyOf(o), keyOf({ ...o, night: 0.51 }), keyOf({ ...o, lit: [1, 0.35] }), keyOf({ ...o, pal: 'storm' }), keyOf({ ...o, clear: true })]).size).toBe(5);
+    expect(new Set([keyOf(o), keyOf({ ...o, night: 0.51 }), keyOf({ ...o, lit: [1, 0.35] }), keyOf({ ...o, pal: 'summer' })]).size).toBe(4);
   });
 });
 
 describe('lights that have just come on', () => {
-  const look = (...st: Task['st'][]) => outlookOf(day(tasks(...st)), 'rain', 0.5);
+  const look = (...st: Task['st'][]) => outlookOf(day(tasks(...st)), 'storm', 0.5);
 
   it('are the new ones only', () => {
     expect(lately(look(0, 0, 0), look(2, 0, 0))).toEqual([0]);
@@ -75,6 +68,6 @@ describe('lights that have just come on', () => {
   it('are none when something is taken back, when there is more to do, or under another sky', () => {
     expect(lately(look(2, 2, 2), look(2, 2, 0))).toEqual([]);
     expect(lately(look(2, 0), look(2, 0, 0))).toEqual([]);
-    expect(lately(look(0, 0), { ...look(2, 0), pal: 'storm' })).toEqual([]);
+    expect(lately(look(0, 0), { ...look(2, 0), pal: 'summer' })).toEqual([]);
   });
 });

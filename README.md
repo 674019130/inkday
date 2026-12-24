@@ -49,7 +49,7 @@ a copy there for you. Nothing leaves your Mac unless you point it at a remote.
 - **Share a day**: <kbd>⌘⇧C</kbd> turns the whole day into one sentence and copies it as formatted text, with emoji, or as a picture card with seven skies, a storm by default
 - **A sentence by default**: today reads as one sentence, and clicking a part of it ticks it off. Press <kbd>L</kbd> for a list when you want to edit line by line; left alone, it turns back
 - **Finishing answers back**: the pen crosses the words in one stroke, the sticker turns into a sun and more lights come on across the water. Finish everything and the rain stops
-- **A view outside**: a midsummer sea, a city by the water in the rain, and palms in a storm, each with light that follows the clock from morning to deep night. A plain theme without photos, and a fixed light or dark look, are there too
+- **A view outside**: palms in a storm (the default) and a midsummer sea, each with light that follows the clock from morning to deep night. A plain theme without photos, and a fixed light or dark look, are there too
 - **A month of windows**: All days is a calendar where each day shows what was outside while you wrote it. Click one to open it
 - **Pausing**: after two still minutes, today becomes one sentence by the window. Touch anything to come back, or turn it off in Settings
 - **Keyboard first**: <kbd>⌘K</kbd> search, <kbd>J</kbd>/<kbd>K</kbd> to move, <kbd>Space</kbd> to change state, <kbd>L</kbd> for sentence or list, <kbd>?</kbd> for every shortcut

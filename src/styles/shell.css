@@ -149,7 +149,7 @@
 /* a blue sheet over a night sky is the brightest thing in the window */
 [data-theme="dark"] .nav-pill { background: rgb(255 255 255 / 0.09); }
 /* a rainy window keeps its colours for the lamps */
-:is([data-pal="rain"], [data-pal="storm"]) .sidebar { --icon-c: 0.045; }
+[data-pal="storm"] .sidebar { --icon-c: 0.045; }
 .row {
   position: relative;
   display: flex; align-items: center; gap: 8px;

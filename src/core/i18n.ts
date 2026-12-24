@@ -354,7 +354,6 @@ const zh = {
   'settings.sky': '天气',
   'settings.skyBase': '默认',
   'settings.skySummer': '盛夏',
-  'settings.skyRain': '雨后',
   'settings.about': '关于',
   'settings.version': '版本 {v}',
 
@@ -728,7 +727,6 @@ const en: Record<I18nKey, string> = {
   'settings.sky': 'Sky',
   'settings.skyBase': 'Default',
   'settings.skySummer': 'Midsummer',
-  'settings.skyRain': 'After rain',
   'settings.about': 'About',
   'settings.version': 'Version {v}',
 

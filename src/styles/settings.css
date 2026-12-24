@@ -18,7 +18,6 @@
 
 .pal-i { width: 12px; height: 12px; border-radius: 50%; background: #2f6bdf; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); }
 .pal-i.summer { background: conic-gradient(#1f6fff 0 50%, #ffb627 0 75%, #ec3326 0); }
-.pal-i.rain { background: conic-gradient(#96bdd6 0 50%, #3f97cc 0 75%, #f2bf45 0); }
 .pal-i.storm { background: conic-gradient(#4d626f 0 50%, #7fb3ad 0 75%, #f0a03c 0); }
 
 .g-remote { display: flex; align-items: center; gap: 8px; height: var(--h-md); color: var(--ink-3); }

@@ -1,5 +1,5 @@
 /* Inkday design tokens.
-   Colors resolve per theme (light / dark) and weather palette (base / summer 盛夏 / rain 雨后 / storm 风暴);
+   Colors resolve per theme (light / dark) and weather palette (base / summer 盛夏 / storm 风暴);
    every token lives on :root so derived tokens (--light-on, --hm*) pick up the final palette. */
 :root {
   --font: "Inkday Han", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
@@ -153,8 +153,8 @@
   --mote: #e6f58f; --mote-2: #ffe9a3;
 }
 
-/* 雨后 and 风暴: misty Radix Sky and Sea-Glass teal */
-:root:is([data-pal="rain"], [data-pal="storm"]):not([data-theme="dark"]) {
+/* 风暴: misty Radix Sky and Sea-Glass teal */
+:root[data-pal="storm"]:not([data-theme="dark"]) {
   --canvas: #f8fafb;
   --ink: #1c2024; --ink-2: #434e54; --ink-3: #53646d; --ink-4: #b7c3cb;
   --accent: #00749e; --accent-soft: #00749e;
@@ -163,9 +163,7 @@
   --glow-a: #b8e6fe77; --glow-b: #c8eae166; --glow-c: #ffecbc66;
   --mote: #fff; --mote-2: #fff;
 }
-/* the mist under the city is the darkest of the day photos where the writing goes */
-:root[data-pal="rain"]:not([data-theme="dark"]) { --sky-veil: 60%; --veil-mid: 26%; --veil-end: 54%; }
-:root:is([data-pal="rain"], [data-pal="storm"])[data-theme="dark"] {
+:root[data-pal="storm"][data-theme="dark"] {
   --canvas: color-mix(in oklab, var(--eve) calc(var(--dusk) * 100%), #0d1520); --surface: color-mix(in oklab, var(--eve-up) calc(var(--dusk) * 100%), #131e2c);
   --ink: #e1f4fd; --ink-2: color-mix(in oklab, #c9e4f0 calc(var(--dusk) * 100%), #a9daed);
   --ink-3: color-mix(in oklab, #d8e1e9 calc(var(--dusk) * 100%), #9db8c7); --ink-4: color-mix(in oklab, #aeb8c3 calc(var(--dusk) * 100%), #45454b);
@@ -178,6 +176,5 @@
   --mote: #ffdc8a; --mote-2: #bfe9fb;
 }
 :root[data-pal="storm"][data-theme="dark"] { --eve: #4b515d; --eve-up: #575e6b; }
-:root[data-pal="rain"][data-theme="dark"] { --eve: #464f68; --eve-up: #525b74; }
 /* dusk itself is thin enough to write on: less of it lies over the view than of the night */
-:root:is([data-pal="summer"], [data-pal="rain"], [data-pal="storm"])[data-theme="dark"] { --sky-veil: calc(24% - 6% * var(--dusk)); --veil-mid: calc(16% - 4% * var(--dusk)); --veil-end: calc(28% - 2% * var(--dusk)); }
+:root:is([data-pal="summer"], [data-pal="storm"])[data-theme="dark"] { --sky-veil: calc(24% - 6% * var(--dusk)); --veil-mid: calc(16% - 4% * var(--dusk)); --veil-end: calc(28% - 2% * var(--dusk)); }

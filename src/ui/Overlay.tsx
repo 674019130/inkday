@@ -71,7 +71,7 @@ function items(v: Vault, lang: Lang, today: string, rows: Entry[]): Item[] {
     { name: tr('设置', 'Settings'), icon: 'settings', kbd: '⌘ ,', run: () => go('settings') },
     { name: tr('切换深色模式', 'Toggle dark mode'), icon: 'moon', kbd: '⌘ ⇧ L', run: toggleTheme },
     { name: tr('Switch to English', '切换到中文'), icon: 'translate', kbd: '', run: () => saveSettings({ lang: S.settings.lang === 'en' ? 'zh' : 'en' }) },
-    pal('base', '默认', 'Plain'), pal('summer', '盛夏', 'Midsummer'), pal('rain', '雨后', 'After rain'), pal('storm', '风暴', 'Storm'),
+    pal('base', '默认', 'Plain'), pal('summer', '盛夏', 'Midsummer'), pal('storm', '风暴', 'Storm'),
     { name: tr('关于 Inkday', 'About Inkday'), icon: 'sun', kbd: '', run: () => go('about') },
     { name: tr('快捷键', 'Keyboard shortcuts'), icon: 'keyboard', kbd: '?', run: () => setTimeout(() => { S.ui.overlay = 'cheat'; emit(); }, AFTER_CLOSE) },
   ] satisfies Omit<Item, 'type' | 'h'>[]).map(c => ({ ...c, type: 3 as const, h: 220 }));

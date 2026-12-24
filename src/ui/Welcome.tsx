@@ -29,8 +29,8 @@ function Clearing({ clear, onToggle }: { clear: boolean; onToggle: () => void })
       <Box st={clear ? 2 : 0} onToggle={onToggle} /><span>{L('认识一下 Inkday', 'Say hello to Inkday')}</span>
     </div>
     <label className="wl-keep" data-on={clear} inert={!clear}>
-      <input type="checkbox" role="switch" className="switch" checked={pal === 'rain'} onChange={e => choosePal(e.target.checked ? 'rain' : 'base')} />
-      {L('以后每天都挂着这片天空', 'Keep this sky over every day')}
+      <input type="checkbox" role="switch" className="switch" checked={pal !== 'base'} onChange={e => choosePal(e.target.checked ? 'storm' : 'base')} />
+      {L('以后窗外也有一片天', 'Keep a sky outside the window')}
     </label>
   </>;
 }

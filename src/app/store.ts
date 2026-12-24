@@ -7,7 +7,7 @@ import { todayKey } from '../core/dates';
 import type { Trouble } from '../core/trouble';
 
 export type View = 'records' | 'today' | 'days' | 'board' | 'lists' | 'keeps' | 'people' | 'git' | 'settings' | 'about';
-export type Pal = 'base' | 'summer' | 'rain' | 'storm';
+export type Pal = 'base' | 'summer' | 'storm';
 /** `sky`: light and dark follow the time of day outside. */
 export type Theme = 'sky' | 'system' | 'light' | 'dark';
 export type SyncMode = 0 | 1 | 2;
@@ -102,8 +102,13 @@ const saved = (): Partial<Settings> => {
 const sysLang = (): Lang => (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 const s0 = saved();
 const params = new URLSearchParams(location.search);
-/** A sky picked before skies followed the clock starts following it; public/theme.js reads it the same way. */
-const adoptSky = !s0.look && !!s0.pal && s0.pal !== 'base';
+/** A storm unless something else was chosen. 雨后 was a sky until 2.3.0, and whoever had it gets the storm. public/theme.js
+    reads all of this the same way. */
+const PALS: Pal[] = ['base', 'summer', 'storm'];
+const asPal = (p: string | null | undefined): Pal => PALS.find(x => x === p) ?? 'storm';
+const pal0 = asPal(s0.pal);
+/** A sky that was there before skies followed the clock starts following it. */
+const adoptSky = !s0.look && pal0 !== 'base';
 
 const today = todayKey();
 export const S: AppState = {
@@ -137,7 +142,7 @@ export const S: AppState = {
   settings: {
     lang: (params.get('lang') as Lang) || s0.lang || sysLang(),
     theme: (params.get('t') as Theme) || (adoptSky ? 'sky' : s0.theme) || 'system',
-    pal: (params.get('pal') as Pal) || s0.pal || 'base',
+    pal: params.has('pal') ? asPal(params.get('pal')) : pal0,
     mode: s0.mode ?? 0,
     guess: s0.guess ?? true,
     look: s0.look ?? (adoptSky ? 1 : undefined),

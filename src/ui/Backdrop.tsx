@@ -106,7 +106,7 @@ export function Backdrop() {
     if (ready?.key === key) put(ready, 0);
     else {
       const first = !sharp.current?.firstChild;
-      const draw = () => { if (!off) viewOf(o).then(v => { if (!off) put(v, first ? 320 : reduced() ? 0 : fresh.length && !o.clear ? 900 : 1400); }, e => console.warn('sky', e)); };
+      const draw = () => { if (!off) viewOf(o).then(v => { if (!off) put(v, first ? 320 : reduced() ? 0 : fresh.length ? 900 : 1400); }, e => console.warn('sky', e)); };
       if (!first && fresh.length) void wait(ANSWER_MS).then(() => { flare(glow.current, o, fresh).catch(() => undefined); draw(); });
       else draw();
     }
@@ -131,7 +131,7 @@ export function Backdrop() {
       <div className="bd-soft" ref={soft} />
       <div className="bd-sharp" ref={sharp} />
       <div className="bd-flare" ref={glow} />
-      {wet && <div className="bd-rain"><Rain amount={sky.pal === 'storm' ? 0.4 + 0.6 * left : left} /></div>}
+      {wet && <div className="bd-rain"><Rain amount={left} /></div>}
     </div>
     <div className="veil" aria-hidden><i /><i><b ref={syncVeil} /></i></div>
   </>;

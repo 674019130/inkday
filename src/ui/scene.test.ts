@@ -4,12 +4,12 @@ import { BLOOM, SWEEP, passDown, passUp, sceneFor, timeAt } from './scene';
 describe('sceneFor', () => {
   it('plays night or morning when only the appearance changes', () => {
     expect(sceneFor({ dark: false, pal: 'base' }, { dark: true, pal: 'base' })).toBe('dusk');
-    expect(sceneFor({ dark: true, pal: 'rain' }, { dark: false, pal: 'rain' })).toBe('dawn');
+    expect(sceneFor({ dark: true, pal: 'storm' }, { dark: false, pal: 'storm' })).toBe('dawn');
   });
   it('plays the weather that arrives', () => {
-    expect(sceneFor({ dark: false, pal: 'base' }, { dark: false, pal: 'rain' })).toBe('rain');
-    expect(sceneFor({ dark: false, pal: 'rain' }, { dark: false, pal: 'storm' })).toBe('rain');
-    expect(sceneFor({ dark: true, pal: 'rain' }, { dark: true, pal: 'summer' })).toBe('summer');
+    expect(sceneFor({ dark: false, pal: 'base' }, { dark: false, pal: 'storm' })).toBe('rain');
+    expect(sceneFor({ dark: false, pal: 'summer' }, { dark: false, pal: 'storm' })).toBe('rain');
+    expect(sceneFor({ dark: true, pal: 'storm' }, { dark: true, pal: 'summer' })).toBe('summer');
     expect(sceneFor({ dark: false, pal: 'summer' }, { dark: false, pal: 'base' })).toBe('ink');
   });
   it('plays nothing when the look is unchanged', () => {

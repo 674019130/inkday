@@ -3,11 +3,11 @@
    same one every time. */
 import { addDays, isKey } from './dates';
 
-export type Weather = 'summer' | 'rain' | 'storm';
+export type Weather = 'summer' | 'storm';
 export type Seen = readonly [weather: Weather, night: number];
 export type Windows = Record<string, Seen>;
 
-const SKIES: Weather[] = ['rain', 'summer', 'storm'];
+const SKIES: Weather[] = ['summer', 'storm'];
 /** Days are mostly written in the evening, so most of the made-up ones are seen after sunset. */
 const HOURS = [0.62, 0, 0.85, 0.5, 1, 0.08, 0.7];
 
@@ -29,12 +29,13 @@ function weatherOn(k: string): Weather {
 
 export const seenOn = (all: Windows, k: string): Seen => all[k] ?? [weatherOn(k), HOURS[scatter(k, 53) % HOURS.length]];
 
-/** Reads what was stored, leaving out anything that is not a view of a day. */
+/** Reads what was stored, leaving out anything that is not a view of a day. Days noted under 雨后, which is gone, had rain
+    outside too. */
 export function readWindows(raw: string | null): Windows {
   let data: unknown;
   try { data = JSON.parse(raw || '{}'); } catch { return {}; }
   if (!data || typeof data !== 'object') return {};
-  return Object.fromEntries(Object.entries(data).filter(([k, v]) =>
+  return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Array.isArray(v) && v[0] === 'rain' ? ['storm', v[1]] : v] as const).filter(([k, v]) =>
     isKey(k) && Array.isArray(v) && SKIES.includes(v[0]) && typeof v[1] === 'number' && v[1] >= 0 && v[1] <= 1)) as Windows;
 }
 

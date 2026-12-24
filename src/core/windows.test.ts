@@ -9,10 +9,10 @@ describe('days that were never noted', () => {
     expect(year.map(k => seenOn({}, k))).toEqual(year.map(k => seenOn({}, k)));
   });
 
-  it('come in spells of weather, with all three skies about as common', () => {
+  it('come in spells of weather, with both skies about as common', () => {
     const skies = year.map(k => seenOn({}, k)[0]);
     const count = (w: string) => skies.filter(s => s === w).length;
-    for (const w of ['rain', 'summer', 'storm']) expect(count(w)).toBeGreaterThan(70);
+    for (const w of ['summer', 'storm']) expect(count(w)).toBeGreaterThan(120);
     const same = skies.filter((s, i) => i && s === skies[i - 1]).length;
     expect(same).toBeGreaterThan(200);
   });
@@ -29,9 +29,13 @@ it('a noted day keeps its own view', () => {
 });
 
 it('ignores anything stored that is not a view', () => {
-  const kept = { '2026-12-23': ['rain', 0.4] };
-  expect(readWindows(JSON.stringify({ ...kept, nope: ['rain', 1], '2026-12-22': ['base', 1], '2026-12-21': ['rain', 4], '2026-12-20': 3 }))).toEqual(kept);
+  const kept = { '2026-12-23': ['storm', 0.4] };
+  expect(readWindows(JSON.stringify({ ...kept, nope: ['storm', 1], '2026-12-22': ['base', 1], '2026-12-21': ['storm', 4], '2026-12-20': 3 }))).toEqual(kept);
   for (const raw of [null, '', '[', '3', 'null']) expect(readWindows(raw)).toEqual({});
+});
+
+it('reads a day noted under 雨后 as a storm at the same hour', () => {
+  expect(readWindows(JSON.stringify({ '2026-12-23': ['rain', 0.4] }))).toEqual({ '2026-12-23': ['storm', 0.4] });
 });
 
 it('moves by months across years', () => {

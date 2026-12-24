@@ -32,7 +32,7 @@ function remembered(): Choice {
     text: x.text === true,
     span: SPANS.includes(x.span as Span) ? x.span! : 'month',
     // until one is picked, it hangs in the weather the app is showing
-    sky: BRIGHT.includes(x.sky!) ? x.sky! : ({ base: 'dawn', summer: 'day', rain: 'rain', storm: 'squall' } as const)[S.settings.pal],
+    sky: BRIGHT.includes(x.sky!) ? x.sky! : ({ base: 'dawn', summer: 'day', storm: 'squall' } as const)[S.settings.pal],
     notes: x.notes !== false,
   };
 }

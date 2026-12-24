@@ -16,25 +16,21 @@ export interface Outlook {
   night: number;
   /** How bright each stretch of lamps is, from the left; none when there is nothing to do. */
   lit: number[];
-  /** Everything that mattered is done, and it was the kind of rain that lets up. */
-  clear: boolean;
 }
 
 /* ---------- lamps ---------- */
-const PLACE = { storm: 'storm', rain: 'rain', summer: 'sea' } as const;
+const PLACE = { storm: 'storm', summer: 'sea' } as const;
 const STOPS = [0, 0.4, 0.7, 1];
 const MOST = 6;
 /** Where the photo can be cut so that no lamp or reflection is split, by the number of stretches wanted. */
 const CUTS: Record<SkyPal, number[][]> = {
   storm: [[], [0.725], [0.565, 0.725], [0.565, 0.725, 0.857], [0.495, 0.565, 0.725, 0.857], [0.495, 0.565, 0.672, 0.725, 0.857]],
-  rain: [[], [0.647], [0.44, 0.647], [0.44, 0.647, 0.835], [0.237, 0.44, 0.647, 0.835], [0.237, 0.44, 0.531, 0.647, 0.835]],
   summer: [[], [0.61], [0.53, 0.695], [0.415, 0.61, 0.81], [0.415, 0.53, 0.61, 0.81], [0.415, 0.53, 0.61, 0.695, 0.81]],
 };
 /** By day the sea has no lamps, only light on the water, which can be cut anywhere. */
 const even = (n: number) => Array.from({ length: n - 1 }, (_, i) => (i + 1) / n);
-/** How bright the lamps of a place are before anything is done. The rainy city has its own in the photo itself, and the
-    sea has the moon. */
-const HOME: Record<SkyPal, number> = { storm: 0.34, rain: 0, summer: 0 };
+/** How bright the lamps of a place are before anything is done. The sea has the moon. */
+const HOME: Record<SkyPal, number> = { storm: 0.34, summer: 0 };
 /** A lamp for something in hand is warming up. */
 const WARM = 0.35;
 
@@ -51,7 +47,7 @@ export function lampsOf(tasks: Pick<Task, 'st' | 'forwarded'>[]): number[] {
 export function outlookOf(day: Day | undefined, pal: SkyPal, night: number): Outlook {
   const first = day?.first.filter(t => !t.forwarded) ?? [];
   const lit = lampsOf(first.length ? first : day?.second ?? []);
-  return { pal, night, lit, clear: pal === 'rain' && lit.length > 0 && lit.every(v => v === 1) };
+  return { pal, night, lit };
 }
 
 /** Which two of the four moments `night` lies between, and how far along. */
@@ -79,11 +75,11 @@ function load(name: string) {
 interface Layer { name: string; alpha: number; lamps?: 'day' | 'night' }
 const levelsOf = (o: Outlook) => (o.lit.length ? o.lit : [0]).map(v => HOME[o.pal] + (1 - HOME[o.pal]) * v);
 function layersOf(o: Outlook): Layer[] {
-  const place = PLACE[o.pal], [i, f] = momentOf(o.night), base = o.clear ? `${place}-clear` : place;
+  const place = PLACE[o.pal], [i, f] = momentOf(o.night);
   const out: Layer[] = [];
-  if (f < 1) out.push({ name: `${base}-${i}`, alpha: 1 });
-  if (f > 0) out.push({ name: `${base}-${i + 1}`, alpha: f });
-  if (o.clear || !levelsOf(o).some(Boolean)) return out;
+  if (f < 1) out.push({ name: `${place}-${i}`, alpha: 1 });
+  if (f > 0) out.push({ name: `${place}-${i + 1}`, alpha: f });
+  if (!levelsOf(o).some(Boolean)) return out;
   if (o.night < 1) out.push({ name: `${place}-lamps-day`, alpha: 1 - o.night, lamps: 'day' });
   if (o.night > 0) out.push({ name: `${place}-lamps-night`, alpha: o.night ** 0.7, lamps: 'night' });
   return out;
@@ -157,7 +153,7 @@ export function forgetSmall() { for (const k of loads.keys()) if (k.endsWith('-s
 export const drop = (cv: HTMLCanvasElement) => { cv.width = cv.height = 0; };
 
 export interface View { key: string; sharp: HTMLCanvasElement; soft: HTMLCanvasElement }
-export const keyOf = (o: Outlook) => `${o.pal} ${o.night} ${o.lit.join(',')}${o.clear ? ' clear' : ''}`;
+export const keyOf = (o: Outlook) => `${o.pal} ${o.night} ${o.lit.join(',')}`;
 
 export async function viewOf(o: Outlook): Promise<View> {
   const make = async (size: Size, w: number, h: number) => {

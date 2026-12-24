@@ -3,8 +3,9 @@
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   var s = read('inkday.settings'), sun = read('inkday.sun');
   var q = new URLSearchParams(location.search), root = document.documentElement;
-  var pal = q.get('pal') || s.pal || 'base';
-  var t = q.get('t') || (!s.look && s.pal && s.pal !== 'base' ? 'sky' : s.theme) || 'system';
+  var known = function (p) { return p === 'base' || p === 'summer' ? p : 'storm'; };
+  var kept = known(s.pal), pal = q.has('pal') ? known(q.get('pal')) : kept;
+  var t = q.get('t') || (!s.look && kept !== 'base' ? 'sky' : s.theme) || 'system';
   var now = new Date(), at = q.get('at'), min = now.getHours() * 60 + now.getMinutes();
   if (at) min = at.split(':')[0] * 60 + Number(at.split(':')[1] || 0);
   // the app writes down when today turns light and dark (app/look.ts); this only has to be right until it starts
