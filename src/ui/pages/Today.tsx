@@ -26,11 +26,22 @@ export function Head({ title, sub, right, className, style }: { title: React.Rea
   );
 }
 
+const within = (a: string, b: string) => Math.abs(toDate(a).getTime() - toDate(b).getTime()) <= 3.5 * 864e5;
+/** The middle of the strip stays put while the day being read is still on it, so the next day to press is where it was. */
+let mid = '', midOf = '';
+function middle(day: string, today: string) {
+  if (midOf !== today || !within(day, mid)) mid = within(day, today) ? today : day;
+  midOf = today;
+  return mid;
+}
+/** A day was pressed on the strip, which only shows under the pointer. The page is new and the browser finds the pointer
+    again when it next moves, so until then the strip is told to stay. */
+let pressed = false;
+
 function WeekStrip() {
   const { ui, today, vault } = S;
   const lang = S.settings.lang;
-  const near = Math.abs(toDate(ui.day).getTime() - toDate(today).getTime()) <= 3 * 864e5;
-  const base = near ? today : ui.day;
+  const base = middle(ui.day, today);
   const strip = Array.from({ length: 7 }, (_, i) => addDays(base, i - 3));
   const foldLabel = ui.heat ? L('收起半年格子', 'Fold half-year grid') : L('展开半年格子', 'Unfold half a year');
   return (
@@ -40,7 +51,7 @@ function WeekStrip() {
         const has = !!d && activeTasks(d).length > 0;
         const tip = `${fmtWeekday(k, lang)} ${fmtMonthDay(k, lang)}${has ? L(`，进度 ${Math.round(dayProgress(d) * 100)}%`, `, progress ${Math.round(dayProgress(d) * 100)}%`) : ''}`;
         return (
-          <button key={k} type="button" aria-label={tip} aria-current={k === ui.day ? 'date' : undefined} className={cx(k === ui.day && 'is-sel', k === today && 'is-today', !has && 'gap')} data-day={k} data-tip={tip} onClick={() => go('today', { day: k })}>
+          <button key={k} type="button" aria-label={tip} aria-current={k === ui.day ? 'date' : undefined} className={cx(k === ui.day && 'is-sel', k === today && 'is-today', !has && 'gap')} data-day={k} data-tip={tip} onClick={() => { pressed = k !== ui.day; go('today', { day: k }); }}>
             <span>{dayNum(k)}</span><Pie p={has ? dayProgress(d) : 0} />
           </button>
         );
@@ -48,6 +59,18 @@ function WeekStrip() {
       <button type="button" className={cx('wk-more', ui.heat && 'on')} aria-label={foldLabel} aria-expanded={ui.heat} data-tip={ui.heat ? L('收起', 'Fold') : L('展开半年', 'Unfold half a year')} data-kbd="Y" onClick={() => toggleHeat()}><Icon n="chevron-down" /></button>
     </div>
   );
+}
+
+function DayMore() {
+  const [kept, setKept] = useState(() => pressed);
+  useEffect(() => {
+    pressed = false;
+    if (!kept) return;
+    const found = () => { if (!document.documentElement.classList.contains('vt-page')) setKept(false); };
+    addEventListener('pointermove', found);
+    return () => removeEventListener('pointermove', found);
+  }, [kept]);
+  return <div className={cx('day-more', kept && 'is-kept')}><WeekStrip /></div>;
 }
 
 const HEAT_WEEKS = 26;
@@ -544,7 +567,7 @@ export function TodayPage() {
   return (
     <>
       <Head
-        className={quiet ? cx('day-head', empty && 'is-blank', (dayPopOpen || ui.heat) && 'is-open') : undefined}
+        className={quiet ? cx('day-top day-head', empty && 'is-blank', (dayPopOpen || ui.heat) && 'is-open') : 'day-top'}
         style={quiet ? vars({ '--need': `${empty || stream ? 0 : heightOf(first, second)}px` }) : undefined}
         title={
           <>
@@ -576,7 +599,7 @@ export function TodayPage() {
           </>
         }
         sub={sub}
-        right={quiet ? <div className="day-more"><WeekStrip /></div> : <WeekStrip />}
+        right={quiet ? <DayMore /> : <WeekStrip />}
       />
       <Heat bodyRef={bodyRef} />
       <div className={cx('day-body', quiet && 'quiet')} ref={bodyRef}>

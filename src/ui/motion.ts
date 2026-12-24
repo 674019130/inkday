@@ -28,10 +28,12 @@ export function pageMotion() {
     if (wasReady !== 'true' || !S.ready || S.ui.rest || !document.startViewTransition || root.classList.contains('vt-page')
       || matchMedia('(prefers-reduced-motion: reduce)').matches) return notify();
     const kind = nav === String(S.ui.nav) ? 'vt-fill' : S.ui.dir > 0 ? 'vt-next' : S.ui.dir < 0 ? 'vt-prev' : 'vt-view';
-    root.classList.add('vt-page', kind);
+    // scrolled away, the date would come sailing in from above
+    const top = kind === 'vt-view' || document.querySelector('.scroller')?.scrollTop ? '' : 'vt-top';
+    root.classList.add('vt-page', kind, ...(top ? [top] : []));
     pending = true;
     const vt = document.startViewTransition(() => { pending = false; flushSync(notify); });
     turning = vt;
-    void vt.finished.finally(() => { root.classList.remove('vt-page', kind); if (turning === vt) turning = null; });
+    void vt.finished.finally(() => { root.classList.remove('vt-page', kind, 'vt-top'); if (turning === vt) turning = null; });
   });
 }

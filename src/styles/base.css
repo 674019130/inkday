@@ -132,6 +132,10 @@ details[open]:is(.sh-got, .kp-done) > :not(summary) { animation: reveal var(--m-
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: var(--ease); }
 /* page transitions (ui/motion.ts): the page area is one image, the toolbar and toasts stay above it */
 .vt-page .scroller { view-transition-name: page; }
+/* the date and the days beside it stay where they are while the day under them changes */
+.vt-top .day-top { view-transition-name: day-top; }
+.vt-top::view-transition-group(day-top) { animation-duration: 280ms; animation-timing-function: var(--ease-emph); }
+.vt-top::view-transition-old(day-top), .vt-top::view-transition-new(day-top) { animation-duration: 180ms; animation-timing-function: linear; }
 .vt-page .toolbar { view-transition-name: toolbar; }
 .vt-page .toasts { view-transition-name: toasts; }
 .vt-page::view-transition-old(root), .vt-page::view-transition-new(root) { animation: none; }
