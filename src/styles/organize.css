@@ -1,0 +1,117 @@
+/* One-sentence sorting (ui/Organize.tsx) and the stream view (ui/Stream.tsx). */
+
+/* ---------- input ---------- */
+.org-field { position: relative; display: flex; align-items: flex-start; gap: 8px; }
+.org textarea {
+  display: block; flex: 1; min-width: 0; border: 0; resize: none;
+  font: 400 var(--fs-read)/1.65 var(--font); color: var(--ink); caret-color: var(--accent); background: transparent;
+}
+.org textarea::placeholder { color: var(--ink-3); }
+.org-sheet textarea {
+  min-height: 84px; margin: 16px 0 0; padding: 0; outline: none;
+}
+
+.org-bar { margin: 0 0 32px; padding: 4px 0; }
+.org-bar.has-preview { margin-bottom: 40px; }
+.org-bar textarea { padding: 0; outline: none; cursor: text; max-height: 9.9em; font-size: var(--fs-body); }
+.org-lead { flex: none; margin-top: 4px; font-size: var(--ic-lg); color: var(--ink-4); transition: color var(--d1) var(--ease); }
+.org-bar:focus-within .org-lead { color: var(--accent-soft); }
+
+.org-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.org-foot .sheet-error { margin-right: auto; }
+.org-none { margin: 12px 0 0; font-size: var(--fs-ui); color: var(--ink-3); }
+
+/* ---------- preview ---------- */
+.org-preview { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.org-sheet .org-preview { max-height: min(46vh, 380px); overflow: auto; margin-inline: -6px; padding-inline: 6px; scrollbar-width: none; }
+.org-group h3 { margin: 0 0 2px; font: var(--t-cap); color: var(--ink-3); }
+.org-group.first h3 { color: var(--cue); }
+.org-group ul { margin: 0; padding: 0; list-style: none; }
+.org-row { display: flex; align-items: flex-start; gap: 2px; animation: org-in var(--d2) var(--ease) backwards; animation-delay: calc(var(--k, 0) * 24ms); }
+.org-main {
+  flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+  margin-left: -8px; padding: 4px 8px; border-radius: var(--r-md); text-align: left;
+  font: 400 var(--fs-body)/28px var(--font); color: var(--ink);
+  transition: background-color var(--d1) var(--ease), scale var(--spring);
+}
+.org-main:hover { background: var(--over); }
+.org-main:active { scale: 0.99; background: var(--pressed); }
+.org-group.first .org-main { font-weight: 600; }
+.org-group.note .org-main { color: var(--ink-2); }
+.org-ic { flex: none; display: grid; margin-top: 1px; font-size: 26px; }
+.org-tx { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.org-subs { display: block; font: 400 var(--fs-meta)/18px var(--font); color: var(--ink-3); }
+.org-chips { display: inline-flex; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+.org-chips small {
+  font: 400 var(--fs-ui)/28px var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3);
+}
+.org-x {
+  flex: none; display: grid; place-items: center; width: var(--h-sm); height: var(--h-sm); margin-top: 2px; border-radius: var(--r-full);
+  font-size: var(--ic-sm); color: var(--ink-4); opacity: 0;
+  transition: opacity var(--d1) var(--ease), color var(--d1) var(--ease), background-color var(--d1) var(--ease);
+}
+.org-row:hover .org-x, .org-x:focus-visible { opacity: 1; }
+.org-x:hover { color: var(--ink-2); background: var(--fill-2); }
+@keyframes org-in { from { opacity: 0; translate: 0 3px; } }
+
+/* ---------- top of the day ---------- */
+.day-tools { display: flex; align-items: flex-start; gap: 12px; }
+.day-tools > .org-bar { flex: 1; min-width: 0; }
+.day-tools > .seg { margin-right: -8px; }
+
+/* ---------- stream ---------- */
+.stream { --st: 28px; margin: 8px 0 40px; font: 600 var(--st)/1.5 var(--font); letter-spacing: -0.012em; color: var(--ink-3); }
+/* If no answer comes, the words show anyway. */
+.stream[data-wait] > * { animation: st-wait 0.6s step-end backwards; }
+@keyframes st-wait { from { opacity: 0; } }
+.stream[data-size="xl"] { --st: 40px; line-height: 1.38; letter-spacing: -0.02em; }
+.stream[data-size="l"] { --st: 32px; line-height: 1.44; }
+.stream[data-size="s"] { --st: 24px; line-height: 1.56; }
+.st-short, .st-glue { white-space: nowrap; }
+.st-it { color: var(--ink); cursor: pointer; border-radius: var(--r-md); outline-offset: 3px; transition: color var(--d3) var(--ease); }
+/* Two marks share the words' background: the ink line that crosses a finished thing, and a highlighter under one in hand. */
+.st-w {
+  background:
+    linear-gradient(var(--ink-2), var(--ink-2)) 0 54% / 0% 0.075em no-repeat,
+    linear-gradient(var(--st-hi), var(--st-hi)) 0 86% / 0% 0.36em no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size 360ms var(--ease-emph);
+}
+.stream { --st-hi: color-mix(in oklab, var(--accent) 26%, transparent); }
+.st-glue + .st-w { transition-delay: 70ms; }
+.st-it.is-focus { background: var(--pick); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.st-it.st-1 .st-w { background-size: 0% 0.075em, 100% 0.36em; }
+.st-it.st-2 { color: var(--ink-3); }
+.st-it.st-2 .st-w { background-size: 100% 0.075em, 0% 0.36em; }
+.stream.past .st-it.st-2 { color: var(--ink); }
+.stream.past .st-it.st-2 .st-w { background-size: 0% 0.075em, 0% 0.36em; }
+.stream.past .left .st-it { color: var(--ink-2); }
+.st-clear { display: inline-block; color: var(--cue); }
+/* A line for every thing. What runs over is set in, so each new thing starts where the eye looks for it. */
+.stream.rows { line-height: 1.42; }
+.stream.rows > span + span { display: block; margin-top: 0.7em; }
+.stream.rows > span + .st-clear { margin-top: 0.4em; }
+.st-lead { display: block; margin-bottom: 0.3em; font-size: 0.72em; }
+.st-row { display: block; padding-left: 1.26em; text-indent: -1.26em; }
+.st-row + .st-row { margin-top: 0.36em; }
+.st-row .st-it > * { text-indent: 0; }
+
+.sticker { display: inline-block; overflow: visible; width: 1em; height: 1em; filter: drop-shadow(0 0.04em 0.05em rgb(20 26 40 / 0.22)); }
+.sticker .cut { stroke-linecap: round; stroke-linejoin: round; }
+.sticker .cut * { fill: #fff; stroke: #fff; stroke-width: 6.5; opacity: 1; }
+[data-theme="dark"] .sticker .cut * { fill: #f0f1f5; stroke: #f0f1f5; }
+.stream .sticker { width: 0.94em; height: 0.94em; margin: 0 0.2em 0 0.06em; vertical-align: -0.1em; transition: scale var(--spring); }
+.stream .st-glue.mid .sticker { margin-left: 0.2em; }
+.st-it:hover .sticker { scale: 1.12; }
+.st-it:active .sticker { scale: 0.76; transition-duration: 90ms; }
+/* the pen is already down */
+.st-it:not(.st-2):active > :first-child:is(.st-w), .st-it:not(.st-2):active > .st-glue:first-child .st-w { background-size: 22% 0.075em, 0% 0.36em; }
+@keyframes st-stick { from { opacity: 0; scale: 1.5; } 60% { opacity: 1; scale: 0.92; } }
+@media (prefers-reduced-motion: no-preference) {
+  .stream:not([data-wait]) .sticker { animation: st-stick 320ms var(--ease-emph) backwards; animation-delay: calc(var(--k, 0) * 36ms); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .org-row { animation: none; }
+  .st-w, .st-it, .stream .sticker { transition: none; }
+}

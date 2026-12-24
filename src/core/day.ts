@@ -10,8 +10,8 @@ export const SEC_NAMES: Record<SecName, Record<Lang, string>> = {
 };
 const SECS: SecName[] = ['first', 'second', 'notes'];
 export const MARKS = [' ', '/', 'x'] as const;
-const MARK_ST: Record<string, St> = { ' ': 0, '/': 1, x: 2, X: 2 };
-const TASK_RE = /^([ \t]*)([-*+])([ \t]+)\[([ xX/])\]([ \t]*)(.*)$/;
+export const MARK_ST: Record<string, St> = { ' ': 0, '/': 1, x: 2, X: 2 };
+export const TASK_RE = /^([ \t]*)([-*+])([ \t]+)\[([ xX/])\]([ \t]*)(.*)$/;
 const H2_RE = /^##[ \t]+(.*?)[ \t]*$/;
 const FENCE_RE = /^[ \t]*(```|~~~)/;
 
@@ -23,7 +23,7 @@ export const newTask = (text: string, st: St = 0): Task => ({ id: newTaskId(), s
 
 const isSubIndent = (s: string) => s.includes('\t') || s.length >= 2;
 
-function secOf(title: string): { key: SecName; lang: Lang } | null {
+export function secOf(title: string): { key: SecName; lang: Lang } | null {
   const t = title.trim().toLowerCase();
   for (const key of SECS) for (const lang of ['zh', 'en'] as const) if (SEC_NAMES[key][lang].toLowerCase() === t) return { key, lang };
   return null;
@@ -182,6 +182,27 @@ export function serializeDay(day: Day): string {
     out.push(heading(k, day.lang), ...body);
   }
   return joinLines(out, L.eol, L.crlf);
+}
+
+/** Ids are not in the files, so a day read again would get new ones, and a line being written at that moment would be
+    gone from under the caret. Tasks keep the id they had: by their words first, then by their place. */
+export function keepIds(next: Day, old: Day | undefined): Day {
+  const match = (to: Task[], from: Task[]) => {
+    const left = [...from];
+    const take = (i: number) => left.splice(i, 1)[0];
+    const pairs = to.map(t => { const i = left.findIndex(o => o.text === t.text); return i < 0 ? null : take(i); });
+    to.forEach((t, i) => {
+      const o = pairs[i] ?? (left.includes(from[i]) ? take(left.indexOf(from[i])) : null);
+      if (!o) return;
+      t.id = o.id;
+      match(t.subs, o.subs);
+    });
+  };
+  if (old) {
+    match(next.first, old.first);
+    match(next.second, old.second);
+  }
+  return next;
 }
 
 export const emptyDay = (date: string, lang: Lang): Day => ({ date, first: [], second: [], notes: '', lang, preamble: '', extra: '' });

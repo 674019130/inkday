@@ -1,0 +1,196 @@
+/* Scene transitions for appearance and weather changes (ui/scene.ts). The new look is revealed
+   through a mask on the view-transition image; .scene is a decorative layer above it that shares
+   the reveal's duration and easing, so its actors ride the moving edge. Only transform, opacity
+   and small filters move; the layer never takes a click. */
+.scene {
+  position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; pointer-events: none;
+  contain: strict; view-transition-name: scene;
+  --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: sc-out 440ms var(--ease-in) calc(var(--lead) + var(--life) - 460ms) forwards;
+}
+.scene i { position: absolute; display: block; }
+.scene svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* a leaving layer gives up its name at once: two layers named `scene` would abort the next switch */
+.scene.leaving { animation: none; opacity: 0; transition: opacity 160ms var(--ease); view-transition-name: none; }
+@keyframes sc-out { to { opacity: 0; } }
+
+/* Both pictures stay opaque; only the new one's mask and blur move. */
+.vt-scene::view-transition-old(root), .vt-scene::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.vt-drift::view-transition-old(root), .vt-drift::view-transition-new(root) { animation-duration: 2.4s; animation-timing-function: ease-in-out; }
+.vt-scene::view-transition-group(scene), .vt-scene::view-transition-old(scene), .vt-scene::view-transition-new(scene) { animation: none; }
+:is(.vt-dusk, .vt-rain)::view-transition-new(root) { mask: linear-gradient(to bottom, #000 40%, transparent 60%) 0 100% / 100% 250% no-repeat; }
+.vt-dawn::view-transition-new(root) { mask: linear-gradient(to top, #000 40%, transparent 60%) 0 0 / 100% 250% no-repeat; }
+/* never size 0: an empty mask layer is dropped and the new look would show at once */
+.vt-summer::view-transition-new(root) { mask: radial-gradient(closest-side, #000 72%, transparent) -9px -9px / 1px 1px no-repeat; }
+.vt-ink::view-transition-new(root) {
+  mask-image: radial-gradient(closest-side, #000 96%, transparent), radial-gradient(closest-side, #000 96%, transparent),
+    radial-gradient(closest-side, #000 96%, transparent), radial-gradient(closest-side, #000 96%, transparent),
+    radial-gradient(closest-side, #000 96%, transparent);
+  mask-size: 1px 1px; mask-position: -9px -9px; mask-repeat: no-repeat;
+}
+
+/* ---------- the moving edge of a sweep ---------- */
+.sc-band { left: 0; right: 0; top: 0; height: 60vh; animation: sc-down var(--reveal) var(--sweep) both; }
+.sc-dawn .sc-band { animation-name: sc-up; }
+@keyframes sc-down { from { translate: 0 -55vh; } to { translate: 0 95vh; } }
+@keyframes sc-up { from { translate: 0 95vh; } to { translate: 0 -55vh; } }
+
+/* ---------- dusk: the sun sets ahead of the night, then the moon and the stars ---------- */
+.sc-dusk .sc-band {
+  background: linear-gradient(to bottom, transparent, rgb(91 63 209 / 0.18) 26%, rgb(224 86 155 / 0.28) 44%,
+    rgb(255 138 76 / 0.34) 56%, rgb(255 179 138 / 0.18) 72%, transparent);
+}
+.sc-sun {
+  left: 18vw; top: 64%; width: 76px; height: 76px; margin: -38px; border-radius: 50%;
+  background: radial-gradient(circle, #fff8e6 0 30%, #ffd391 48%, #ff9b5c 66%, transparent 70%);
+  box-shadow: 0 0 70px 26px rgb(255 140 80 / 0.32), 0 0 180px 60px rgb(255 120 110 / 0.16);
+  animation: sun-set var(--reveal) var(--sweep) both;
+}
+@keyframes sun-set { from { translate: -3vw 0; } to { translate: 4vw 0; scale: 1.18; } }
+.sc-moon {
+  left: 78vw; top: 13vh; width: 58px; height: 58px; margin: -29px; border-radius: 50%;
+  box-shadow: inset -15px 8px 0 0 #f8f1d6; rotate: -12deg;
+  filter: drop-shadow(0 0 10px rgb(248 241 214 / 0.6)) drop-shadow(0 0 32px rgb(190 200 255 / 0.35));
+  animation: moon-in 1000ms var(--pop) var(--d) both;
+}
+@keyframes moon-in { from { opacity: 0; translate: 0 -28px; rotate: -48deg; scale: 0.55; } }
+.sc-star {
+  left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%;
+  background: #fff; box-shadow: 0 0 6px 1px rgb(220 228 255 / 0.7);
+  animation: star-in 560ms var(--pop) var(--d) both, twinkle var(--t) ease-in-out calc(var(--d) + 560ms) infinite alternate;
+}
+.sc-star.big {
+  border-radius: 0; box-shadow: none;
+  background: radial-gradient(closest-side, #fff 20%, rgb(214 224 255 / 0.85) 45%, transparent);
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+}
+@keyframes star-in { from { opacity: 0; scale: 0.1; rotate: -90deg; } }
+@keyframes twinkle { to { opacity: 0.4; scale: 0.82; } }
+.sc-shoot {
+  left: 72vw; top: 7vh; width: 150px; height: 1.5px; margin-left: -150px; border-radius: 2px;
+  transform-origin: right center; rotate: 158deg; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95));
+  animation: shoot 760ms var(--ease-in) calc(var(--reveal) * 0.72) forwards;
+}
+@keyframes shoot { 0% { opacity: 0; translate: 0 0; scale: 0.2 1; } 25% { opacity: 1; } 100% { opacity: 0; translate: -26vw 15vh; scale: 1 1; } }
+
+/* ---------- dawn: the stars go out as the light climbs, the sun rises, birds cross ---------- */
+.sc-dawn .sc-band {
+  background: linear-gradient(to bottom, transparent, rgb(143 184 255 / 0.14) 24%, rgb(255 122 156 / 0.24) 42%,
+    rgb(255 179 138 / 0.34) 55%, rgb(255 230 160 / 0.26) 68%, transparent);
+}
+.sc-dawn .sc-star { animation: star-fade 520ms var(--ease-in) var(--d) both; }
+@keyframes star-fade { from { opacity: var(--a); } to { opacity: 0; scale: 0.2; } }
+.sc-sunbox { left: 72vw; top: 20vh; width: 0; height: 0; animation: sun-rise calc(var(--reveal) * 1.05) var(--sweep) both; }
+@keyframes sun-rise { from { translate: 0 105vh; } }
+.sc-disc {
+  left: -42px; top: -42px; width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle, #fffdf4 0 34%, #ffeab0 52%, #ffc76e 66%, transparent 70%);
+  box-shadow: 0 0 80px 30px rgb(255 205 120 / 0.36), 0 0 220px 80px rgb(255 180 120 / 0.14);
+}
+.sc-rays {
+  left: -40vmax; top: -40vmax; width: 80vmax; height: 80vmax; border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 228 160 / 0.2) 0deg 4deg, transparent 4deg 16deg);
+  mask: radial-gradient(closest-side, #000 6%, transparent 72%);
+  animation: rays-in 1100ms var(--ease-emph) calc(var(--reveal) * 0.45) both, turn 9s linear infinite;
+}
+@keyframes rays-in { from { opacity: 0; scale: 0.35; } }
+.sc-bird {
+  left: 0; top: var(--y); width: calc(22px * var(--s)); height: calc(10px * var(--s));
+  color: var(--ink); opacity: 0.55;
+  animation: fly 1500ms cubic-bezier(0.3, 0.1, 0.6, 1) var(--d) both;
+}
+.sc-bird svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; animation: flap 190ms ease-in-out infinite alternate; }
+@keyframes fly { from { translate: -6vw 0; } 50% { translate: 48vw -3vh; } to { translate: 106vw -1vh; } }
+@keyframes flap { to { scale: 1 0.3; } }
+
+/* ---------- after rain: a cloud bank rides the edge, rain falls, a rainbow is left behind ---------- */
+.sc-rain { --cloud: rgb(236 242 246 / 0.9); --fog: rgb(226 234 240 / 0.32); --drop: rgb(64 112 140 / 0.42); }
+[data-theme="dark"] .sc-rain { --cloud: rgb(44 58 74 / 0.85); --fog: rgb(30 42 56 / 0.4); --drop: rgb(200 232 250 / 0.42); }
+.sc-rain .sc-band { background: linear-gradient(to bottom, transparent, var(--fog) 30%, var(--fog) 46%, transparent 70%); }
+.sc-puff {
+  left: var(--x); top: var(--y); width: var(--w); height: calc(var(--w) * 0.42);
+  margin-left: calc(var(--w) / -2); margin-top: calc(var(--w) * -0.21); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cloud), transparent);
+  animation: puff var(--reveal) linear both;
+}
+@keyframes puff { from { translate: -2vw 0; scale: 0.9; } to { translate: 3vw 0; scale: 1.08; } }
+.sc-drop {
+  left: var(--x); top: -10vh; width: 1.3px; height: var(--l); border-radius: 1px; rotate: 11deg;
+  background: linear-gradient(to bottom, transparent, var(--drop));
+  animation: fall var(--t) linear var(--d) 2 both;
+}
+@keyframes fall { to { translate: -24vh 122vh; } }
+.sc-ripple {
+  left: var(--x); top: var(--y); width: 44px; height: 11px; margin: -5.5px -22px; border-radius: 50%;
+  border: 1px solid var(--drop); animation: ripple 900ms var(--ease) var(--d) both;
+}
+@keyframes ripple { 0% { opacity: 0; scale: 0.1; } 10% { opacity: 1; } 100% { opacity: 0; scale: 1; } }
+.sc-bow {
+  left: 74vw; top: 96vh; width: 130vmax; height: 130vmax; margin: -65vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 80%, rgb(150 110 255 / 0.16) 82%, rgb(90 160 255 / 0.17) 84%,
+    rgb(90 210 160 / 0.17) 86%, rgb(255 225 90 / 0.18) 88%, rgb(255 150 70 / 0.17) 90%, rgb(255 90 90 / 0.15) 92%, transparent 94%);
+  mask: linear-gradient(to bottom, #000 25%, transparent 50%);
+  animation: bow 1100ms var(--ease) calc(var(--reveal) * 0.85) both;
+}
+@keyframes bow { from { opacity: 0; scale: 0.94; } }
+
+/* ---------- midsummer: light blooms out of the click; at night, fireflies ---------- */
+.sc-summer { --rim: rgb(255 214 120 / 0.42); --rim2: rgb(255 244 210 / 0.2); }
+[data-theme="dark"] .sc-summer { --rim: rgb(160 182 255 / 0.36); --rim2: rgb(220 228 255 / 0.16); }
+.sc-glow {
+  left: var(--ox); top: var(--oy); width: 400px; height: 400px; margin: -200px; border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 58%, var(--rim) 76%, var(--rim2) 86%, transparent);
+  animation: glow var(--reveal) var(--bloom) both;
+}
+@keyframes glow { from { scale: 0; } to { scale: var(--k); opacity: 0.2; } }
+.sc-flare, .sc-bloom {
+  left: var(--ox); top: var(--oy); width: 240px; height: 240px; margin: -120px; border-radius: 50%;
+  background: radial-gradient(closest-side, #fffdf0 0 14%, rgb(255 236 170 / 0.85) 26%, rgb(255 204 110 / 0.32) 52%, transparent);
+  animation: flare 900ms var(--pop) both, sc-out 600ms var(--ease-in) calc(var(--reveal) * 0.9) forwards;
+}
+.sc-bloom { background: radial-gradient(closest-side, #f4f6ff 0 10%, rgb(200 212 255 / 0.6) 26%, rgb(158 177 255 / 0.22) 52%, transparent); }
+@keyframes flare { from { opacity: 0; scale: 0.2; } }
+.sc-summer .sc-rays {
+  left: calc(var(--ox) - 45vmax); top: calc(var(--oy) - 45vmax); width: 90vmax; height: 90vmax;
+  animation: rays-in 900ms var(--ease-emph) both, turn 12s linear infinite, sc-out 700ms var(--ease-in) var(--reveal) forwards;
+}
+.sc-ghost {
+  left: var(--gx); top: var(--gy); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c) 60%, transparent);
+  animation: ghost 1200ms var(--ease) calc(var(--reveal) * 0.15) both;
+}
+.sc-ghost.hex { border-radius: 0; clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+@keyframes ghost { 0% { opacity: 0; scale: 0.6; } 35% { opacity: 1; } 100% { opacity: 0; scale: 1.08; } }
+.sc-mote, .sc-fly {
+  left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%;
+  background: radial-gradient(closest-side, #fffbe6, rgb(255 226 150 / 0.6) 55%, transparent);
+  animation: mote 1500ms var(--ease) var(--d) both;
+}
+@keyframes mote { 0% { opacity: 0; translate: 0 0; scale: 0.4; } 20% { opacity: 1; scale: 1; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }
+.sc-fly {
+  background: radial-gradient(closest-side, #f8ffd2, rgb(214 255 120 / 0.75) 40%, transparent);
+  animation: wander 1700ms ease-in-out var(--d) both, blink 520ms ease-in-out calc(var(--d) + 200ms) 3 alternate;
+}
+@keyframes wander { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 50% { translate: var(--dx) var(--dy); } 85% { opacity: 1; } 100% { opacity: 0; translate: var(--ex) var(--ey); } }
+@keyframes blink { to { scale: 0.45; } }
+
+/* ---------- plain: a drop of ink lands and the page spreads from it ---------- */
+.sc-ink { --wet: color-mix(in oklab, var(--ink) 34%, transparent); }
+.sc-inkdrop {
+  left: var(--ox); top: var(--oy); width: 14px; height: 18px; margin: -12px -7px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--ink);
+  animation: ink-fall var(--lead) var(--ease-in) both, ink-land 260ms var(--ease) var(--lead) forwards;
+}
+@keyframes ink-fall { 0% { opacity: 0; translate: 0 -64px; scale: 0.5 1.3; } 25% { opacity: 0.9; } 100% { opacity: 0.9; translate: 0 0; scale: 1 1; } }
+@keyframes ink-land { to { opacity: 0; scale: 2.6 0.2; } }
+.sc-spl {
+  left: var(--ox); top: var(--oy); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%;
+  background: var(--ink); animation: splash 560ms var(--ease-emph) var(--d) both;
+}
+@keyframes splash { 0% { opacity: 0; translate: 0 0; scale: 1; } 1% { opacity: 0.85; } 100% { opacity: 0; translate: var(--tx) var(--ty); scale: 0.2; } }
+.sc-wet {
+  left: var(--ox); top: var(--oy); width: 0; height: 0; border-radius: 50%;
+  border: 1.5px solid var(--wet); animation: wet 900ms var(--ease-emph) var(--d) both;
+}
+@keyframes wet { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; width: 280px; height: 280px; margin: -140px; } }

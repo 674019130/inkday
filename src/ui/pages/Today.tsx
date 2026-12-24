@@ -1,23 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SecKey, Task } from '../../core/model';
 import { activeTasks, dayProgress, heatLevel, heatStart, heatStats, heatVal } from '../../core/derive';
 import { addDays, dayNum, fmtMonthDay, fmtShort, fmtWeekday, toDate } from '../../core/dates';
-import { S, L, blankDay, emit, useApp } from '../../app/store';
-import { carryOver, carryable, go, moveTaskSec, plainOf, setStatus, toggleHeat } from '../../app/actions';
+import { S, L, asList, blankDay, emit, useApp } from '../../app/store';
+import { useThings } from '../../app/share';
+import { carryOver, carryable, go, moveTaskSec, plainOf, setStatus, toggleHeat, toggleList } from '../../app/actions';
 import { Box, Pie, cx, vars, Icon } from '../bits';
 import { AddInput, TaskRow, clearDayDragId, getDayDragId } from '../Task';
 import { DatePop } from '../DatePop';
+import { Fold } from '../Fold';
 import { Say, heatMark } from '../Say';
 import { NotesEditor } from '../Notes';
-import { Footnotes } from './Records';
-import { Rain } from '../Rain';
-import { collapseOut, reduced } from '../fx';
-import { useWind, wireGive, wirePath, wireY } from '../wind';
+import { OrganizeBox, ViewToggle } from '../Organize';
+import { Stream } from '../Stream';
+import { useSky } from '../Backdrop';
+import { pop } from '../cheer';
+import { afterPaint, collapseOut, reduced } from '../fx';
 
-export function Head({ title, sub, right }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode }) {
+export function Head({ title, sub, right, className, style }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <div className="pg-head" data-enter="">
-      <div className="pg-title"><h1>{title}</h1>{sub != null && <span className="sub">{sub}</span>}</div>
+    <div className={cx('pg-head', className)} style={style} data-enter="">
+      <div className="pg-title"><h1>{title}</h1>{sub != null && <span className="pg-sub">{sub}</span>}</div>
       {right}
     </div>
   );
@@ -86,10 +89,10 @@ function HeatGrid() {
       const dayTasks = dayRec ? activeTasks(dayRec) : [];
       const dayDone = dayTasks.filter(t => t.st === 2).length;
       const statusText = v === null
-        ? L('未记录', 'No entries')
+        ? L('空白页', 'Blank page')
         : dayTasks.length > 0
         ? L(`完成 ${dayDone}/${dayTasks.length}`, `${dayDone}/${dayTasks.length} done`)
-        : L('写了随记', 'Notes written');
+        : L('写了几句', 'Wrote a little');
       const label = `${fmtMonthDay(k, lang)} ${fmtWeekday(k, lang)} · ${statusText}`;
       cells.push(v === undefined
         ? <i key={k} className="hc l-f" style={pos} aria-hidden="true" />
@@ -126,8 +129,8 @@ function HeatGrid() {
           {activeTaskList.length > 0
             ? L(`完成 ${activeDone}/${activeTaskList.length}`, `${activeDone}/${activeTaskList.length} done`)
             : activeHasNotes
-            ? L('写了随记', 'Notes written')
-            : L('未记录', 'No entries')}
+            ? L('写了几句', 'Wrote a little')
+            : L('空白页', 'Blank page')}
         </span>
       </>
     )
@@ -312,85 +315,6 @@ function Heat({ bodyRef }: { bodyRef: React.RefObject<HTMLDivElement | null> }) 
   );
 }
 
-/* ---------- sky ---------- */
-const GLORY = ['#2d6bff', '#e6397f', '#8a4dff'];
-const lobes = (cx0: number, cy: number, R: number) => {
-  let d = '';
-  const p = (a: number, r: number) => `${(cx0 + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
-  for (let k = 0; k < 5; k++) {
-    const a0 = ((k * 72 - 126) * Math.PI) / 180, a1 = ((k * 72 - 90) * Math.PI) / 180, a2 = ((k * 72 - 54) * Math.PI) / 180;
-    d += (k ? '' : `M${p(a0, R * 0.84)}`) + `Q${p(a1, R * 1.2)} ${p(a2, R * 0.84)}`;
-  }
-  return d + 'Z';
-};
-const rays = (cx0: number, cy: number, R: number) => [0, 1, 2, 3, 4].map(k => { const a = ((k * 72 - 90) * Math.PI) / 180; return `M${cx0} ${cy}L${(cx0 + Math.cos(a) * R).toFixed(1)} ${(cy + Math.sin(a) * R).toFixed(1)}`; }).join('');
-const PETAL = lobes(24, 38, 15), STAR = rays(24, 38, 13);
-
-const Teru = () => (
-  <svg className="teru" viewBox="0 0 40 66" aria-hidden="true">
-    <path className="str" d="M20 0V12" />
-    <path className="cloth" d="M11.5 29C9 39 7 49 4 58q5-3 8 1 4-4 8 1 4-5 8-1 3-4 8-1c-3-9-5-19-7.5-29z" />
-    <circle className="head" cx="20" cy="22" r="11" />
-    <path className="tie" d="M12 31q8 4.5 16 0" />
-    <g className="face f0"><path d="M14.5 22.5h3.2M22.3 22.5h3.2" /></g>
-    <g className="face f1"><circle cx="16" cy="22" r="1.4" /><circle cx="24" cy="22" r="1.4" /></g>
-    <g className="face f2"><path d="M14 23.2q2-2.8 4 0M22 23.2q2-2.8 4 0M17.4 26.2q2.6 2.4 5.2 0" /><circle className="blush" cx="13.4" cy="26.4" r="1.9" /><circle className="blush" cx="26.6" cy="26.4" r="1.9" /></g>
-  </svg>
-);
-const Glory = ({ i }: { i: number }) => (
-  <svg className="glory" viewBox="0 0 48 60" style={vars({ '--petal': GLORY[i % 3] })} aria-hidden="true">
-    <path className="stem" d="M24 0c0 8-3 12 0 20" />
-    <path className="leaf" d="M24 7c6-5 14-2 13 5-5 2-10 0-13-5z" />
-    <g className="bud"><path d="M24 20c-5 8-4 18 0 22 4-4 5-14 0-22z" /><path className="twist" d="M24 23c-2 6 2 10 0 17" /></g>
-    <g className="bloom"><path className="petal" d={PETAL} /><path className="star" d={STAR} /><circle className="throat" cx="24" cy="38" r="4.2" /></g>
-  </svg>
-);
-
-const NightLight = ({ paper }: { paper: boolean }) => (
-  <svg className="night-light" viewBox="0 0 36 74" aria-hidden="true">
-    <path d="M18 0V20" stroke="currentColor" strokeWidth=".8" />
-    {paper ? <>
-      <path d="M18 47V59m-2-6v8m4-8v8" stroke="currentColor" />
-      <rect className="lit" x="6" y="20" width="24" height="28" rx="10" />
-      <path d="M8 26h20M6 31h24M6 36h24M8 41h20M12 20h12M12 48h12" stroke="var(--canvas)" opacity=".45" />
-      <path d="M13 19h10M13 49h10" stroke="currentColor" strokeWidth="3" />
-    </> : <>
-      <path className="lit" d="M18 18Q20 31 30 33Q20 35 18 48Q16 35 6 33Q16 31 18 18Z" />
-      <circle cx="18" cy="54" r="1.5" fill="currentColor" />
-    </>}
-  </svg>
-);
-
-const CHARM_XS = [[], [72], [62, 80], [55, 69, 83], [50, 62, 74, 86], [46, 56.5, 67, 77.5, 88]];
-const STAR_XS = [[], [52], [42, 55], [33, 45, 57], [29, 39, 49, 59], [26, 35, 44, 53, 62]];
-
-function Sky({ first }: { first: Task[] }) {
-  const pal = S.settings.pal;
-  const band = useRef<HTMLDivElement>(null), line = useRef<SVGPathElement>(null);
-  useWind(band, line, pal);
-  if (pal === 'base') return null;
-  const active = first.filter(t => !t.forwarded);
-  const F = active.slice(0, 5), done = active.filter(t => t.st === 2).length;
-  const xs = CHARM_XS[F.length];
-  const stars = STAR_XS[F.length];
-  const Draw = pal === 'rain' ? Teru : Glory;
-  return (
-    <div ref={band} className={cx('sky', active.length > 0 && done === active.length && 'clear')} style={vars({ '--clear': active.length ? done / active.length : 0 })} data-enter="">
-      {pal === 'rain' && <Rain amount={active.length ? 1 - done / active.length : 1} />}<i className="rays" />
-      <svg className="sky-line" viewBox="0 0 100 230" preserveAspectRatio="none" aria-hidden="true">
-        <path ref={line} className={pal === 'rain' ? 'wire' : 'vine'} d={wirePath()} />
-      </svg>
-      {F.map((t, i) => (
-        <button key={t.id} type="button" className={`charm st-${t.st}`} data-tid={t.id} aria-label={plainOf(t)} aria-pressed={t.st === 2} data-tip={plainOf(t)} style={vars({ '--x': `${xs[i]}%`, '--y': `${wireY(xs[i]) / 2.3}%`, '--i': i, '--star-x': `${stars[i]}%`, '--star-y': `${wireY(stars[i]) / 4.6}%`, '--k': wireGive(xs[i]), '--k-star': wireGive(stars[i]) })}
-          disabled={!!t.forwarded} onClick={() => setStatus(t.id, t.st === 2 ? 0 : 2)}>
-          <Draw i={i} />
-          <NightLight paper={pal === 'rain'} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /* ---------- page ---------- */
 function Block({ sec, label, list, date }: { sec: SecKey; label: string; list: Task[]; date: string }) {
   const [secDrop, setSecDrop] = useState(false);
@@ -458,20 +382,23 @@ function Block({ sec, label, list, date }: { sec: SecKey; label: string; list: T
         {adding && <AddInput date={date} sec={sec} onClose={() => { S.ui.adding = null; emit(); }} />}
       </ul>
       {!adding && <footer className="card-f">
-        <button type="button" className="add-row" onClick={open}><span className="plus"><Icon n="add" /></span>{L('新的一件', 'Add one')}</button>
+        <button type="button" className="add-row" onClick={open}><span className="add-mark"><Icon n="add" /></span>{L('新的一件', 'Add one')}</button>
       </footer>}
     </section>
   );
 }
 
-function BacklogItem({ today, item }: { today: string; item: ReturnType<typeof carryable>[number] }) {
+/** Lines come in one after another, up to where the list runs out of sight. */
+const LAST_IN = 9;
+
+function BacklogItem({ today, item, at }: { today: string; item: ReturnType<typeof carryable>[number]; at: number }) {
   const { t, k: srcDay } = item;
   const rowRef = useRef<HTMLLIElement>(null);
   const [completing, setCompleting] = useState(false);
   const shownSt = completing ? 2 : t.st;
   const prog = t.subs.length ? t.subs.filter(s => s.st === 2).length / t.subs.length : shownSt === 1 ? 0.5 : 0;
   return (
-    <li ref={rowRef} className={cx('backlog-row', `st-${shownSt}`, completing && 'is-completing')} style={vars({ '--p': prog })}>
+    <li ref={rowRef} className={cx('backlog-row', `st-${shownSt}`, completing && 'is-completing')} style={vars({ '--p': prog, '--k': Math.min(at, LAST_IN) })}>
       <Box
         st={shownSt}
         onToggle={alt => {
@@ -486,9 +413,9 @@ function BacklogItem({ today, item }: { today: string; item: ReturnType<typeof c
           }
           setCompleting(true);
           const el = rowRef.current;
-          el?.querySelector('.box')?.classList.add('bursting');
-          if (el) collapseOut(el, () => setStatus(t.id, 2), 210);
-          else setTimeout(() => setStatus(t.id, 2), 210);
+          afterPaint(() => pop(el?.querySelector('.box')));
+          if (el) collapseOut(el, () => setStatus(t.id, 2), 320);
+          else setTimeout(() => setStatus(t.id, 2), 320);
         }}
       />
       <button
@@ -514,6 +441,54 @@ function BacklogItem({ today, item }: { today: string; item: ReturnType<typeof c
   );
 }
 
+/** Enough lines to fill the list; a long queue lays in the rest once it has opened, so opening costs the same at any length. */
+const FULL = 14, OPENED = 420;
+function Backlog({ today, carry }: { today: string; carry: ReturnType<typeof carryable> }) {
+  const [all, setAll] = useState(carry.length <= FULL);
+  useEffect(() => {
+    if (all) return;
+    const t = setTimeout(() => startTransition(() => setAll(true)), OPENED);
+    return () => clearTimeout(t);
+  }, [all]);
+  return (
+    <ul className="backlog-list">
+      {(all ? carry : carry.slice(0, FULL)).map((x, i) => <BacklogItem key={x.t.id} today={today} item={x} at={i} />)}
+    </ul>
+  );
+}
+
+/** What is left from earlier days, one press away, in a row with whatever else can wait. Opening it re-renders none of the
+    lines: they come in ready-made. */
+function Waiting({ n, list, children }: { n: number; list: React.ReactNode; children?: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="later-row">
+        {n > 0 && (
+          <button type="button" className="backlog-sum" aria-expanded={open} aria-controls="backlog" onClick={() => setOpen(!open)}>
+            <Icon n="chevron-right" />
+            <span>{L(`之前还有 ${n} 件在排队`, `${n} still waiting from earlier`)}</span>
+          </button>
+        )}
+        {children}
+      </div>
+      {n > 0 && <Fold open={open} id="backlog">{list}</Fold>}
+    </>
+  );
+}
+
+/** The question an empty day opens with. The first line is written right where it stands. */
+function Ask({ k, text }: { k: string; text: string }) {
+  if (S.ui.adding?.date !== k) return (
+    <button type="button" className="ask" onClick={() => { S.ui.adding = { sec: 'first', date: k }; emit(); }}>{text}</button>
+  );
+  return <ul className="ask is-on"><AddInput date={k} sec="first" placeholder={text} onClose={() => { S.ui.adding = null; emit(); }} /></ul>;
+}
+
+/** What a day of so many lines takes, in pixels: the more there is to read, the higher up it starts. */
+const heightOf = (first: Task[], second: Task[]) =>
+  first.reduce((n, t) => n + 46 + t.subs.length * 28, 0) + second.reduce((n, t) => n + 32 + t.subs.length * 28, 0) + (first.length && second.length ? 190 : 130);
+
 export function TodayPage() {
   const s = useApp();
   const { ui, today } = s;
@@ -524,28 +499,53 @@ export function TodayPage() {
   const isFuture = k > today, isPast = k < today;
   const streak = heatStats(s.vault, today).streak.length;
   const empty = blankDay(k);
+  const quiet = useSky().pal !== 'base';
+  // Read ahead, so the sentence and the share card open with their pauses and pictures in place.
+  useThings(k);
   const carry = k === today ? carryable(k) : [];
+  const queue = <Backlog today={k} carry={carry} />;
+  const backlog = carry.length > 0 && <div className="backlog"><Waiting n={carry.length} list={queue} /></div>;
   const emptyHint = isFuture
-    ? L('写下这天最重要的事', 'Write what matters most that day')
+    ? L('这天最要紧的是什么？', 'What matters most that day?')
     : isPast
-    ? L('补记这天最重要的事', 'Write what mattered most that day')
-    : L('写下今天最重要的事', 'Write what matters most today');
-  const sub = (
-    <>
-      {fmtWeekday(k, lang)}{k === today && L('，今天', ', Today')}
-      {k === today && streak >= 3 && (
-        <> <button type="button" className="streak" data-tip={L('连续写日记的天数', 'Days written in a row')} onClick={() => toggleHeat()}><Icon n="fire" solid /><b className="n">{streak}</b>{L(' 天', streak > 1 ? ' days' : ' day')}</button></>
-      )}
-    </>
+    ? L('补上这天最要紧的事', 'Fill in what mattered that day')
+    : L('今天最要紧的是什么？', 'What matters most today?');
+  const run = k === today && streak >= 3 && !(quiet && empty) && (
+    <button type="button" className="streak" data-tip={L('连续写日记的天数', 'Days written in a row')} onClick={() => toggleHeat()}><Icon n="fire" />{L(`连写 ${streak} 天`, `${streak}-day streak`)}</button>
   );
+  const sub = quiet ? run || undefined : <>{fmtWeekday(k, lang)}{k === today && L('，今天', ', Today')}{run}</>;
   const dayTitleRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const dayPopOpen = Boolean(ui.dayPicker);
+  // a day whose things have all been carried on has nothing left to say, so it is always a list
+  const some = [...first, ...second].some(t => !t.forwarded), stream = some && !asList();
+  // the sentence has no rows to add to, so "new task" goes to the line that sorts what it is told
+  const adding = stream && ui.adding?.date === k;
+  useEffect(() => {
+    if (!adding) return;
+    S.ui.adding = null;
+    S.ui.sorting = true;
+    emit();
+    bodyRef.current?.querySelector<HTMLTextAreaElement>('.org-bar textarea')?.focus();
+  }, [adding]);
   const setDayPopOpen = (open: boolean) => { S.ui.dayPicker = open; emit(); };
+  const setSorting = (on: boolean) => { S.ui.sorting = on; emit(); };
+  const title = quiet ? L(`${fmtMonthDay(k, lang)}，${fmtWeekday(k, lang)}`, `${fmtWeekday(k, lang)}, ${fmtMonthDay(k, lang)}`) : fmtMonthDay(k, lang);
+  // what can wait: seen when it is looked for
+  const later = (
+    <div className="day-later">
+      <Waiting n={carry.length} list={queue}>
+        {!ui.sorting && <button type="button" className="later" onClick={() => setSorting(true)}><Icon n="sparkles" />{L('一句话整理', 'Sort it out')}</button>}
+        {some && <button type="button" className="later" data-kbd="L" data-tip={ui.list ? L('放着不动，也会回到一句话', 'Left alone, it goes back by itself') : L('勾选、改字、调整顺序', 'Tick, edit and reorder')} onClick={() => toggleList()}><Icon n={ui.list ? 'sentence' : 'list'} />{ui.list ? L('换成一句话', 'As a sentence') : L('换成清单', 'As a list')}</button>}
+      </Waiting>
+      {ui.sorting && <OrganizeBox key={k} day={k} variant="bar" onClose={() => setSorting(false)} />}
+    </div>
+  );
   return (
     <>
-      <Sky first={first} />
       <Head
+        className={quiet ? cx('day-head', empty && 'is-blank', (dayPopOpen || ui.heat) && 'is-open') : undefined}
+        style={quiet ? vars({ '--need': `${empty || stream ? 0 : heightOf(first, second)}px` }) : undefined}
         title={
           <>
             <button
@@ -558,7 +558,7 @@ export function TodayPage() {
               data-kbd={dayPopOpen ? undefined : 'G'}
               onClick={() => setDayPopOpen(!dayPopOpen)}
             >
-              <span>{fmtMonthDay(k, lang)}</span>
+              <span>{title}</span>
               <Icon n="chevron-down" className="day-pick-ic" />
             </button>
             {dayPopOpen && (
@@ -576,36 +576,44 @@ export function TodayPage() {
           </>
         }
         sub={sub}
-        right={<WeekStrip />}
+        right={quiet ? <div className="day-more"><WeekStrip /></div> : <WeekStrip />}
       />
       <Heat bodyRef={bodyRef} />
-      <div className="day-body" ref={bodyRef}>
-        {carry.length > 0 && (
-          <details className="backlog" key={k}>
-            <summary className="backlog-sum">
-              <Icon n="chevron-right" />
-              <span>{L(`之前还有 ${carry.length} 件未完成`, `${carry.length} unfinished from earlier days`)}</span>
-            </summary>
-            <ul className="backlog-list">
-              {carry.map(x => <BacklogItem key={x.t.id} today={k} item={x} />)}
-            </ul>
-          </details>
-        )}
-        {empty ? (
+      <div className={cx('day-body', quiet && 'quiet')} ref={bodyRef}>
+        {!quiet && <div className="day-tools" data-enter="">
+          <OrganizeBox key={k} day={k} variant="bar" />
+          {some && <ViewToggle />}
+        </div>}
+        {empty && quiet ? (
+          <div className="blank" data-enter="">
+            <Ask k={k} text={emptyHint} />
+            <div className={cx('blank-more', ui.sorting && 'is-on')}>
+              <NotesEditor date={k} empty />
+              {later}
+            </div>
+          </div>
+        ) : empty ? (
           <div className="empty" data-enter="">
             <div className="art"><Icon n={isFuture ? 'sunrise' : 'moon-stars'} className="draw" /></div>
-            <div className="hint"><kbd>N</kbd>{emptyHint}</div>
+            <button type="button" className="hint" onClick={() => { S.ui.adding = { sec: 'first', date: k }; emit(); }}><kbd>N</kbd>{emptyHint}</button>
+            {backlog}
             <NotesEditor date={k} empty />
           </div>
         ) : (
           <>
-            <Say k={'day:' + k} />
-            <Block sec="first" label={L('最重要的事', 'Most important')} list={first} date={k} />
-            <Block sec="second" label={L('次重要的事', 'Also')} list={second} date={k} />
+            {!stream && <Say k={'day:' + k} />}
+            {stream ? (
+              <Stream key={'stream:' + k} date={k} />
+            ) : (
+              <>
+                <Block sec="first" label={L('最重要的事', 'Most important')} list={first} date={k} />
+                <Block sec="second" label={L('次重要的事', 'Also')} list={second} date={k} />
+              </>
+            )}
+            {quiet ? later : backlog}
             <section className="block dcard notes" data-enter="">
               <h2 className="sec-label">{L('随记', 'Notes')}</h2>
               <NotesEditor date={k} />
-              <Footnotes date={k} />
             </section>
           </>
         )}

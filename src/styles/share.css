@@ -1,0 +1,40 @@
+/* Sharing a day (ui/Share.tsx). In picture mode the card runs to the panel's own edges, so it is never a frame
+   inside a frame. */
+.share.sheet { --pad: 16px; top: 50%; translate: -50% -50%; width: min(480px, calc(100% - var(--sbw, 0px) - 32px)); max-height: calc(100% - 48px); padding: 0; overflow: hidden; transform-origin: 50% 50%; }
+.share.pic { width: clamp(448px, calc((100vh - 120px) * 0.75), 480px); }
+@keyframes share-in { from { opacity: 0; scale: 0.96; } }
+.share.sheet:not(.out) { animation-name: share-in; }
+.sh-body { min-height: 0; overflow: auto; scrollbar-width: none; }
+.sh-body::-webkit-scrollbar { display: none; }
+.sh-pic { position: relative; aspect-ratio: 3 / 4; background: var(--fill-1); }
+.sh-pic canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Too short for the card to fill the panel and leave the bar whole: it stands free, still seen in full. */
+@media (max-height: 717px) {
+  .share.pic .sh-body { display: flex; justify-content: center; padding-top: 16px; }
+  .share.pic .sh-pic { height: calc(100vh - 136px); flex: none; border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 12px 32px -12px rgb(16 22 46 / 0.28); }
+}
+.sh-text {
+  padding: 32px 28px 24px;
+  font: 500 var(--fs-h3)/1.7 var(--font); color: var(--ink-3); overflow-wrap: anywhere;
+  -webkit-user-select: text; user-select: text;
+}
+.sh-text.plain, .sh-text .mine { color: var(--ink); }
+.sh-text.plain { white-space: pre-line; }
+.sh-text .note { white-space: nowrap; }
+.sh-text b { font-weight: 700; }
+.sh-text s { color: var(--ink-3) !important; text-decoration-thickness: 1.5px; }
+.sh-bar { display: flex; align-items: center; gap: 8px; flex: none; padding: 12px var(--pad); }
+.sh-bar .sp { flex: 1; }
+.sh-bar .btn { min-width: 84px; justify-content: center; }
+.sh-skies { display: flex; }
+.sh-skies button { position: relative; width: 20px; height: 28px; transition: scale var(--spring); }
+.sh-skies button::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%;
+  background: linear-gradient(160deg, var(--a), var(--b));
+  transition: scale var(--d2) var(--ease-emph), box-shadow var(--d2) var(--ease);
+}
+.sh-skies button:hover::before { scale: 1.12; }
+.sh-skies button[aria-pressed="true"]::before { scale: 0.86; box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--accent); }
+.sh-skies button:active { scale: var(--press-ic); }
+.share .p-none { padding: 40px 0; }
+@media (prefers-reduced-motion: reduce) { .sh-skies button::before { transition: none; } }

@@ -44,3 +44,13 @@ pub fn reveal(path: &Path) -> Result<(), String> {
     }
     open(&path.to_string_lossy())
 }
+
+/// Selects a file in the Finder.
+pub fn show(path: &Path) -> Result<(), String> {
+    Command::new("/usr/bin/open")
+        .arg("-R")
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}

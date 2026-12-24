@@ -2,37 +2,51 @@
    The vault is small (a few hundred files), so this stays simpler than fine-grained subscriptions. */
 import { useSyncExternalStore } from 'react';
 import type { Backend, Commit } from '../backend/types';
-import type { Day, Lang, Person, Project, SecKey, St, Task, Vault, WorkKind } from '../core/model';
+import type { Day, Lang, Person, SecKey, St, Task, Vault, WorkKind } from '../core/model';
 import { todayKey } from '../core/dates';
+import type { Trouble } from '../core/trouble';
 
-export type View = 'records' | 'today' | 'board' | 'lists' | 'people' | 'project' | 'git' | 'settings';
-export type Pal = 'base' | 'summer' | 'rain';
-export type Theme = 'system' | 'light' | 'dark';
+export type View = 'records' | 'today' | 'days' | 'board' | 'lists' | 'keeps' | 'people' | 'git' | 'settings' | 'about';
+export type Pal = 'base' | 'summer' | 'rain' | 'storm';
+/** `sky`: light and dark follow the time of day outside. */
+export type Theme = 'sky' | 'system' | 'light' | 'dark';
 export type SyncMode = 0 | 1 | 2;
-export type SyncPhase = 'synced' | 'dirty' | 'syncing' | 'conflict' | 'offline' | 'local';
+export type SyncPhase = 'synced' | 'dirty' | 'syncing' | 'offline' | 'local';
 
 export interface Change { path: string; key: string; summary: string }
 
 export interface UIState {
-  recordFilter?: {kind?: import('../core/records').Category; name?:string; date?:string};
+  recordFilter?: {kind?: import('../core/records').Category; name?:string};
   view: View;
   day: string;
-  proj: string;
   person: string | null;
   heat: boolean;
   focus: string | null;
+  /** The sidebar is pinned open; otherwise it slides in from the edge when asked for. */
   sidebar: boolean;
+  peek?: boolean;
   collapsed: string[];
   workKind: WorkKind;
   jump: string | null;
   /** Bumped on navigation so the page remounts with its enter animation. */
   nav: number;
   dir: number;
-  overlay: null | 'palette' | 'cheat';
+  overlay: null | 'palette' | 'cheat' | 'share' | 'export';
+  /** The page has made way for the paper it leaves on (ui/Export.tsx), which opens on this stretch if there is one. */
+  exporting?: { span?: import('../core/stretch').Span; date?: string };
   editing: string | null;
   adding: { sec: SecKey; date: string } | null;
   addingSub: string | null;
   dayPicker?: boolean;
+  /** The line that sorts what it is told is open at the foot of the day. */
+  sorting?: boolean;
+  /** The month on show in the calendar of days, `YYYY-MM`. */
+  month: string;
+  /** The day is laid out as a list to work on. Asked for each time: a day is told as a sentence, and left alone it is one
+      again (ui/Rest.tsx). */
+  list: boolean;
+  /** Nobody has touched anything for a while: the window shows the day as a sentence (ui/Rest.tsx). */
+  rest: boolean;
 }
 
 export interface SyncState {
@@ -44,6 +58,10 @@ export interface SyncState {
   changes: Change[];
   conflicts: string[];
   step: string;
+  /** Commits this Mac has and the remote does not. */
+  ahead: number;
+  /** Why the last try did not work out, until one does. `saved`: the words are safe in the local history. */
+  error?: Trouble & { saved: boolean };
 }
 
 export interface Settings {
@@ -53,6 +71,14 @@ export interface Settings {
   mode: SyncMode;
   /** Show on-device recognizer suggestions. */
   guess: boolean;
+  /** The appearance was settled since skies began to follow the clock, by hand or by the first sky chosen. */
+  look?: 1;
+  /** `theme` was flipped away from the sky with the shortcut; flipping back returns to it. */
+  skyBack?: boolean;
+  /** The sidebar stays open. */
+  side?: boolean;
+  /** Left alone, the window turns into the day's sentence. */
+  rest?: boolean;
 }
 
 export interface AppState {
@@ -76,6 +102,8 @@ const saved = (): Partial<Settings> => {
 const sysLang = (): Lang => (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 const s0 = saved();
 const params = new URLSearchParams(location.search);
+/** A sky picked before skies followed the clock starts following it; public/theme.js reads it the same way. */
+const adoptSky = !s0.look && !!s0.pal && s0.pal !== 'base';
 
 const today = todayKey();
 export const S: AppState = {
@@ -83,16 +111,15 @@ export const S: AppState = {
   started: false,
   backend: null,
   vaultPath: null,
-  vault: { days: {}, people: [], projects: [], works: [], places: [] },
+  vault: { days: {}, people: [], works: [], places: [], keeps: [] },
   today,
   ui: {
     view: (params.get('v') as View) || 'today',
     day: today,
-    proj: params.get('p') || '',
     person: null,
     heat: params.has('heat'),
     focus: null,
-    sidebar: params.get('sb') !== '0',
+    sidebar: params.has('sb') ? params.get('sb') !== '0' : !!s0.side,
     collapsed: [],
     workKind: 'book',
     jump: null,
@@ -102,14 +129,21 @@ export const S: AppState = {
     editing: null,
     adding: null,
     addingSub: null,
+    month: today.slice(0, 7),
+    list: params.has('list'),
+    rest: false,
   },
-  sync: { phase: 'synced', mode: s0.mode ?? 0, branch: 'main', remote: null, last: null, changes: [], conflicts: [], step: '' },
+  sync: { phase: 'synced', mode: s0.mode ?? 0, branch: 'main', remote: null, last: null, changes: [], conflicts: [], step: '', ahead: 0 },
   settings: {
     lang: (params.get('lang') as Lang) || s0.lang || sysLang(),
-    theme: (params.get('t') as Theme) || s0.theme || 'system',
+    theme: (params.get('t') as Theme) || (adoptSky ? 'sky' : s0.theme) || 'system',
     pal: (params.get('pal') as Pal) || s0.pal || 'base',
     mode: s0.mode ?? 0,
     guess: s0.guess ?? true,
+    look: s0.look ?? (adoptSky ? 1 : undefined),
+    skyBack: s0.skyBack,
+    side: s0.side ?? false,
+    rest: s0.rest ?? true,
   },
   undo: [],
   drafts: {},
@@ -133,11 +167,15 @@ export function useApp(): AppState {
   return S;
 }
 
-/** Nothing written for day `k` yet, so today's page shows its empty state instead of the sections. */
+/** Nothing written for day `k` yet, so today's page shows its empty state instead of the sections. Over a sky the first
+    line is written right where the question stood; the plain page moves to its sections for that. */
 export const blankDay = (k: string) => {
   const d = S.vault.days[k];
-  return !d?.first.length && !d?.second.length && !d?.notes.trim() && !S.ui.adding;
+  return !d?.first.length && !d?.second.length && !d?.notes.trim() && (S.settings.pal !== 'base' || !S.ui.adding);
 };
+
+/** The day page shows its list: asked for, or for as long as one of its lines is being written in. */
+export const asList = () => S.ui.list || !!S.ui.editing || !!S.ui.addingSub;
 
 export const L = (zh: string, en: string) => (S.settings.lang === 'en' ? en : zh);
 
@@ -152,11 +190,6 @@ export const personOf = (n: string | null | undefined): Person | undefined => {
   if (!n) return undefined;
   const q = n.toLowerCase();
   return S.vault.people.find(p => p.id === n || p.name.toLowerCase() === q || p.aliases.some(a => a.toLowerCase() === q));
-};
-export const projOf = (n: string | null | undefined): Project | undefined => {
-  if (!n) return undefined;
-  const q = n.toLowerCase();
-  return S.vault.projects.find(p => p.id === n || p.name.toLowerCase() === q || p.aliases.some(a => a.toLowerCase() === q));
 };
 export const dayOf = (k: string): Day | undefined => S.vault.days[k];
 

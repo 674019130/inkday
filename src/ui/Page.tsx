@@ -7,11 +7,13 @@ import { TodayPage } from './pages/Today';
 import { BoardPage } from './pages/Board';
 import { ListsPage } from './pages/Lists';
 import { PeoplePage } from './pages/People';
-import { ProjectPage } from './pages/Project';
 import { GitPage } from './pages/Git';
+import { AboutPage } from './pages/About';
 import { SettingsPage } from './pages/Settings';
+import { KeepsPage } from './pages/Keeps';
+import { DaysPage } from './pages/Days';
 
-const PAGES = { records: RecordsPage, today: TodayPage, board: BoardPage, lists: ListsPage, people: PeoplePage, project: ProjectPage, git: GitPage, settings: SettingsPage };
+const PAGES = { records: RecordsPage, today: TodayPage, days: DaysPage, board: BoardPage, lists: ListsPage, keeps: KeepsPage, people: PeoplePage, git: GitPage, settings: SettingsPage, about: AboutPage };
 
 export function Page() {
   const { ui } = useApp();

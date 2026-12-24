@@ -8,8 +8,8 @@
 | --- | --- |
 | 原生引擎 | 旧的 recognize IPC 已移出。两个架构均在应用进程内计算。引擎与前端须成对升级。 |
 | detect_entities(lines, registry) | 每批最多 64 个原始单行字符串，保序返回二维数组。保留列表、勾选和标题前缀的 UTF-16 长度。空行和以中英文冒号结尾的行返回空数组。超出批次上限会返回错误。 |
-| 登记与建议 | people、projects 均为含 name 和 aliases 的对象数组。按长度优先匹配，等长同名优先人物。ignored 使用原始命中文本、忽略大小写，优先于登记。别名要分别忽略。登记命中为 user_override 和 auto，其余为 model 或 rule 和 ask。score 可空。 |
-| 作品与项目 | 不读取作品库，跳过书名号区域，作品头只供测试比较。未登记的项目不输出。显式语法冲突、设置开关、写回和撤销由前端负责。 |
+| 登记与建议 | people 为含 name 和 aliases 的对象数组。按长度优先匹配，ignored 使用原始命中文本、忽略大小写，优先于登记。别名要分别忽略。登记命中为 user_override 和 auto，其余为 model 或 rule 和 ask。score 可空。 |
+| 作品 | 不读取作品库，跳过书名号区域，作品头只供测试比较。显式语法冲突、设置开关、写回和撤销由前端负责。 |
 | 新识别范围 | 月份相对词、生活事务、常见科室长词、并列姓名、云服务语境扩大召回。新词可能增加建议，不能直接据此写入日记。历史复盘时间、截止前后缀和纯品牌语境依照 GUIDE v5。并列姓名按前一项分数乘 0.9，无分数时以 1 为基准。 |
 | 启动和故障 | 启动后在后台校验 SHA-256。entity_status 无需等待推理锁。首次 detect_entities 或 entity_warmup 在 blocking 线程加载模型。idle → loading → ready。网络模型或运行库缺失、损坏或加载失败进入 rules_only，可能漏人名。基础规则数据损坏进入 error。替换资源后重启。 |
 | 资源和构建 | 资源目录纳入 Git，唯独 libonnxruntime.dylib 不进 Git，由 tools/fetch-ort.sh 在 tauri dev/build 前从微软官方发布页下载、校验压缩包哈希，保留微软的 Developer ID 签名不改动，再对照 manifest.sha256。根目录 ml/ 仍为本地研究区，普通构建无需研究目录。两个旧评测客户端、旧配置、子进程及发布脚本快照在 archive/2.0-recognizer/。 |

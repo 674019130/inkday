@@ -2,7 +2,7 @@ import { useRecords } from '../../app/records';
 import { shelves } from '../../core/journalIndex';
 import { states } from '../../core/records';
 import { openRecords } from './Records';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { St, WorkKind } from '../../core/model';
 import { formatShopLine, openShopGroups, placeItems, shopItems, tagLists, type ShopGroup } from '../../core/derive';
 import { fmtShort } from '../../core/dates';
@@ -12,6 +12,7 @@ import { hue } from '../../core/files';
 import { Box, cx, vars, Icon } from '../bits';
 import { tagHue } from '../Tok';
 import { Head } from './Today';
+import { Seg } from '../Seg';
 
 const KIND_NAME = (k: WorkKind) => ({ book: L('书影', 'Books & film'), film: L('影', 'Films'), music: L('歌', 'Music'), game: L('游戏', 'Games') })[k];
 const ST_NAME = (k: WorkKind) => ({
@@ -34,41 +35,27 @@ function Works({ works, observed }: ReturnType<typeof shelves>) {
     const pair = states[row.phase]; return L(pair[0], pair[1]);
   };
   const stage = useRef<HTMLDivElement>(null);
-  const seg = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const pendingKind = useRef<WorkKind | null>(null);
+  // the chip moves at once; the shelf follows after it has cleared
+  const [pending, setPending] = useState<WorkKind | null>(null);
   const [adding, setAdding] = useState(false);
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => clearTimers, []);
-  useLayoutEffect(() => {
-    const sync = () => {
-      const on = seg.current?.querySelector<HTMLElement>('.is-on'), th = seg.current?.querySelector<HTMLElement>('.thumb');
-      if (!on || !th) return;
-      th.style.setProperty('--tw', on.offsetWidth + 'px');
-      th.style.translate = `${on.offsetLeft}px 0`;
-    };
-    sync();
-    const host = seg.current;
-    if (!host || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(sync);
-    ro.observe(host);
-    return () => ro.disconnect();
-  });
   const setKind = (k: WorkKind) => {
-    const active = pendingKind.current ?? kind;
+    const active = pending ?? kind;
     if (k === active) return;
     clearTimers();
     const el = stage.current;
     if (k === kind) {
-      pendingKind.current = null;
+      setPending(null);
       el?.classList.remove('w-out');
       return;
     }
-    pendingKind.current = k;
+    setPending(k);
     el?.classList.remove('w-in');
     el?.classList.add('w-out');
     timers.current.push(setTimeout(() => {
-      pendingKind.current = null;
+      setPending(null);
       S.ui.workKind = k;
       emit();
       const sEl = stage.current;
@@ -89,10 +76,8 @@ function Works({ works, observed }: ReturnType<typeof shelves>) {
     <section className="l-works" data-enter="" id="l-works">
       <div className="l-h">
         <h2>{L('作品', 'Works')}</h2><span className="num">{works.length}</span>
-        <div className="seg text" data-seg="work" ref={seg}>
-          {kinds.map(k => <button key={k} type="button" aria-pressed={k === kind} className={cx(k === kind && 'is-on')} onClick={() => setKind(k)}>{KIND_NAME(k)}<span className="num">{group(k).length}</span></button>)}
-          <i className="thumb" />
-        </div>
+        <Seg label={L('作品分类', 'Kind of work')} value={kinds.indexOf(pending ?? kind)} onPick={i => setKind(kinds[i])}
+          items={kinds.map(k => ({ label: `${KIND_NAME(k)} ${group(k).length}`, node: <>{KIND_NAME(k)}<span className="num">{group(k).length}</span></> }))} />
       </div>
       <div className="w-stage" data-kind={kind} ref={stage}>
         {items.length ? art : <div className="shelf empty-shelf" />}
@@ -189,14 +174,14 @@ export function ListsPage() {
   );
   return (
     <>
-      <Head title={L('清单', 'Lists')} sub={L(`${library.works.length} 部作品 / ${want.length} 件要买 / ${tags.length} 个标签`, `${library.works.length} works / ${want.length} to buy / ${tags.length} tags`)} />
+      <Head title={L('清单', 'Lists')} />
       <div className="lists2">
         <Works {...library} />
         <div className="l-pair">
           <section className="l-shop" data-enter="" id="l-shop">
             <div className="l-h"><h2>{L('购物', 'Shopping')}</h2><span className="num">{want.length}</span></div>
             <ul className="sh-list">
-              {want.length ? want.map(wantRow) : !addingShop && <li className="l-empty">{L('在日记里写「买 xx ¥价格」就会出现在这', 'Write “buy x ¥price” in a day and it shows up here')}</li>}
+              {want.length ? want.map(wantRow) : !addingShop && <li className="l-empty">{L('在日记里写「买 xx ¥价格」，它就会跑来这里', 'Write “buy x ¥price” in a day and it hops over here')}</li>}
               {addingShop ? (
                 <li className="sh-row sh-add">
                   <span className="box ghost" aria-hidden="true"><svg viewBox="0 0 20 20"><circle className="ring" cx="10" cy="10" r="9.25" /></svg></span>
@@ -225,12 +210,12 @@ export function ListsPage() {
                 </li>
               ) : (
                 <li className="w-add ph sh-add-btn" tabIndex={0} role="button" onClick={() => setAddingShop(true)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAddingShop(true); } }}>
-                  <b>+ {L('加一件', 'Add one')}</b>
+                  <span className="add-mark" aria-hidden="true"><Icon n="add" /></span><b>{L('加一件', 'Add one')}</b>
                 </li>
               )}
             </ul>
             <div className="sh-sum"><span>{L('还要', 'To spend')}</span><b className="num">{money(sum(want))}</b><span className="sp" /><span>{L('本月已花', 'This month')}</span><b className="num soft">{money(sum(gotMonth))}</b></div>
-            {got.length > 0 && <details className="sh-got"><summary>{L(`已买 ${got.length}`, `Bought ${got.length}`)}</summary><ul className="sh-list">{got.map(gotRow)}</ul></details>}
+            {got.length > 0 && <details className="sh-got"><summary><Icon n="chevron-right" />{L(`已买 ${got.length}`, `Bought ${got.length}`)}</summary><ul className="sh-list">{got.map(gotRow)}</ul></details>}
           </section>
           <section className="l-place" data-enter="" id="l-place">
             <div className="l-h"><h2>{L('想去', 'Places')}</h2><span className="num">{place.filter(p => p.st !== 2).length}</span></div>
@@ -264,7 +249,7 @@ export function ListsPage() {
                   </li>
                 );
               })}
-              {!place.length && !addingPlace && <li className="l-empty">{L('点下方添加，或在日记里写「想去 xx」', 'Add below, or write “want to visit x” in a day')}</li>}
+              {!place.length && !addingPlace && <li className="l-empty">{L('远方还空着。点下面添加，或在日记里写「想去 xx」', 'Nowhere yet. Add one below, or write “want to visit x” in a day')}</li>}
               {addingPlace ? (
                 <li className="pl-add">
                   <Icon n="place" />
@@ -293,7 +278,7 @@ export function ListsPage() {
                 </li>
               ) : (
                 <li className="w-add ph pl-add-btn" tabIndex={0} role="button" onClick={() => setAddingPlace(true)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAddingPlace(true); } }}>
-                  <b>+ {L('加一个地方', 'Add a place')}</b>
+                  <span className="add-mark" aria-hidden="true"><Icon n="add" /></span><b>{L('加一个地方', 'Add a place')}</b>
                 </li>
               )}
             </ul>

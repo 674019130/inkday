@@ -14,7 +14,6 @@ import {
   nextBirthday,
   personOf,
   placeItems,
-  projData,
   recentDays,
   formatShopLine,
   openShopGroups,
@@ -88,17 +87,6 @@ describe('derive', () => {
     expect(work.items.at(-1)).toMatchObject({ date: TODAY, plain: '发布 Inkday 0.3', st: 1 });
     expect(tags.map(t => t.name)).toEqual(expect.arrayContaining(['健康', '礼物', '家']));
     for (let i = 1; i < tags.length; i++) expect(tags[i - 1].items.length).toBeGreaterThanOrEqual(tags[i].items.length);
-  });
-
-  it('collects project lines, open tasks and people', () => {
-    const d = projData(v, 'inkday')!;
-    expect(d.last).toBe(TODAY);
-    expect(d.open.map(l => l.text)).toContain('发布 Inkday 0.3 #工作');
-    expect(d.open.every(l => l.task && l.task.st !== 2)).toBe(true);
-    const zen = projData(v, 'zen')!;
-    expect(zen.lines[0]).toMatchObject({ date: TODAY, text: '@Mia 说 Zen 的搜索页周五要给 demo，排序得先调好。' });
-    expect(zen.people.map(p => p.id)).toEqual(expect.arrayContaining(['mia', 'leo']));
-    expect(projData(v, 'missing')).toBeNull();
   });
 
   it('tracks places from the list and the journal', () => {

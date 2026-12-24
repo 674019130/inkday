@@ -2,11 +2,10 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { S, subscribe } from './store';
 import { cached, detect, enabled, warmup } from './entities';
 import { JournalIndex } from '../core/journalIndex';
-import { fresh, type Entry, type Hint, type Memory } from '../core/records';
+import { adopt, fresh, type Entry, type Hint, type Memory } from '../core/records';
 import type { Entity } from '../core/guess';
 
 type Snapshot = {
-  recent?: Set<string>;
   rows: Entry[];
   memory: Memory;
 };
@@ -57,11 +56,11 @@ export function useJournalIndex() {
         index = new JournalIndex();
         let memory = fresh();
         try {
-          memory = JSON.parse(localStorage.getItem(storage()) ?? 'null') ?? memory;
+          memory = adopt({ ...memory, ...JSON.parse(localStorage.getItem(storage()) ?? 'null') });
         } catch {
           /* use defaults */
         }
-        publish({ rows: [], memory, recent: undefined });
+        publish({ rows: [], memory });
       }
       const lines = index.sentences(vault);
       const texts = lines.map((l) => l.text);
@@ -74,10 +73,7 @@ export function useJournalIndex() {
         return index.collect(vault, state.memory, lines);
       };
       const rows = sync();
-      const known = new Set(state.rows.map((r) => r.id));
-      const added = state.rows.length ? rows.filter((r) => !known.has(r.id)) : [];
-      const recent = added.length ? new Set(added.map((r) => r.date + r.text)) : state.recent;
-      if (rows.length !== state.rows.length || rows.some((r, i) => r !== state.rows[i])) publish({ rows, recent });
+      if (rows.length !== state.rows.length || rows.some((r, i) => r !== state.rows[i])) publish({ rows });
       if (!enabled()) return;
       warmup();
       const missing = texts.filter((t) => !cached(t));

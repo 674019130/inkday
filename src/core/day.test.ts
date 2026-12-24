@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyDay, isEmptyDay, newTask, parseDay, serializeDay } from './day';
+import { emptyDay, isEmptyDay, keepIds, newTask, parseDay, serializeDay } from './day';
 
 const D = '2026-12-14';
 const roundTrip = (md: string) => serializeDay(parseDay(md, D));
@@ -181,5 +181,16 @@ describe('new days', () => {
     expect(isEmptyDay(parseDay('# 2026-12-14\n\n## 最重要的事\n\n## 随记\n', D))).toBe(true);
     expect(isEmptyDay(parseDay(FIXTURES.unknownSections, D))).toBe(false);
     expect(isEmptyDay(parseDay('## 随记\nx\n', D))).toBe(false);
+  });
+});
+
+describe('keepIds', () => {
+  it('gives a day read again the ids it had, by words and then by place', () => {
+    const old = parseDay(SPEC, D);
+    const [a, b, c] = old.first;
+    const next = keepIds(parseDay(SPEC.replace('- [ ] 跑步 5 公里 #健康 ↩12-13', '- [ ] 新的一件\n- [x] 跑步 5 公里 #健康 ↩12-13').replace('过一遍 Q1 计划 14:00', '过一遍 Q1 计划 15:00'), D), old);
+    expect(next.first.map(t => t.id)).toEqual([a.id, b.id, expect.not.stringMatching(new RegExp(`^(${a.id}|${b.id}|${c.id})$`)), c.id]);
+    expect(next.first[0].subs.map(t => t.id)).toEqual(a.subs.map(t => t.id));
+    expect(next.second.map(t => t.id)).toEqual(old.second.map(t => t.id));
   });
 });

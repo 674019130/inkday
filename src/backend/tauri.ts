@@ -1,6 +1,6 @@
 import { convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { Backend, Commit, DiffLine, GitStatus, SyncResult, VaultInfo } from './types';
+import type { Backend, Commit, GitStatus, Probe, Sides, SyncResult, VaultInfo, Version } from './types';
 
 /** Emitted by the Rust watcher with vault-relative paths changed by other programs. */
 export const VAULT_CHANGED_EVENT = 'vault-changed';
@@ -44,9 +44,12 @@ export function createTauriBackend(): Backend {
       commit: (message) => invoke<Commit | null>('git_commit', { message }),
       sync: () => invoke<SyncResult>('git_sync'),
       log: (limit) => invoke<Commit[]>('git_log', { limit }),
-      diff: (hash) => invoke<DiffLine[]>('git_diff', { hash }),
+      version: (hash, path) => invoke<Version>('git_version', { hash, path }),
+      sides: (path) => invoke<Sides>('git_sides', { path }),
       resolve: (path, side) => invoke<void>('git_resolve', { path, side }),
+      resolveWith: (path, content) => invoke<void>('git_resolve_with', { path, content }),
       restore: (hash) => invoke<Commit>('git_restore', { hash }),
+      probe: (url) => invoke<Probe>('git_probe', { url }),
       setRemote: (url) => invoke<void>('git_set_remote', { url }),
     },
   };

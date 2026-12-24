@@ -1,6 +1,6 @@
 /* Inline syntax of one task or note line. `tokenize` reads explicit syntax only; recognizer guesses are
    laid over plain text afterwards by `mergeImplicit` and never change what the line says (see docs/VAULT_FORMAT.md). */
-import type { Person, Place, Project, Work, WorkKind } from './model';
+import type { Person, Place, Work, WorkKind } from './model';
 import type { EntityLabel } from './guess';
 import { addDays, monthDayKey, nearestMonthDay, weekday } from './dates';
 
@@ -9,7 +9,6 @@ export type Tok =
   | { t: 'who'; v: string; id: string | null }
   | { t: 'tag'; v: string }
   | { t: 'work'; v: string; kind: WorkKind }
-  | { t: 'proj'; v: string; id: string }
   | { t: 'place'; v: string }
   | { t: 'time'; v: string }
   | { t: 'date'; v: string; key: string | null }
@@ -26,9 +25,10 @@ export type Tok =
 
 export interface Lexicon {
   people: Person[];
-  projects: Project[];
   works: Work[];
   places: Place[];
+  /** Names that are never people (see `Vault.quiet`). */
+  quiet?: string[];
 }
 
 export interface TokenizeOpts {
@@ -45,7 +45,6 @@ interface Name {
 }
 interface Index {
   people: Name[];
-  projects: Name[];
   places: Name[];
   works: Map<string, WorkKind>;
   starts: Set<string>;
@@ -90,19 +89,16 @@ function indexOf(lex: Lexicon): Index {
     xs.flatMap(x => [x.name, ...x.aliases].filter(Boolean).map(s => ({ s, lower: s.toLowerCase(), id: x.id })));
   const sig = JSON.stringify([
     lex.people.map(p => [p.id, p.name, p.aliases]),
-    lex.projects.map(p => [p.id, p.name, p.aliases]),
     lex.places.map(p => p.name),
     lex.works.map(w => [w.title, w.kind]),
   ]);
   if (cached?.sig === sig) return cached.ix;
   const byLen = (a: Name, b: Name) => b.s.length - a.s.length;
-  const projects = named(lex.projects).sort(byLen);
   const places = lex.places.filter(p => p.name).map(p => ({ s: p.name, lower: p.name.toLowerCase(), id: p.name })).sort(byLen);
   const starts = new Set<string>();
-  for (const n of [...projects, ...places]) starts.add(n.s[0]).add(n.lower[0]);
+  for (const n of places) starts.add(n.s[0]).add(n.lower[0]);
   const ix: Index = {
     people: named(lex.people).sort(byLen),
-    projects,
     places,
     works: new Map(lex.works.map(w => [w.title, w.kind])),
     starts,
@@ -213,8 +209,6 @@ function matchAt(s: string, i: number, ix: Index, o: TokenizeOpts): Hit {
   if (ix.starts.has(c)) {
     const p = matchName(s, i, ix.places, false);
     if (p) return [{ t: 'place', v: p.s }, p.s.length];
-    const j = matchName(s, i, ix.projects, true);
-    if (j) return [{ t: 'proj', v: s.slice(i, i + j.s.length), id: j.id }, j.s.length];
   }
   return dateAt(s, i, prev, o.today);
 }
@@ -342,7 +336,6 @@ export interface Mentions {
   people: string[];
   tags: string[];
   works: Array<{ v: string; kind: WorkKind }>;
-  projects: string[];
   places: string[];
   /** First amount on the line. */
   money: number | null;
@@ -351,13 +344,12 @@ export interface Mentions {
 }
 
 export function mentions(text: string, lex: Lexicon): Mentions {
-  const r: Mentions = { people: [], tags: [], works: [], projects: [], places: [], money: null, time: null };
+  const r: Mentions = { people: [], tags: [], works: [], places: [], money: null, time: null };
   const add = (xs: string[], x: string) => xs.includes(x) || xs.push(x);
   for (const k of tokenize(text, lex)) {
     if (k.t === 'who' && k.id) add(r.people, k.id);
     else if (k.t === 'tag') add(r.tags, k.v);
     else if (k.t === 'work' && !r.works.some(w => w.v === k.v)) r.works.push({ v: k.v, kind: k.kind });
-    else if (k.t === 'proj') add(r.projects, k.id);
     else if (k.t === 'place') add(r.places, k.v);
     else if (k.t === 'money') r.money ??= k.amount;
     else if (k.t === 'time') r.time ??= k.v;

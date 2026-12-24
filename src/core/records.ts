@@ -3,7 +3,6 @@ import { tokenize } from './inline';
 
 export const categories = {
   person: ['人物', 'People'],
-  project: ['项目', 'Projects'],
   work: ['书影', 'Books & film'],
   music: ['音乐', 'Music'],
   game: ['游戏', 'Games'],
@@ -58,7 +57,33 @@ export type Memory = {
   edits: Record<string, Partial<Fact> | null>;
   muted: Category[];
 };
+/** Everything found in one line of one day, in the order the lines come. */
+export interface Found {
+  date: string;
+  text: string;
+  items: Entry[];
+}
+export function byLine(rows: Entry[]): Found[] {
+  const lines = new Map<string, Found>();
+  for (const r of rows) {
+    const key = r.date + r.text;
+    const line = lines.get(key);
+    if (line) line.items.push(r);
+    else lines.set(key, { date: r.date, text: r.text, items: [r] });
+  }
+  return [...lines.values()];
+}
 export const fresh = (): Memory => ({ aliases: [], edits: {}, muted: [] });
+/** Memory saved by an older version may use a category that no longer exists. A row filed there stays hidden
+    instead of falling back to the guess the user had already corrected; it can be restored from the page. */
+export function adopt(m: Memory): Memory {
+  const known = (kind?: string) => !kind || kind in categories;
+  return {
+    aliases: m.aliases.filter((a) => known(a.kind)),
+    edits: Object.fromEntries(Object.entries(m.edits).map(([id, e]) => [id, e && known(e.kind) ? e : null])),
+    muted: m.muted.filter(known),
+  };
+}
 const cities =
   '深圳湾 香港 深圳 京都 东京 北京 上海 台北 南山 福田 铜锣湾 西九龙 广州 成都 重庆 西安 杭州 澳门 南京 首尔 新加坡 伦敦 巴黎 大阪 台中 曼谷 香港岛 罗湖 沙田 维多利亚港 尖沙咀 香港公园 北京大学'.split(
     ' ',
@@ -80,8 +105,8 @@ export function recognize(raw: string, lex: Lexicon, hints: Hint[] = [], pending
   }
   const named = (s: string) =>
     lex.people.find((p) => [p.name, ...p.aliases].some((n) => n.toLowerCase() === s.toLowerCase()));
+  const quiet = (s: string) => !!lex.quiet?.some((n) => n.toLowerCase() === s.toLowerCase());
   for (const token of tokenize(text, lex)) {
-    if (token.t === 'proj') put('project', lex.projects.find((p) => p.id === token.id)?.name ?? token.v);
     if (token.t === 'who') put('person', named(token.v)?.name ?? token.v);
   }
   for (const p of lex.people) if ([p.name, ...p.aliases].some((n) => contains(text, n))) put('person', p.name);
@@ -102,7 +127,7 @@ export function recognize(raw: string, lex: Lexicon, hints: Hint[] = [], pending
       if (
         h.label === 'person' &&
         (h.score ?? 1) >= 0.97 &&
-        !lex.projects.some((p) => [p.name, ...p.aliases].includes(h.span)) &&
+        !quiet(h.span) &&
         /和|跟|找|约|给|联系|一起|推荐|发来|打电话|见到|请教|说|问|通知|回复|讨论|对齐|发给|with /i.test(s)
       )
         put('person', named(h.span)?.name ?? h.span, 'mentioned', '', 'model');
@@ -115,7 +140,7 @@ export function recognize(raw: string, lex: Lexicon, hints: Hint[] = [], pending
     if (
       subject &&
       !/^(Cursor|Notion|Apple|Google|Claude|Slack|Zen)$/.test(subject[1]) &&
-      !out.some((x) => x.kind === 'project' && x.name === subject[1])
+      !quiet(subject[1])
     )
       put('person', named(subject[1])?.name ?? subject[1]);
     const friend = s.match(
@@ -124,7 +149,7 @@ export function recognize(raw: string, lex: Lexicon, hints: Hint[] = [], pending
     if (
       friend &&
       !/^(?:Cursor|Notion|Apple|Google|Claude|Chatgpt|Slack|Zen)$/.test(friend[1]) &&
-      !out.some((x) => x.kind === 'project' && x.name === friend[1])
+      !quiet(friend[1])
     )
       put('person', named(friend[1])?.name ?? friend[1]);
     const safe = s.replace(/《[^》]+》/g, ' ');

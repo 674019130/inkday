@@ -3,12 +3,14 @@ import { agenda, forward } from '../core/planning';
 /* Every user change goes through here: mutate the vault, schedule the file write, record a change for
    the commit message, push an undo step, then let React re-render. */
 import { flushSync } from 'react-dom';
-import type { Person, Project, SecKey, St, Task, WorkKind } from '../core/model';
+import type { Person, SecKey, St, Task, WorkKind } from '../core/model';
 import { addDays, fmtMonthDay } from '../core/dates';
+import type { Span } from '../core/stretch';
+import { shiftMonth } from '../core/windows';
 import { emptyDay, isEmptyDay, newTaskId, serializeDay } from '../core/day';
 import {
-  dayPath, personPath, slugId, serializePerson, serializeWorks, serializePlaces, serializeProjects,
-  WORKS_PATH, PLACES_PATH, PROJECTS_PATH, IGNORED_PATH, hue,
+  dayPath, personPath, slugId, serializePerson, serializeWorks, serializePlaces, serializeKeeps,
+  WORKS_PATH, PLACES_PATH, IGNORED_PATH, KEEPS_PATH,
 } from '../core/files';
 import { serializeIgnored, writeMention } from '../core/guess';
 import type { PastedTask } from '../core/paste';
@@ -19,6 +21,7 @@ import { S, emit, L, locate, MARK, personOf, type View } from './store';
 import { scheduleSync } from './sync';
 import { toast } from '../ui/toast';
 import { $, $$, afterPaint, flip, growIn, leaveTask, ping, reduced, restart, shake } from '../ui/fx';
+import { pop, ready, streak } from '../ui/cheer';
 const emitLeave = (id: string) => {
   if (typeof document === 'undefined') { emit(); return; }
   leaveTask(id, emit);
@@ -46,10 +49,10 @@ function fileFor(path: string): string | null {
     if (!d || (isEmptyDay(d) && !known.has(path))) return null;
     return serializeDay(d);
   }
-  if (path === WORKS_PATH) return serializeWorks(v.works);
-  if (path === PLACES_PATH) return serializePlaces(v.places);
-  if (path === PROJECTS_PATH) return serializeProjects(v.projects);
+  if (path === WORKS_PATH) return serializeWorks(v.works, v.docs?.works, S.settings.lang);
+  if (path === PLACES_PATH) return serializePlaces(v.places, v.docs?.places);
   if (path === IGNORED_PATH) return serializeIgnored(v.ignored ?? []);
+  if (path === KEEPS_PATH) return serializeKeeps(v.keeps ?? [], v.docs?.keeps);
   if (path.startsWith('people/')) {
     const p = v.people.find(x => personPath(x.id) === path);
     return p ? serializePerson(p) : null;
@@ -83,7 +86,7 @@ async function writePending() {
         } catch (e) {
           failed = true;
           dirty.add(p);
-          toast({ type: 'bad', icon: 'warning', title: L('没能保存', 'Could not save'), sub: `${p} · ${String(e)}`, life: 6000 });
+          toast({ type: 'bad', icon: 'warning', title: L('没存上', 'Couldn’t save'), sub: `${p} · ${String(e)}`, life: 6000 });
         }
       }
       continue;
@@ -94,10 +97,10 @@ async function writePending() {
     } catch (e) {
       failed = true;
       dirty.add(p);
-      toast({ type: 'bad', icon: 'warning', title: L('没能保存', 'Could not save'), sub: `${p} · ${String(e)}`, life: 6000 });
+      toast({ type: 'bad', icon: 'warning', title: L('没存上', 'Couldn’t save'), sub: `${p} · ${String(e)}`, life: 6000 });
     }
   }
-  if (failed) throw new Error(L('部分改动未能保存，已暂停同步', 'Save failed. Sync paused.'));
+  if (failed) throw new Error(L('有些改动没存上，同步先停一停', 'Some changes didn’t save. Sync is on pause.'));
 }
 export const isDirty = (path: string) => dirty.has(path);
 
@@ -143,30 +146,26 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
       else if (prevParentSt === 2 && st === 0) f.parent.st = 0;
     }
   };
-  const onBoard = S.ui.view === 'board';
-  if (onBoard) flip('.board', () => { flushSync(() => { commit(); emit(); }); });
-  else { commit(); emit(); }
+  const glad = st === 2 && !opts.fromUndo, onBoard = S.ui.view === 'board';
+  const answer = ready(id, glad);
+  // drawn at once, so the answer starts in the same frame as the change
+  const draw = () => flushSync(() => { commit(); emit(); });
+  if (onBoard) flip('.board', draw); else draw();
   const plain = plainOf(t);
   const verb = verbOf(st);
   record(dayPath(f.date), id, `${verb}「${plain}」`);
-  const first = S.vault.days[f.date].first;
+  const day = S.vault.days[f.date], first = day.first;
   const parentJustFinished = Boolean(f.parent && prevParentSt !== 2 && f.parent.st === 2);
   const allFirst = f.sec === 'first' && (!f.parent || parentJustFinished) && first.length > 0 && first.every(x => x.st === 2);
-  afterPaint(() => {
-    $$(`[data-id="${id}"] > .box`).forEach(b => { b.classList.remove('bursting', 'undo'); if (opts.fromUndo) restart(b, 'undo', 420); else if (st === 2) restart(b, 'bursting', 520); });
-    if (parentJustFinished && f.parent) $$(`[data-id="${f.parent.id}"] > .box`).forEach(b => restart(b, 'bursting', 520));
-    $$(`.charm[data-tid="${f.parent?.id ?? id}"]`).forEach(c => restart(c, 'swinging'));
-    if (allFirst && st === 2 && !opts.fromUndo) {
-      const sec = $('.dcard.first');
-      if (sec && f.date === S.ui.day) {
-        $$('.tasks.first > .task', sec).forEach((e, i) => e.style.setProperty('--k', String(i)));
-        restart(sec, 'celebrate', 1900);
-      }
-      lightDay(f.date);
-    } else if (st === 2 && !opts.fromUndo && f.date !== S.ui.day) {
-      lightDay(f.date);
-    }
-  });
+  if (glad) {
+    const run = streak(performance.now()), here = f.date === S.ui.day && S.ui.view === 'today';
+    const whole = here && (allFirst || [...first, ...day.second].every(x => x.forwarded || x.st === 2));
+    const force = (f.sec === 'first' ? 2 : 1) + run;
+    // a card is still on its way to the other column; a parent answers for its last sub-task, just after it
+    answer({ force: f.parent ? 0 : force, after: onBoard ? 360 : 0, whole: whole && !f.parent });
+    if (parentJustFinished && f.parent) ready(f.parent.id, true)({ force, after: 160, whole });
+  } else answer();
+  if (glad && (allFirst || f.date !== S.ui.day)) afterPaint(() => lightDay(f.date));
   if (opts.fromUndo) return;
   undoable(verb, () => {
     if (f.parent && prevParentSt != null) f.parent.st = prevParentSt;
@@ -176,8 +175,8 @@ export function setStatus(id: string, st: St, opts: { fromUndo?: boolean; silent
   if (allFirst) {
     const n = heatStats(S.vault, S.today).streak.length;
     toast({
-      type: 'sun', icon: 'sun', title: L('最重要的事，都做完了', 'Everything that mattered most is done'),
-      sub: f.date === S.today ? L(`连续记录 ${n} 天，${first.length} 件`, `${n} days of journaling, ${first.length} things`) : `${fmtMonthDay(f.date, S.settings.lang)} / ${first.length}`,
+      type: 'sun', icon: 'sun', title: L('最重要的事，全拿下了', 'Everything that mattered most: done!'),
+      sub: f.date === S.today ? L(`连续写了 ${n} 天，今天拿下 ${first.length} 件`, `${n}-day streak, ${first.length} big ones down`) : `${fmtMonthDay(f.date, S.settings.lang)} / ${first.length}`,
       action: f.date !== S.ui.day ? { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } : undefined,
     });
   } else {
@@ -213,7 +212,7 @@ export function toggleShopGroup(ids: string[], st: St) {
   afterPaint(() => {
     snapshots.forEach(({ id, date }) => {
       if (st === 2) {
-        $$(`[data-id="${id}"] > .box`).forEach(b => restart(b, 'bursting', 520));
+        $$(`[data-id="${id}"] > .box`).forEach(b => pop(b));
         lightDay(date);
       }
     });
@@ -332,7 +331,7 @@ export function removeTask(id: string) {
     touch(dayPath(date));
     afterPaint(() => growIn(id));
   });
-  toast({ type: 'bad', icon: 'trash', title: L('已删除', 'Deleted'), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+  toast({ type: 'bad', icon: 'trash', title: L('删掉了', 'Gone'), sub: plain, action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
 
 export function moveTaskSec(id: string, targetSec?: SecKey) {
@@ -516,7 +515,7 @@ export function carryOver(date: string, id: string) {
     touch(dayPath(k));
     touch(dayPath(date));
   });
-  toast({ type: 'info', icon: 'forward', title: L('已带到今天', 'Brought to today'), sub: plainOf(t), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
+  toast({ type: 'info', icon: 'forward', title: L('拎到今天了', 'Brought along to today'), sub: plainOf(t), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
 }
 
 export function setNotes(date: string, md: string) {
@@ -575,7 +574,7 @@ export function adoptMentions(days?: string[]): Person[] {
     type: 'ok',
     icon: 'user-check',
     title: L(`已建档 · ${names}`, `New contact${made.length > 1 ? 's' : ''} · ${names}`),
-    sub: L('日记里 @ 到的人会自动成为联系人', 'People you @mention become contacts'),
+    sub: L('日记里 @ 过的人，都会住进联系人', 'Anyone you @mention moves into People'),
     action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
     life: 4200,
   });
@@ -643,7 +642,7 @@ export function removePerson(id: string) {
     type: 'info',
     icon: 'trash',
     title: L(`已删除联系人 · ${p.name}`, `Deleted contact · ${p.name}`),
-    sub: L('日记里的文字不会变', 'Journal lines stay untouched'),
+    sub: L('日记里写过的字，一个都不动', 'Your journal lines stay just as they were'),
     action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
   });
 }
@@ -675,7 +674,7 @@ export function avatarUrl(p: Person | undefined): string | null {
   return v ? `${u}${u.includes('?') ? '&' : '?'}v=${v}` : u;
 }
 
-/* ---------- lists & projects ---------- */
+/* ---------- lists ---------- */
 export function setWorkSt(title: string, st: St, fallbackKind: WorkKind = 'book') {
   let w = S.vault.works.find(x => x.title === title);
   const created = !w;
@@ -786,61 +785,6 @@ export function removePlace(name: string) {
     action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo },
   });
 }
-export function addProject(name: string, note = '') {
-  const n = name.trim();
-  if (!n || S.vault.projects.some(p => p.name.toLowerCase() === n.toLowerCase())) return null;
-  const p = { id: slugId(n), name: n, aliases: [], note, h: hue(n) };
-  const prevProj = S.ui.proj;
-  const prevView = S.ui.view;
-  S.vault.projects.push(p);
-  emit();
-  record(PROJECTS_PATH, 'proj+' + n, L(`新项目 ${n}`, `New project ${n}`));
-  undoable(L('新建项目', 'Add project'), () => {
-    const i = S.vault.projects.indexOf(p);
-    if (i >= 0) S.vault.projects.splice(i, 1);
-    if (S.ui.proj === p.id) S.ui.proj = prevProj || (S.vault.projects[0]?.id ?? '');
-    if (!S.vault.projects.length && S.ui.view === 'project') S.ui.view = prevView === 'project' ? 'today' : prevView;
-    emit();
-    touch(PROJECTS_PATH);
-  });
-  return p;
-}
-export function updateProject(id: string, patch: Partial<Project>) {
-  const p = S.vault.projects.find(x => x.id === id);
-  if (!p) return;
-  const before: Project = { ...p, aliases: [...p.aliases] };
-  Object.assign(p, patch);
-  if (patch.name) p.h = hue(p.name);
-  emit();
-  record(PROJECTS_PATH, 'proj:' + id, L(`更新项目 ${p.name}`, `Updated project ${p.name}`));
-  undoable(L('修改项目', 'Edit project'), () => {
-    const cur = S.vault.projects.find(x => x.id === id);
-    if (!cur) return;
-    cur.name = before.name;
-    cur.aliases = [...before.aliases];
-    cur.note = before.note;
-    cur.h = before.h;
-    emit();
-    touch(PROJECTS_PATH);
-  });
-}
-export function removeProject(id: string) {
-  const idx = S.vault.projects.findIndex(x => x.id === id);
-  if (idx < 0) return;
-  const [p] = S.vault.projects.splice(idx, 1);
-  if (S.ui.proj === id) S.ui.proj = S.vault.projects[0]?.id ?? '';
-  if (!S.vault.projects.length && S.ui.view === 'project') S.ui.view = 'today';
-  emit();
-  record(PROJECTS_PATH, 'proj-' + id, L(`移除项目 ${p.name}`, `Removed project ${p.name}`));
-  undoable(L('移除项目', 'Remove project'), () => {
-    S.vault.projects.splice(Math.min(idx, S.vault.projects.length), 0, p);
-    S.ui.proj = p.id;
-    emit();
-    touch(PROJECTS_PATH);
-  });
-  toast({ type: 'info', icon: 'trash', title: L(`已移除项目 · ${p.name}`, `Removed project · ${p.name}`), sub: L('日记里的文字不会变', 'Journal lines stay untouched'), action: { label: L('撤销', 'Undo'), kbd: '⌘Z', fn: runUndo } });
-}
-
 /* ---------- recognizer suggestions ---------- */
 /** Writes a confirmed person guess into the task as `@name`. A name with a space only reads as one
     mention when it is registered, so such a name also becomes a contact. */
@@ -877,12 +821,11 @@ export function ignoreGuess(name: string) {
 }
 
 /* ---------- navigation ---------- */
-export function go(view: View, opts: { day?: string; force?: boolean; proj?: string; person?: string } = {}) {
+export function go(view: View, opts: { day?: string; force?: boolean; person?: string; dir?: number } = {}) {
   const ui = S.ui;
-  const same = ui.view === view && (!opts.day || opts.day === ui.day) && (!opts.proj || opts.proj === ui.proj) && (!opts.person || opts.person === ui.person);
+  const same = ui.view === view && (!opts.day || opts.day === ui.day) && (!opts.person || opts.person === ui.person);
   let dir = 0;
   if (opts.day) { dir = opts.day > ui.day ? 1 : opts.day < ui.day ? -1 : 0; ui.day = opts.day; }
-  if (opts.proj) ui.proj = opts.proj;
   if (opts.person) ui.person = opts.person;
   if (same && !opts.force) return;
   ui.view = view;
@@ -892,11 +835,26 @@ export function go(view: View, opts: { day?: string; force?: boolean; proj?: str
   ui.addingSub = null;
   ui.dayPicker = false;
   if (view === 'lists') ui.jump = '';
-  ui.dir = view === 'today' && opts.day ? dir : 0;
+  ui.dir = view === 'today' && opts.day ? dir : opts.dir ?? 0;
   ui.nav++;
   emit();
 }
 export const stepDay = (n: number) => go('today', { day: addDays(S.ui.day, n) });
+/** The calendar of days, open at the month being read. */
+export function openDays(month = S.ui.day.slice(0, 7)) {
+  const ui = S.ui, dir = ui.view === 'days' ? Math.sign(month.localeCompare(ui.month)) : 0;
+  if (ui.view === 'days' && !dir) return;
+  ui.month = month;
+  go('days', { force: true, dir });
+}
+/** Taking a stretch of the journal out; without one in mind, it opens on where the reader is. */
+export function openExport(to: { span?: Span; date?: string } = {}) {
+  S.ui.exporting = to;
+  S.ui.peek = false;
+  S.ui.overlay = 'export';
+  emit();
+}
+export const stepMonth = (n: number) => openDays(shiftMonth(S.ui.month, n));
 export function jumpList(id: string) {
   const scroll = (smooth: boolean) => {
     if (typeof document === 'undefined') return;
@@ -930,13 +888,22 @@ export function toggleHeat(force?: boolean) {
   S.ui.heat = on;
   emit();
 }
+/** The day as a list, for as long as somebody is working on it. */
+export function toggleList(on = !S.ui.list) {
+  if (S.ui.view !== 'today') go('today');
+  S.ui.list = on;
+  S.ui.adding = null;
+  emit();
+}
 export function setFocus(id: string | null, scroll = true) {
   S.ui.focus = id;
   emit();
   if (id && scroll) afterPaint(() => $(`#page [data-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
+/** What ↑ and ↓ walk through: lines, cards, or the things in a sentence. */
+export const FOCUSABLE = '#page .task[data-id]:not(.add-input), #page .sub[data-id]:not(.is-editing), #page .card, #page .st-it';
 export function moveFocus(n: number) {
-  const fs = $$('#page .task[data-id]:not(.add-input), #page .sub[data-id]:not(.is-editing), #page .card');
+  const fs = $$(FOCUSABLE);
   if (!fs.length) return;
   const i = fs.findIndex(e => e.dataset.id === S.ui.focus);
   const j = i < 0 ? (n > 0 ? 0 : fs.length - 1) : Math.min(fs.length - 1, Math.max(0, i + n));

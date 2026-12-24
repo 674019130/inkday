@@ -1,0 +1,8 @@
+/* Chinese shapes by name, for Chinese characters alone. Left to itself WebKit picks them by the page's language or the
+   system's: in English, or on a Mac set to Hong Kong or Taiwan, every comma floats mid-line. */
+@font-face { font-family: "Inkday Han"; font-weight: 400; src: local("PingFangSC-Regular"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+@font-face { font-family: "Inkday Han"; font-weight: 500; src: local("PingFangSC-Medium"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+@font-face { font-family: "Inkday Han"; font-weight: 600 700; src: local("PingFangSC-Semibold"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+/* The written passages on exported paper (styles/paper.css). Asked for as "Songti SC" WebKit may hand back the traditional face. */
+@font-face { font-family: "Inkday Song"; font-weight: 400; src: local("STSongti-SC-Regular"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+@font-face { font-family: "Inkday Song"; font-weight: 600 700; src: local("STSongti-SC-Bold"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF; }

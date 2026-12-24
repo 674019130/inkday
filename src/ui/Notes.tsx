@@ -13,7 +13,7 @@ import { addTask, adoptMentions, setNotes } from '../app/actions';
 import { parseMd, schema, toMd } from './editor/markdown';
 import { itemView, plugins } from './editor/setup';
 import { follow } from './editor/tokens';
-import { cx, vars } from './bits';
+import { cx, Icon, vars } from './bits';
 
 const stored = (md: string) => (md ? md + '\n' : '');
 
@@ -156,7 +156,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
     <div
       ref={host}
       className={cx('notes-ed', empty && 'is-empty')}
-      style={vars({ '--ph': JSON.stringify(empty ? L('或者，先随便写几句…', 'Or just write a few lines…') : L('写点什么…', 'Write something…')) })}
+      style={vars({ '--ph': JSON.stringify(empty ? L('或者，先随手写几句…', 'Or just scribble a few lines…') : L('今天有什么想说的…', 'Anything on your mind…')) })}
       onKeyDownCapture={e => {
         const state = view.current?.state;
         if (!state || e.nativeEvent.isComposing || !e.metaKey || !e.shiftKey || e.key !== 'Enter') return;
@@ -174,7 +174,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
         toEnd();
       }}
     />
-    <label className="attach-pick">{L('添加附件','Attach files')}<input type="file" multiple onChange={e=>{
+    <label className="attach-pick" onMouseDown={e => e.preventDefault()}><Icon n="attach" />{L('添加附件','Attach files')}<input type="file" multiple onChange={e=>{
       const files=Array.from(e.target.files??[]);
       if(files.length&&view.current)void attach(view.current,files);
       e.target.value='';

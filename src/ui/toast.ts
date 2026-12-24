@@ -149,7 +149,7 @@ function dismiss(t: Item) {
   if (i < 0) return;
   stack.splice(i, 1);
   t.el.classList.add('out');
-  setTimeout(() => t.el.remove(), 220);
+  setTimeout(() => t.el.remove(), 200);
   if (boundHost && !stack.length) paused = false;
   layout();
 }

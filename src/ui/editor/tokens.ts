@@ -6,7 +6,7 @@ import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
 import { src as tokenSrc, tokenize, type Tok } from '../../core/inline';
 import { hue } from '../../core/files';
-import { S, L, personOf, projOf } from '../../app/store';
+import { S, L, personOf } from '../../app/store';
 import { avatarUrl, go, jumpList, lex, openPerson } from '../../app/actions';
 import type { WorkKind } from '../../core/model';
 import { openUrl } from '../open';
@@ -75,14 +75,6 @@ const faces = (at: number, ps: Array<{ name: string; url: string | null }>) =>
       el.append(av);
     }
   }, ps.map(p => p.url ?? p.name).join('|'));
-
-const badge = (at: number, name: string, h: number) =>
-  lead(at, 'proj', el => {
-    const b = document.createElement('b');
-    b.className = 'pj';
-    b.textContent = [...name][0] ?? '';
-    el.append(b);
-  }, name, h);
 
 const comma = (at: number) =>
   Decoration.widget(at, () => {
@@ -194,12 +186,6 @@ function build(state: EditorState, today: string, focused: boolean, math: boolea
           if (plain) out.push(icon(from, 'work', KINDS.place.icon, KINDS.place.h, true));
           out.push(Decoration.inline(from, to, { class: 'n-tok n-work', style: `--h:${KINDS.place.h}`, 'data-work': 'place' }));
           break;
-        case 'proj': {
-          const p = projOf(tk.id);
-          if (plain && p) out.push(badge(from, p.name, p.h));
-          out.push(Decoration.inline(from, to, { class: 'n-tok n-proj', style: `--h:${p?.h ?? 250}`, 'data-proj': tk.id }));
-          break;
-        }
         case 'url': case 'link': {
           if (plain) {
             out.push((/github\.com/.test(tk.href) ? icon(from, 'link', 'github', undefined, true) : icon(from, 'link', 'link')));
@@ -273,16 +259,15 @@ export function tokens(today: string, { math = true, plain = false }: { math?: b
   });
 }
 
-/** ⌘-click on a person, tag, work, project, date or link goes there; a plain click only places the caret. */
+/** ⌘-click on a person, tag, work, date or link goes there; a plain click only places the caret. */
 export function follow(_view: EditorView, e: MouseEvent): boolean {
   if (!(e.metaKey || e.ctrlKey) || e.button !== 0) return false;
-  const el = (e.target as Element | null)?.closest<HTMLElement>('[data-who],[data-tag],[data-href],[data-proj],[data-work],[data-day]');
+  const el = (e.target as Element | null)?.closest<HTMLElement>('[data-who],[data-tag],[data-href],[data-work],[data-day]');
   if (!el) return false;
   e.preventDefault();
   const d = el.dataset;
   if (d.href) void openUrl(d.href);
   else if (d.who) openPerson(d.who);
-  else if (d.proj) go('project', { proj: d.proj });
   else if (d.day) go('today', { day: d.day });
   else if (d.tag) jumpList('l-tags');
   else if (d.work === 'place') jumpList('l-place');

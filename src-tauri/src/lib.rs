@@ -1,6 +1,7 @@
 mod desktop;
 pub mod git;
 mod ml;
+mod pdf;
 pub mod system;
 pub mod vault;
 pub mod watch;
@@ -14,7 +15,7 @@ use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::git::{Commit, DiffLine, GitStatus, Side, SyncResult};
+use crate::git::{Commit, GitStatus, Probe, Side, Sides, SyncResult, Version};
 use crate::vault::VaultInfo;
 use crate::watch::{VaultWatcher, WriteLog};
 
@@ -176,14 +177,44 @@ async fn git_log(state: State<'_, AppState>, limit: u32) -> Result<Vec<Commit>, 
 }
 
 #[tauri::command]
-async fn git_diff(state: State<'_, AppState>, hash: String) -> Result<Vec<DiffLine>, String> {
-    state.git(move |root| git::diff(root, &hash)).await
-}
-
-#[tauri::command]
 async fn git_resolve(state: State<'_, AppState>, path: String, side: String) -> Result<(), String> {
     let side = Side::parse(&side)?;
     state.git(move |root| git::resolve(root, &path, side)).await
+}
+
+#[tauri::command]
+async fn git_resolve_with(
+    state: State<'_, AppState>,
+    path: String,
+    content: String,
+) -> Result<(), String> {
+    let writes = state.writes.clone();
+    state
+        .git(move |root| git::resolve_with(root, &path, &content, &writes))
+        .await
+}
+
+#[tauri::command]
+async fn git_sides(state: State<'_, AppState>, path: String) -> Result<Sides, String> {
+    let root = state.root()?;
+    blocking(move || git::sides(&root, &path)).await
+}
+
+/// Reads only, so it does not wait for a sync that is busy with the network.
+#[tauri::command]
+async fn git_version(
+    state: State<'_, AppState>,
+    hash: String,
+    path: String,
+) -> Result<Version, String> {
+    let root = state.root()?;
+    blocking(move || git::version(&root, &hash, &path)).await
+}
+
+#[tauri::command]
+async fn git_probe(state: State<'_, AppState>, url: String) -> Result<Probe, String> {
+    let root = state.root()?;
+    blocking(move || git::probe(&root, &url)).await
 }
 
 #[tauri::command]
@@ -236,11 +267,20 @@ pub fn run() {
             ml::detect_entities,
             ml::entity_status,
             ml::entity_warmup,
+            ml::organize::organize_input,
+            ml::organize::classify_icons,
             desktop::shortcut,
             desktop::hide_capture,
+            desktop::tap,
             desktop::authenticate,
             desktop::reminders,
             desktop::backup,
+            desktop::export_markdown,
+            desktop::export_image,
+            desktop::export_book,
+            desktop::reveal_export,
+            desktop::copy_image,
+            desktop::copy_rich,
             desktop::show_attachment,
             pick_vault,
             open_vault,
@@ -253,8 +293,11 @@ pub fn run() {
             git_commit,
             git_sync,
             git_log,
-            git_diff,
             git_resolve,
+            git_resolve_with,
+            git_sides,
+            git_version,
+            git_probe,
             git_restore,
             git_set_remote,
             open_url,

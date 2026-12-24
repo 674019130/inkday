@@ -1,0 +1,139 @@
+/* 惦记: every keep is a thread running to today; the days that touched it are knots on the line. */
+.kp-page { --kp-line: color-mix(in oklab, var(--ink) 20%, transparent); }
+.kp-list { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--block-x)); }
+
+.kp {
+  --lh: 26px;
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px;
+  padding: 12px var(--block-x); border-radius: var(--r-lg);
+  transition: background-color var(--d1) var(--ease);
+}
+.kp:hover, .kp:focus-within { background: var(--light); }
+.kp > .box { --s: 20px; --box-on: var(--ok); }
+.kp.born { animation: born var(--d4) var(--ease-emph); }
+.kp.st-2 > .box .ring { fill: var(--ok); stroke: var(--ok); }
+.kp.st-2 > .box .tick { stroke: #fff; }
+
+.kp-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kp-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; height: var(--lh); }
+.kp-name {
+  flex: 0 1 auto; min-width: 0; padding: 0; text-align: left;
+  font: 600 var(--fs-lead)/var(--lh) var(--font); letter-spacing: -0.01em; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text;
+}
+:lang(zh) .kp-name { letter-spacing: 0; }
+.kp-note { flex: 0 1 auto; min-width: 0; font: 400 var(--fs-ui)/var(--lh) var(--font); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kp-edit {
+  flex: 1; min-width: 0; height: var(--lh); margin: 0 -8px; padding: 0 8px; border: 0; border-radius: var(--r-md);
+  font: 600 var(--fs-lead)/var(--lh) var(--font); color: var(--ink); caret-color: var(--accent);
+  background: var(--field-on); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.kp.st-1 .kp-name { color: color-mix(in oklab, var(--ink) 86%, var(--warn)); }
+.kp.st-2 .kp-name { font-weight: 500; color: var(--ink-3); text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--ink-3) 80%, transparent); text-decoration-thickness: 1.5px; }
+
+/* the day count steps aside for the actions */
+.kp-side { position: relative; display: grid; margin-left: auto; flex: none; align-self: center; }
+.kp-side > * { grid-area: 1 / 1; justify-self: end; align-self: center; transition: opacity var(--d2) var(--ease), translate var(--d2) var(--ease); }
+.kp-age { font: 500 var(--fs-meta)/1 var(--font); color: var(--ink-3); white-space: nowrap; }
+.kp.stale .kp-age { color: color-mix(in oklab, var(--live) 70%, var(--ink-3)); }
+.kp-acts { display: flex; gap: 2px; opacity: 0; translate: 4px 0; pointer-events: none; }
+.kp:is(:hover, :focus-within):not(.editing) .kp-acts { opacity: 1; translate: 0 0; pointer-events: auto; }
+.kp:is(:hover, :focus-within):not(.editing) .kp-age { opacity: 0; translate: -4px 0; }
+.kp.editing .kp-side { display: none; }
+.kp-acts button { display: grid; place-items: center; width: var(--h-sm); height: var(--h-sm); border-radius: var(--r-full); color: var(--ink-3); font-size: var(--ic-lg); transition: background-color var(--d1) var(--ease), color var(--d1) var(--ease), scale var(--spring); }
+.kp-acts button:hover { background: var(--over); color: var(--ink); }
+.kp-acts button:active { scale: var(--press-ic); }
+.kp-acts .kp-go { color: var(--accent); }
+.kp-acts .kp-go.there { color: var(--ok); }
+.kp-acts .pop { animation: kp-pop 420ms var(--ease-emph); }
+
+/* the thread */
+.kp-strand {
+  --n: 84;
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: center;
+  height: 14px; margin-right: 2px;
+}
+/* a faint tick every week, so the eye can count back */
+.kp-strand::before {
+  content: ""; position: absolute; inset: 4px 0; pointer-events: none;
+  background: linear-gradient(to left, var(--hm-hair) 1px, transparent 1px) right / calc(100% / (var(--n) / 7)) 100% repeat-x;
+  opacity: 0.9;
+}
+.kp-line {
+  grid-row: 1; height: 1.5px; border-radius: 1px; background: var(--kp-line);
+  transform-origin: left center; animation: kp-draw 760ms var(--ease-emph) both; animation-delay: calc(var(--i, 0) * 50ms);
+}
+.kp-line.from-past { mask-image: linear-gradient(to right, transparent, #000 56px); }
+.kp.st-1 .kp-line { background: color-mix(in oklab, var(--warn) 62%, transparent); }
+.kp.st-2 .kp-line { background: color-mix(in oklab, var(--ok) 55%, transparent); }
+.kp-strand.stale .kp-line { background: linear-gradient(to right, var(--kp-line) 55%, color-mix(in oklab, var(--live) 70%, transparent)); }
+@keyframes kp-draw { from { scale: 0 1; } }
+
+.kp-knot, .kp-end, .kp-now { grid-row: 1; justify-self: center; border-radius: 50%; position: relative; z-index: 1; }
+.kp-knot { width: 6px; height: 6px; background: var(--canvas); box-shadow: inset 0 0 0 1.5px var(--kp-line); }
+.kp.st-1 .kp-knot { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--warn) 70%, transparent); }
+.kp.st-2 .kp-knot { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ok) 70%, transparent); }
+.kp-end { width: 10px; height: 10px; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 22%, transparent); }
+.kp-now {
+  width: 10px; height: 10px; color: var(--accent);
+  background: var(--canvas); box-shadow: inset 0 0 0 2px currentColor;
+}
+.kp-now::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: kp-breathe 2.8s var(--ease) infinite; }
+@keyframes kp-breathe { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.kp-now.tied { background: currentColor; box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 22%, transparent); }
+.kp-now.tied::after { animation: none; }
+.kp.st-1 .kp-now { color: var(--warn); }
+.kp-strand.stale .kp-now { color: var(--live); }
+.kp-strand.stale .kp-now::after { animation-duration: 1.9s; }
+.kp-now.pop { animation: kp-pop 560ms var(--ease-emph); }
+@keyframes kp-pop { 0% { scale: 1; } 40% { scale: 1.6; } 100% { scale: 1; } }
+
+.kp-dot {
+  grid-row: 1; justify-self: center; position: relative; z-index: 1;
+  width: 7px; height: 7px; padding: 0; border-radius: 50%;
+  background: color-mix(in oklab, var(--ink) 42%, transparent);
+  transition: scale 260ms var(--ease-emph);
+  animation: kp-dot-in 420ms var(--ease-emph) both; animation-delay: calc(120ms + var(--i, 0) * 50ms + var(--j) * 5ms);
+}
+.kp-dot::after { content: ""; position: absolute; inset: -6px -3px; }
+.kp-dot:hover, .kp-dot:focus-visible { scale: 1.6; }
+.kp-dot.done { background: var(--ok); box-shadow: 0 0 0 2px color-mix(in oklab, var(--ok) 20%, transparent); }
+.kp-dot.note { width: 6px; height: 6px; background: var(--canvas); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 40%, transparent); }
+.kp-dot.echo { opacity: 0.4; }
+@keyframes kp-dot-in { from { scale: 0; opacity: 0; } }
+
+/* On screen all day, so its ring is a scaled copy: animating a box-shadow repaints every frame. */
+.kp-miss { position: relative; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+.kp-miss::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--live); opacity: 0.35; animation: kp-miss-ring 2.4s var(--ease) infinite; }
+@keyframes kp-miss-ring { 60% { scale: 2.7; opacity: 0; } }
+
+/* adding */
+.kp-add { display: flex; align-items: center; gap: 12px; padding: 12px var(--block-x); border-radius: var(--r-lg); --lh: 26px; }
+.kp-add .box { --s: 20px; margin-top: 0; }
+.kp-add input { flex: 1; min-width: 0; height: var(--lh); border: 0; background: none; font: 500 var(--fs-read)/var(--lh) var(--font); color: var(--ink); caret-color: var(--accent); }
+.kp-add input::placeholder { color: var(--ink-3); font-weight: 400; }
+.kp-add:focus-within { background: var(--light); }
+
+/* empty: one thread, waiting */
+.kp-hello { margin: 4px 0 24px; }
+.kp-hello .kp-strand { height: 18px; }
+.kp-hello p { margin-top: 12px; font: 400 var(--fs-item)/20px var(--font); color: var(--ink-3); }
+
+/* the shelf of things that made it */
+.kp-done { margin-top: 24px; }
+.kp-done summary {
+  display: inline-flex; align-items: center; gap: var(--mark-gap); height: var(--h-sm); padding: 0 var(--row-x); margin-left: calc(-1 * var(--row-x)); border-radius: var(--r-md);
+  list-style: none; font: 500 var(--fs-ui)/1 var(--font); color: var(--ink-3); cursor: default;
+  transition: background-color var(--d1) var(--ease), color var(--d1) var(--ease);
+}
+.kp-done summary::-webkit-details-marker { display: none; }
+.kp-done summary .ico { color: var(--ok); font-size: var(--ic); margin-inline: 3px; }
+.kp-done summary:hover { background: var(--over); color: var(--ink-2); }
+.kp-done[open] summary { color: var(--ink-2); }
+.kp-done > .kp-list { margin-top: 6px; }
+
+.window:has(.backdrop) .kp-page { --kp-line: color-mix(in oklab, var(--ink) 30%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-line, .kp-dot, .kp-now, .kp-now::after, .kp-miss::after { animation: none; }
+}

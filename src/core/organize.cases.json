@@ -1,0 +1,182 @@
+{
+  "about": "Layer-1 expectations shared by src/core/organize.test.ts and src-tauri/src/ml/organize.rs. sourceSpan is in UTF-16 units.",
+  "cases": [
+    {
+      "text": "今天想先把幻灯片收尾，给妈妈打个电话，顺便去跑步，哦对别忘了给丽娜买礼物，还有下午三点看牙医，晚上挺累的但还挺开心",
+      "items": [
+        {"bucket":"first","text":"幻灯片收尾","timeExpr":"今天","hold":null,"icon":"doc","sourceSpan":[0,10]},
+        {"bucket":"second","text":"给妈妈打电话","timeExpr":null,"hold":null,"icon":"family","sourceSpan":[11,18]},
+        {"bucket":"second","text":"去跑步","timeExpr":null,"hold":null,"icon":"run","sourceSpan":[19,24]},
+        {"bucket":"second","text":"给丽娜买礼物","timeExpr":null,"hold":null,"icon":"gift","sourceSpan":[25,36]},
+        {"bucket":"second","text":"看牙医","timeExpr":"下午三点","hold":null,"icon":"dentist","sourceSpan":[37,46]},
+        {"bucket":"note","text":"晚上挺累的但还挺开心","timeExpr":null,"hold":null,"icon":"mood","sourceSpan":[47,57]}
+      ]
+    },
+    {
+      "text": "明天上午十点开周会，然后写周报，每周三下午三点到四点游泳",
+      "items": [
+        {"bucket":"second","text":"开周会","timeExpr":"明天 上午十点","hold":null,"icon":"meeting","sourceSpan":[0,9]},
+        {"bucket":"second","text":"写周报","timeExpr":null,"hold":null,"icon":"doc","sourceSpan":[10,15]},
+        {"bucket":"second","text":"游泳","timeExpr":"每周三 下午三点到四点","hold":null,"icon":"swim","sourceSpan":[16,28]}
+      ]
+    },
+    {
+      "text": "买菜：西红柿、鸡蛋、牛奶",
+      "items": [
+        {"bucket":"second","text":"买菜","subs":["西红柿","鸡蛋","牛奶"],"timeExpr":null,"hold":null,"icon":"grocery","sourceSpan":[0,12]}
+      ]
+    },
+    {
+      "text": "跑步、读书、写日记",
+      "items": [
+        {"bucket":"second","text":"跑步","timeExpr":null,"hold":null,"icon":"run","sourceSpan":[0,2]},
+        {"bucket":"second","text":"读书","timeExpr":null,"hold":null,"icon":"read","sourceSpan":[3,5]},
+        {"bucket":"second","text":"写日记","timeExpr":null,"hold":null,"icon":"write","sourceSpan":[6,9]}
+      ]
+    },
+    {
+      "text": "给丽娜、小王买礼物",
+      "items": [
+        {"bucket":"second","text":"给丽娜、小王买礼物","timeExpr":null,"hold":null,"icon":"gift","sourceSpan":[0,9]}
+      ]
+    },
+    {
+      "text": "等王总回复报价，护照续签先放着",
+      "items": [
+        {"bucket":"second","text":"等王总回复报价","timeExpr":null,"hold":"wait","icon":"money","sourceSpan":[0,7]},
+        {"bucket":"second","text":"护照续签","timeExpr":null,"hold":"pause","icon":"idcard","sourceSpan":[8,15]}
+      ]
+    },
+    {
+      "text": "Finish the slides first, call mom, then go for a run. Dentist at 3pm tomorrow. Feeling tired but happy.",
+      "items": [
+        {"bucket":"first","text":"Finish the slides","timeExpr":null,"hold":null,"icon":"doc","sourceSpan":[0,23]},
+        {"bucket":"second","text":"call mom","timeExpr":null,"hold":null,"icon":"call","sourceSpan":[25,33]},
+        {"bucket":"second","text":"go for a run","timeExpr":null,"hold":null,"icon":"run","sourceSpan":[35,52]},
+        {"bucket":"second","text":"Dentist","timeExpr":"at 3pm tomorrow","hold":null,"icon":"dentist","sourceSpan":[54,77]},
+        {"bucket":"note","text":"Feeling tired but happy","timeExpr":null,"hold":null,"icon":"mood","sourceSpan":[79,102]}
+      ]
+    },
+    {
+      "text": "Buy salt and pepper and then email Sarah about the budget",
+      "items": [
+        {"bucket":"second","text":"Buy salt and pepper","timeExpr":null,"hold":null,"icon":"shop","sourceSpan":[0,19]},
+        {"bucket":"second","text":"email Sarah about the budget","timeExpr":null,"hold":null,"icon":"money","sourceSpan":[20,57]}
+      ]
+    },
+    {
+      "text": "every other monday 9:30 standup",
+      "items": [
+        {"bucket":"second","text":"standup","timeExpr":"every other monday 9:30","hold":null,"icon":"meeting","sourceSpan":[0,31]}
+      ]
+    },
+    {
+      "text": "明天，给妈妈打电话",
+      "items": [
+        {"bucket":"second","text":"给妈妈打电话","timeExpr":"明天","hold":null,"icon":"family","sourceSpan":[0,9]}
+      ]
+    },
+    {
+      "text": "今晚8点和朋友吃饭吧，去酒吧",
+      "items": [
+        {"bucket":"second","text":"和朋友吃饭","timeExpr":"今晚 8点","hold":null,"icon":"food","sourceSpan":[0,10]},
+        {"bucket":"second","text":"去酒吧","timeExpr":null,"hold":null,"icon":"drink","sourceSpan":[11,14]}
+      ]
+    },
+    {
+      "text": "最重要的是交房租，每月15号",
+      "items": [
+        {"bucket":"first","text":"交房租","timeExpr":"每月15号","hold":null,"icon":"bill","sourceSpan":[0,14]}
+      ]
+    },
+    {
+      "text": "下午3-4点 code review，周五 deploy",
+      "items": [
+        {"bucket":"second","text":"code review","timeExpr":"下午3-4点","hold":null,"icon":"code","sourceSpan":[0,18]},
+        {"bucket":"second","text":"deploy","timeExpr":"周五","hold":null,"icon":"code","sourceSpan":[19,28]}
+      ]
+    },
+    {
+      "text": "remember to water the plants daily",
+      "items": [
+        {"bucket":"second","text":"water the plants","timeExpr":"daily","hold":null,"icon":"plant","sourceSpan":[0,34]}
+      ]
+    },
+    {
+      "text": "明天 call mom，然后 review 一下 PR",
+      "items": [
+        {"bucket":"second","text":"call mom","timeExpr":"明天","hold":null,"icon":"call","sourceSpan":[0,11]},
+        {"bucket":"second","text":"review PR","timeExpr":null,"hold":null,"icon":"code","sourceSpan":[12,27]}
+      ]
+    },
+    {
+      "text": "每隔一天晨跑",
+      "items": [
+        {"bucket":"second","text":"晨跑","timeExpr":"每隔一天","hold":null,"icon":"run","sourceSpan":[0,6]}
+      ]
+    },
+    {
+      "text": "嗯 那个 我得去超市 then pick up the dry cleaning",
+      "items": [
+        {"bucket":"second","text":"去超市","timeExpr":null,"hold":null,"icon":"grocery","sourceSpan":[0,10]},
+        {"bucket":"second","text":"pick up the dry cleaning","timeExpr":null,"hold":null,"icon":"clean","sourceSpan":[11,40]}
+      ]
+    },
+    {
+      "text": "Pay rent by friday, waiting on Tom for the contract",
+      "items": [
+        {"bucket":"second","text":"Pay rent","timeExpr":"by friday","hold":null,"icon":"bill","sourceSpan":[0,18]},
+        {"bucket":"second","text":"waiting on Tom for the contract","timeExpr":null,"hold":"wait","icon":"doc","sourceSpan":[20,51]}
+      ]
+    },
+    {
+      "text": "I feel great today",
+      "items": [
+        {"bucket":"note","text":"I feel great today","timeExpr":null,"hold":null,"icon":"mood","sourceSpan":[0,18]}
+      ]
+    },
+    {
+      "text": "在一点点做",
+      "items": [
+        {"bucket":"second","text":"在一点点做","timeExpr":null,"hold":null,"icon":"default","sourceSpan":[0,5]}
+      ]
+    },
+    {
+      "text": "还有点累",
+      "items": [
+        {"bucket":"note","text":"还有点累","timeExpr":null,"hold":null,"icon":"mood","sourceSpan":[0,4]}
+      ]
+    },
+    {
+      "text": "下下周三下午两点半体检",
+      "items": [
+        {"bucket":"second","text":"体检","timeExpr":"下下周三 下午两点半","hold":null,"icon":"health","sourceSpan":[0,11]}
+      ]
+    },
+    {
+      "text": "urgent: fix the login bug",
+      "items": [
+        {"bucket":"first","text":"fix the login bug","timeExpr":null,"hold":null,"icon":"bug","sourceSpan":[0,25]}
+      ]
+    },
+    {
+      "text": "记得吃药，还有记得给猫铲屎",
+      "items": [
+        {"bucket":"second","text":"吃药","timeExpr":null,"hold":null,"icon":"medicine","sourceSpan":[0,4]},
+        {"bucket":"second","text":"给猫铲屎","timeExpr":null,"hold":null,"icon":"pet","sourceSpan":[5,13]}
+      ]
+    },
+    {
+      "text": "下周二前交报告，周五前端评审，明天之前回邮件",
+      "items": [
+        {"bucket":"second","text":"交报告","timeExpr":"下周二","hold":null,"icon":"doc","sourceSpan":[0,7]},
+        {"bucket":"second","text":"前端评审","timeExpr":"周五","hold":null,"icon":"meeting","sourceSpan":[8,14]},
+        {"bucket":"second","text":"回邮件","timeExpr":"明天","hold":null,"icon":"mail","sourceSpan":[15,22]}
+      ]
+    },
+    {
+      "text": "   ",
+      "items": []
+    }
+  ]
+}

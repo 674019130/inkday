@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Person, Project } from './model';
+import type { Person } from './model';
 import { mentions, plainText, tokenize, untokenize, type Lexicon, type Tok } from './inline';
-import { newProject } from './files';
 
 const person = (id: string, name: string, aliases: string[] = []): Person => ({ id, name, aliases, tags: [], note: '' });
-const zen: Project = { ...newProject('Zen'), aliases: ['禅'] };
 const LEX: Lexicon = {
   people: [person('leo', 'Leo', ['李昂']), person('mia', 'Mia'), person('zhou', '老周', ['周叔']), person('mom', '妈妈', ['妈'])],
-  projects: [newProject('Inkday'), zen],
   works: [
     { title: '海街日记', kind: 'film', st: 0 },
     { title: '晴天', kind: 'music', st: 2 },
@@ -49,14 +46,6 @@ describe('tokenize', () => {
     expect(only('问 @周叔', 'who')).toEqual([{ t: 'who', v: '周叔', id: 'zhou' }]);
     expect(only('@leo hi', 'who')).toEqual([{ t: 'who', v: 'leo', id: 'leo' }]);
     expect(only('@Nobody hi', 'who')).toEqual([{ t: 'who', v: 'Nobody', id: null }]);
-  });
-
-  it('matches projects on word boundaries, case-insensitively, and by alias', () => {
-    expect(only('修 Zen 搜索', 'proj')).toEqual([{ t: 'proj', v: 'Zen', id: 'zen' }]);
-    expect(only('zen search', 'proj')).toHaveLength(1);
-    expect(only('Zenith and citizen', 'proj')).toHaveLength(0);
-    expect(only('禅的首页', 'proj')).toEqual([{ t: 'proj', v: '禅', id: 'zen' }]);
-    expect(only('Inkday看板', 'proj')).toHaveLength(1);
   });
 
   it('matches listed places only', () => {
@@ -154,7 +143,6 @@ describe('mentions', () => {
       people: ['leo'],
       tags: ['a'],
       works: [{ v: '晴天', kind: 'music' }],
-      projects: ['zen'],
       places: ['鸟鸣书店'],
       money: 20,
       time: '10:00',

@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Inkday",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "identifier": "app.inkday.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -23,7 +23,8 @@
         "transparent": false,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "trafficLightPosition": { "x": 18, "y": 22 }
+        "trafficLightPosition": { "x": 18, "y": 22 },
+        "backgroundThrottling": "throttle"
       }
     ],
     "security": {

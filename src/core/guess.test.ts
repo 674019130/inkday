@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { mergeImplicit, mentions, plainText, tokenize, untokenize, type Lexicon, type Tok } from './inline';
 import { parseIgnored, personGuesses, registryOf, serializeIgnored, writeMention, type Entity } from './guess';
-import { IGNORED_PATH, loadVault, newProject, vaultFiles } from './files';
+import { IGNORED_PATH, loadVault, vaultFiles } from './files';
 import type { Person, Vault } from './model';
 
 const person = (id: string, name: string, aliases: string[] = []): Person => ({ id, name, aliases, tags: [], note: '' });
-const lex: Lexicon = { people: [person('sophia', 'Sophia')], projects: [newProject('Zen')], works: [], places: [] };
-const vault = (extra: Partial<Vault> = {}): Vault => ({ days: {}, people: lex.people, projects: lex.projects, works: [], places: [], ...extra });
+const lex: Lexicon = { people: [person('sophia', 'Sophia')], works: [], places: [] };
+const vault = (extra: Partial<Vault> = {}): Vault => ({ days: {}, people: lex.people, works: [], places: [], ...extra });
 
 /** A span found in `line` the way the Rust engine reports it: UTF-16 offsets into the line. */
 function span(line: string, text: string, label: Entity['label'] = 'person', from = 0): Entity {
@@ -26,8 +26,8 @@ describe('mergeImplicit', () => {
   });
 
   it('never overrides explicit syntax', () => {
-    const line = '和 @Sophia 对 Zen，看《Leo》，`Leo` #Leo';
-    const spans = [span(line, 'Sophia'), span(line, 'Zen'), span(line, 'Leo'), span(line, 'Leo', 'person', line.indexOf('`')), span(line, 'Leo', 'person', line.indexOf('#'))];
+    const line = '和 @Sophia 看《Leo》，`Leo` #Leo';
+    const spans = [span(line, 'Sophia'), span(line, 'Leo'), span(line, 'Leo', 'person', line.indexOf('`')), span(line, 'Leo', 'person', line.indexOf('#'))];
     const toks = mergeImplicit(tokenize(line, lex), spans);
     expect(guesses(toks)).toEqual([]);
     expect(untokenize(toks)).toBe(line);
@@ -60,14 +60,13 @@ describe('mergeImplicit', () => {
 describe('person guesses', () => {
   const line = '和 Leo、Zen、Apple 开会';
   const ents = [span(line, 'Leo'), span(line, 'Leo'), span(line, 'Zen'), span(line, 'Apple'), span(line, '开会', 'activity')];
-  it('skips ignored names, registered projects, duplicates and other labels', () => {
-    expect(personGuesses(ents, vault({ ignored: ['apple'] })).map((e) => e.text)).toEqual(['Leo']);
+  it('skips ignored names, names of old projects, duplicates and other labels', () => {
+    expect(personGuesses(ents, vault({ ignored: ['apple'], quiet: ['zen'] })).map((e) => e.text)).toEqual(['Leo']);
   });
-  it('sends people, projects and ignored names as the registry', () => {
-    expect(registryOf(vault({ ignored: ['Apple'] }))).toEqual({
+  it('sends people and ignored names as the registry; a contact is never silenced by an old project name', () => {
+    expect(registryOf(vault({ ignored: ['Apple'], quiet: ['Zen', 'sophia'] }))).toEqual({
       people: [{ name: 'Sophia', aliases: [] }],
-      projects: [{ name: 'Zen', aliases: [] }],
-      ignored: ['Apple'],
+      ignored: ['Apple', 'Zen'],
     });
   });
 });

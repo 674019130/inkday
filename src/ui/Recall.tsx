@@ -1,22 +1,38 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { S, L } from '../app/store';
 import { useRecords } from '../app/records';
-import { go, setFocus } from '../app/actions';
-import { localKey } from '../app/rhythm';
+import { go, openExport, setFocus } from '../app/actions';
+import { localKey, report } from '../app/rhythm';
+import { copyText, exportMarkdown } from '../app/export';
 import { addDays, fmtMonthDay, fmtShort, fmtWeekday } from '../core/dates';
 import { range, shiftMonth, instances } from '../core/rhythm';
-import { dayHit, journal, matches, memories, type Hit } from '../core/recall';
+import {
+  agoLabel,
+  dayHit,
+  formatFavoritesReview,
+  formatMemoriesReview,
+  formatPeriodReview,
+  formatSearchReview,
+  journal,
+  matches,
+  memories,
+  reviewExportName,
+  type Hit,
+} from '../core/recall';
 import { categories } from '../core/records';
-import { afterPaint } from './fx';
+import { afterPaint, OUT_MS, reduced } from './fx';
+import { pop } from './cheer';
 import { cx, Icon } from './bits';
+import { Seg } from './Seg';
 import { SelectField } from './SelectPop';
 import { DatePop } from './DatePop';
 import { Quiet } from './Tok';
+import { scheduleLabel } from './Schedule';
+import { toast } from './toast';
 
 const when = (k: string) => fmtMonthDay(k, S.settings.lang);
 const monthName = (k: string) =>
   new Date(k + 'T12:00').toLocaleDateString(S.settings.lang === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'long' });
-import { scheduleLabel } from './Schedule';
 
 function DateChip({ value, label, onChange }: { value: string; label: string; onChange: (date: string) => void }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -47,11 +63,6 @@ function DateChip({ value, label, onChange }: { value: string; label: string; on
     </span>
   );
 }
-function ago(d: string, from: string) {
-  const months = (Number(from.slice(0, 4)) - Number(d.slice(0, 4))) * 12 + Number(from.slice(5, 7)) - Number(d.slice(5, 7));
-  const years = Math.round(months / 12);
-  return years > 0 ? L(years + ' 年前', years === 1 ? 'A year ago' : years + ' years ago') : L('一个月前', 'A month ago');
-}
 
 function useSaved<T>(name: string) {
   const key = localKey(name);
@@ -70,23 +81,35 @@ export function Recall({ close }: { close: () => void }) {
   const [stars, save] = useSaved<Pick<Hit, 'key' | 'date' | 'text' | 'kind'>>('stars');
   const [queries, store] = useSaved<typeof empty>('queries');
   const [limit, more] = useState(40);
+  const [copied, setCopied] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
   const { rows } = useRecords();
   const days = S.vault.days;
+  const lang = S.settings.lang;
   const monthly = tab === 1;
   const [from, until] = range(date, monthly);
   const inside = (d: string) => d >= from && d <= until;
+  const resetCopied = () => {
+    clearTimeout(copyTimer.current);
+    setCopied(false);
+  };
   const starred = (h: Hit) => stars.some((x) => x.key === h.key);
   const star = (h: Hit) => (
     <button
       aria-label={starred(h) ? L('取消收藏', 'Unsave') : L('收藏', 'Save favorite')}
       aria-pressed={starred(h)}
-      onClick={() =>
+      onClick={(e) => {
+        const on = starred(h);
         save(
-          starred(h)
+          on
             ? stars.filter((x) => x.key !== h.key)
             : [{ key: h.key, date: h.date, text: h.text, kind: h.kind }, ...stars],
-        )
-      }
+        );
+        if (!on) pop(e.currentTarget.querySelector('.ico'));
+      }}
     >
       <Icon n="bookmark" />
     </button>
@@ -118,7 +141,7 @@ export function Recall({ close }: { close: () => void }) {
                   {lead && (
                     <>
                       {fmtShort(h.date)}
-                      <small>{fmtWeekday(h.date, S.settings.lang)}</small>
+                      <small>{fmtWeekday(h.date, lang)}</small>
                     </>
                   )}
                 </time>
@@ -146,14 +169,31 @@ export function Recall({ close }: { close: () => void }) {
         )}
       </>
     ) : (
-      <p className="quiet">{L('暂无记录', 'No entries')}</p>
+      <p className="quiet">{L('这里还空着', 'Nothing here yet')}</p>
     );
   }
   const all = tab < 2 ? journal(days, from, until) : [];
   const top = new Set(tab < 2 ? instances(days).map((x) => x.t) : []);
   const tasks = all.filter((h) => h.task && top.has(h.task));
-  const done = tasks.filter((h) => h.task?.st === 2);
+  const done = tasks
+    .filter((h) => h.task?.st === 2)
+    .sort((a, b) => b.date.localeCompare(a.date) || Number(b.priority) - Number(a.priority));
+  const openTasks = tasks.filter((h) => h.task?.st !== 2);
   const notes = all.filter((h) => h.kind === 'note');
+  const periodRecords =
+    tab < 2
+      ? (['person', 'work', 'music', 'game', 'place'] as const)
+          .map((kind) => ({
+            kind,
+            names: [...new Set(rows.filter((r) => r.kind === kind && inside(r.date)).map((r) => r.name))],
+          }))
+          .filter((r) => r.names.length > 0)
+      : [];
+  const memDates = tab === 2 ? memories(days, date) : [];
+  const searchHits =
+    tab === 3 ? journal(days, filter.from, filter.until).filter((h) => matches(h, filter.q, filter.type, filter.fuzzy)) : [];
+  const favHits = tab === 4 ? stars.map((h) => journal(days, h.date, h.date).find((x) => x.key === h.key) || h) : [];
+
   const day = dayHit(date);
   const options = {
     '': L('全部内容', 'All'),
@@ -172,23 +212,108 @@ export function Recall({ close }: { close: () => void }) {
     L('高级搜索', 'Search'),
     L('收藏', 'Favorites'),
   ];
+
+  const periodCount = done.length + openTasks.length + notes.length;
+  const hasContent =
+    tab < 2
+      ? periodCount + periodRecords.length > 0
+      : tab === 2
+        ? memDates.length > 0
+        : tab === 3
+          ? searchHits.length > 0
+          : favHits.length > 0;
+
+  function buildExport() {
+    if (tab < 2) {
+      return {
+        name: reviewExportName(monthly ? { tab: 1, from } : { tab: 0, from, until }),
+        markdown: formatPeriodReview({
+          monthly,
+          from,
+          until,
+          lang,
+          done,
+          open: openTasks,
+          notes,
+          records: periodRecords,
+        }),
+      };
+    }
+    if (tab === 2) {
+      return {
+        name: reviewExportName({ tab: 2, date }),
+        markdown: formatMemoriesReview({ date, dates: memDates, days, lang }),
+      };
+    }
+    if (tab === 3) {
+      return {
+        name: reviewExportName({ tab: 3, today: S.today, from: filter.from, until: filter.until }),
+        markdown: formatSearchReview({
+          query: filter.q,
+          typeLabel: filter.type ? options[filter.type as keyof typeof options] : undefined,
+          from: filter.from,
+          until: filter.until,
+          fuzzy: filter.fuzzy,
+          hits: searchHits,
+          lang,
+        }),
+      };
+    }
+    return {
+      name: reviewExportName({ tab: 4, today: S.today }),
+      markdown: formatFavoritesReview({ hits: favHits, days, lang }),
+    };
+  }
+
+  async function onCopy() {
+    if (!hasContent) return;
+    try {
+      await copyText(buildExport().markdown);
+      clearTimeout(copyTimer.current);
+      setCopied(true);
+      copyTimer.current = setTimeout(() => setCopied(false), 1600);
+      toast({ type: 'ok', icon: 'check-circle', title: L('已复制 Markdown', 'Copied Markdown') });
+    } catch (err) {
+      report(err);
+    }
+  }
+
+  /** A week or a month leaves on paper, which comes down once this panel has gone. */
+  function toPanel() {
+    close();
+    setTimeout(() => openExport({ span: monthly ? 'month' : 'week', date: from }), reduced() ? 0 : OUT_MS + 20);
+  }
+
+  async function onExport() {
+    if (!hasContent || exporting) return;
+    setExporting(true);
+    try {
+      const { name, markdown } = buildExport();
+      const saved = await exportMarkdown(name, markdown);
+      if (saved) {
+        toast({
+          type: 'ok',
+          icon: 'check-circle',
+          title: L('已导出回顾', 'Review exported'),
+          sub: saved,
+        });
+      }
+    } catch (err) {
+      report(err);
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <>
-      <nav className="sheet-tabs">
-        {names.map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={tab === i}
-            onClick={() => {
-              select(i);
-              more(40);
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </nav>
+      <div className="sheet-tabs">
+        <Seg label={L('回顾范围', 'Review range')} items={names} value={tab} onPick={i => {
+          select(i);
+          more(40);
+          resetCopied();
+        }} />
+      </div>
       <div className="rec-scroll" key={tab}>
         {tab < 3 && (
           <header>
@@ -198,18 +323,32 @@ export function Recall({ close }: { close: () => void }) {
                 type="button"
                 className="tb-btn"
                 aria-label={L('上一段', 'Previous')}
-                onClick={() => change(monthly ? shiftMonth(date, -1) : addDays(date, tab === 2 ? -1 : -7))}
+                onClick={() => {
+                  change(monthly ? shiftMonth(date, -1) : addDays(date, tab === 2 ? -1 : -7));
+                  resetCopied();
+                }}
               >
                 <Icon n="chevron-left" />
               </button>
-              <button type="button" className="today-chip" disabled={tab === 2 ? date === S.today : inside(S.today)} onClick={() => change(S.today)}>
+              <button
+                type="button"
+                className="today-chip"
+                disabled={tab === 2 ? date === S.today : inside(S.today)}
+                onClick={() => {
+                  change(S.today);
+                  resetCopied();
+                }}
+              >
                 {L('今天', 'Today')}
               </button>
               <button
                 type="button"
                 className="tb-btn"
                 aria-label={L('下一段', 'Next')}
-                onClick={() => change(monthly ? shiftMonth(date, 1) : addDays(date, tab === 2 ? 1 : 7))}
+                onClick={() => {
+                  change(monthly ? shiftMonth(date, 1) : addDays(date, tab === 2 ? 1 : 7));
+                  resetCopied();
+                }}
               >
                 <Icon n="chevron-right" />
               </button>
@@ -228,32 +367,29 @@ export function Recall({ close }: { close: () => void }) {
                 {L('件最重要的事', 'that mattered most')}
               </span>
               <span>
-                <b>{tasks.length - done.length}</b>
+                <b>{openTasks.length}</b>
                 {L('件还开着', 'still open')}
               </span>
             </div>
-            {(['person', 'work', 'music', 'game', 'place'] as const).map((kind) => {
-              const names = [...new Set(rows.filter((r) => r.kind === kind && inside(r.date)).map((r) => r.name))];
-              return names.length ? (
-                <p key={kind}>
-                  <b>{L(categories[kind][0], categories[kind][1])} </b>
-                  {names.join(L('、', ', '))}
-                </p>
-              ) : null;
-            })}
-            {list(done.sort((a, b) => b.date.localeCompare(a.date) || Number(b.priority) - Number(a.priority)))}
+            {periodRecords.map((r) => (
+              <p key={r.kind}>
+                <b>{L(categories[r.kind][0], categories[r.kind][1])} </b>
+                {r.names.join(L('、', ', '))}
+              </p>
+            ))}
+            {list(done)}
             <h3>{L('还未完成', 'Still open')}</h3>
-            {list(tasks.filter((h) => h.task?.st !== 2))}
+            {list(openTasks)}
             <h3>{L('随记', 'Notes')}</h3>
             {list(notes)}
           </>
         )}
         {tab === 2 &&
-          (memories(days, date).length ? (
-            memories(days, date).map((d) => (
+          (memDates.length ? (
+            memDates.map((d) => (
               <section key={d}>
                 <h3>
-                  {ago(d, date)}
+                  {agoLabel(d, date, lang)}
                   <small>{when(d)}</small>
                   {star(dayHit(d))}
                 </h3>
@@ -261,7 +397,7 @@ export function Recall({ close }: { close: () => void }) {
               </section>
             ))
           ) : (
-            <p>{L('一个月前、去年和前年的今天都没有记录', 'No entries one month, one year or two years ago')}</p>
+            <p>{L('一个月前、去年、前年的今天，都还是空白页', 'A month, a year, two years ago: all blank pages')}</p>
           ))}
         {tab === 3 && (
           <>
@@ -324,11 +460,7 @@ export function Recall({ close }: { close: () => void }) {
                 ))}
               </div>
             )}
-            {list(
-              journal(days, filter.from, filter.until).filter((h) =>
-                matches(h, filter.q, filter.type, filter.fuzzy),
-              ),
-            )}
+            {list(searchHits)}
           </>
         )}
         {tab === 4 && (
@@ -337,10 +469,32 @@ export function Recall({ close }: { close: () => void }) {
               <b>{when(day.date)}</b>
               <span className="rec-steps">{star(day)}</span>
             </header>
-            {list(stars.map((h) => journal(days, h.date, h.date).find((x) => x.key === h.key) || h))}
+            {list(favHits)}
           </>
         )}
       </div>
+      <footer className="rec-foot">
+        <div className="rec-foot-acts">
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={!hasContent}
+            onClick={() => void onCopy()}
+          >
+            <Icon n={copied ? 'check' : 'copy'} />
+            {copied ? L('已复制', 'Copied') : L('复制 Markdown', 'Copy Markdown')}
+          </button>
+          <button
+            type="button"
+            className="btn primary"
+            disabled={!hasContent || exporting}
+            onClick={() => (tab < 2 ? toPanel() : void onExport())}
+          >
+            <Icon n="download" />
+            {tab < 2 ? L('导出…', 'Export…') : exporting ? L('导出中…', 'Exporting…') : L('导出 .md', 'Export .md')}
+          </button>
+        </div>
+      </footer>
     </>
   );
 }

@@ -2,13 +2,21 @@ import {DeskTools} from './DeskTools';
 import { useJournalIndex } from '../app/records';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { fmtMonthDay } from '../core/dates';
-import { S, L, emit, locate, projOf, saveSettings, useApp } from '../app/store';
-import { go, moveFocus, moveTomorrow, removeTask, runUndo, setFocus, setStatus, stepDay, stepTaskOrder, toggleHeat } from '../app/actions';
-import { syncNow } from '../app/sync';
-import { Backdrop } from './Backdrop';
+import { DUSK, type Outside } from '../core/daylight';
+import { S, L, blankDay, emit, locate, useApp, type Pal } from '../app/store';
+import { lookFor, noteTurns, toggleTheme } from '../app/look';
+import { FOCUSABLE, go, moveFocus, moveTomorrow, openDays, openExport, removeTask, runUndo, setFocus, setStatus, stepDay, stepMonth, stepTaskOrder, toggleHeat, toggleList } from '../app/actions';
+import { catchUp, syncNow } from '../app/sync';
+import { Backdrop, showSky, syncVeil, warmSky } from './Backdrop';
+import { drift, restyle } from './scene';
 import { Sidebar } from './Sidebar';
 import { Overlay } from './Overlay';
 import { Page } from './Page';
+import { monthTitle } from './pages/Days';
+import { Motes } from './Motes';
+import { Rest } from './Rest';
+import { pin, useAwake, usePeek } from './peek';
+import { Melt, markEdges } from './edges';
 import { $, $$, shake } from './fx';
 import { cx, Icon } from './bits';
 
@@ -17,33 +25,47 @@ const TITLES = () => ({
   records: L('记录', 'Records'),
   board: L('看板', 'Board'),
   lists: L('清单', 'Lists'),
+  keeps: L('惦记', 'On my mind'),
   git: L('同步', 'Sync'),
   people: L('联系人', 'People'),
-  project: projOf(S.ui.proj)?.name || L('项目', 'Project'),
+  days: monthTitle(S.ui.month),
   settings: L('设置', 'Settings'),
+  about: L('关于', 'About'),
 });
 
-const FOCUSABLE = '#page .task[data-id]:not(.add-input), #page .sub[data-id]:not(.is-editing), #page .card';
+/** What ‹ and › turn over: days, or months of them. */
+const step = (n: number) => (S.ui.view === 'days' ? stepMonth : stepDay)(n);
+
+/** What the window is being used for, which decides how much of the view it leaves open (styles/shell.css). */
+const roomNow = () => {
+  const { view, day, rest, exporting } = S.ui;
+  return exporting ? 'export' : rest ? 'rest' : view === 'days' ? 'month' : view !== 'today' ? 'page' : blankDay(day) ? 'blank' : 'day';
+};
+
+/** Where the title's lower edge is lost in the blur at the top. */
+const TITLE_GONE = 44;
 
 function Toolbar() {
   const { ui, today } = S;
-  const isToday = ui.view === 'today';
-  const setSb = () => { ui.sidebar = !ui.sidebar; emit(); };
-  const sbTip = ui.sidebar ? L('收起侧栏', 'Hide sidebar') : L('展开侧栏', 'Show sidebar');
+  const isToday = ui.view === 'today', isDays = ui.view === 'days';
+  const back = isDays ? L('上个月', 'Previous month') : L('前一天', 'Previous day'), on = isDays ? L('下个月', 'Next month') : L('后一天', 'Next day');
+  const sbTip = ui.sidebar ? L('收起侧栏', 'Hide sidebar') : L('固定侧栏', 'Keep sidebar open');
   return (
     <header className="toolbar" id="toolbar" data-tauri-drag-region>
-      <button type="button" className="tb-btn" aria-label={sbTip} aria-pressed={ui.sidebar} onClick={setSb} data-tip={sbTip} data-kbd="⌘ \"><Icon n="sidebar" /></button>
-      {isToday && (
+      <button type="button" className="tb-btn" aria-label={sbTip} aria-pressed={ui.sidebar} onClick={pin} data-tip={sbTip} data-kbd="⌘ \"><Icon n="sidebar" /></button>
+      {(isToday || isDays) && (
         <div className="tb-seg">
-          <button type="button" className="tb-btn" aria-label={L('前一天', 'Previous day')} onClick={() => stepDay(-1)} data-tip={L('前一天', 'Previous day')} data-kbd="⌘ ["><Icon n="chevron-left" /></button>
-          <button type="button" className="tb-btn" aria-label={L('后一天', 'Next day')} onClick={() => stepDay(1)} data-tip={L('后一天', 'Next day')} data-kbd="⌘ ]"><Icon n="chevron-right" /></button>
+          <button type="button" className="tb-btn" aria-label={back} onClick={() => step(-1)} data-tip={back} data-kbd="⌘ ["><Icon n="chevron-left" /></button>
+          <button type="button" className="tb-btn" aria-label={on} onClick={() => step(1)} data-tip={on} data-kbd="⌘ ]"><Icon n="chevron-right" /></button>
         </div>
       )}
       <span className="tb-title" data-tauri-drag-region>{TITLES()[ui.view]}</span>
       <span className="sp" data-tauri-drag-region />
-      {S.backend?.kind === 'memory' && '__TAURI_INTERNALS__' in window && <button type="button" className="today-chip demo-start" onClick={() => void import('../main-boot').then(({ switchVault }) => switchVault())}>{L('示例不保存，选择日记文件夹', 'Unsaved sample, choose journal folder')}</button>}
+      {S.backend?.kind === 'memory' && '__TAURI_INTERNALS__' in window && <button type="button" className="today-chip demo-start" onClick={() => void import('../main-boot').then(({ switchVault }) => switchVault())}>{L('示例不保存 · 选个文件夹开始', 'Sample only · Choose a folder to start')}</button>}
       {isToday && <button type="button" className="today-chip" hidden={ui.day === today} onClick={() => go('today', { day: today })} data-tip={L('回到今天', 'Back to today')} data-kbd="T">{L('今天', 'Today')}</button>}
+      {isDays && <button type="button" className="today-chip" hidden={ui.month === today.slice(0, 7)} onClick={() => openDays(today.slice(0, 7))}>{L('本月', 'This month')}</button>}
       <DeskTools />
+      {isToday && <button type="button" className={cx('tb-btn', ui.overlay === 'share' && 'on')} aria-label={L('分享这一天', 'Share this day')} aria-pressed={ui.overlay === 'share'} onClick={() => { ui.overlay = 'share'; emit(); }} data-tip={L('分享这一天', 'Share this day')} data-kbd="⌘ ⇧ C"><Icon n="share" /></button>}
       {!ui.sidebar && <button type="button" className="tb-btn" aria-label={L('搜索', 'Search')} onClick={() => { ui.overlay = 'palette'; emit(); }} data-tip={L('搜索', 'Search')} data-kbd="⌘ K"><Icon n="search" /></button>}
       <button type="button" className={cx('tb-btn', ui.overlay === 'cheat' && 'on')} aria-label={L('快捷键', 'Shortcuts')} aria-pressed={ui.overlay === 'cheat'} onClick={() => { ui.overlay = 'cheat'; emit(); }} data-tip={L('快捷键', 'Shortcuts')} data-kbd="?"><Icon n="keyboard" /></button>
       <button type="button" className={cx('tb-btn', ui.view === 'settings' && 'on')} aria-label={L('设置', 'Settings')} aria-pressed={ui.view === 'settings'} onClick={() => go('settings')} data-tip={L('设置', 'Settings')} data-kbd="⌘ ,"><Icon n="settings" /></button>
@@ -110,13 +132,15 @@ function useKeys() {
     const onKey = (e: KeyboardEvent) => {
       const ui = S.ui;
       const mod = e.metaKey || e.ctrlKey, k = e.key;
-      if (ui.overlay || document.querySelector('.ink-lock, .ink-sheet[open]')) return;
+      if (ui.overlay || document.querySelector('.ink-lock, .ink-sheet')) return;
       const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]');
       if (mod && k === 'k') { e.preventDefault(); ui.overlay = 'palette'; emit(); return; }
       if (mod && k === ',') { e.preventDefault(); go('settings'); return; }
       if (mod && k === 's') { e.preventDefault(); void syncNow(true); return; }
-      if (mod && k === '\\') { e.preventDefault(); ui.sidebar = !ui.sidebar; emit(); return; }
+      if (mod && k === '\\') { e.preventDefault(); pin(); return; }
       if (mod && e.shiftKey && k.toLowerCase() === 'l') { e.preventDefault(); toggleTheme(); return; }
+      if (mod && e.shiftKey && k.toLowerCase() === 'c') { e.preventDefault(); ui.overlay = 'share'; emit(); return; }
+      if (mod && e.shiftKey && k.toLowerCase() === 'e') { e.preventDefault(); openExport(); return; }
       const views = ['today', 'board', 'people', 'records', 'lists', 'git'] as const;
       if (mod && !e.shiftKey && !e.altKey && /^[1-6]$/.test(k)) {
         e.preventDefault();
@@ -127,8 +151,8 @@ function useKeys() {
         return;
       }
       if (typing) return;
-      if (mod && k === '[') { e.preventDefault(); stepDay(-1); return; }
-      if (mod && k === ']') { e.preventDefault(); stepDay(1); return; }
+      if (mod && k === '[') { e.preventDefault(); step(-1); return; }
+      if (mod && k === ']') { e.preventDefault(); step(1); return; }
       if (mod && k === 'z') { e.preventDefault(); runUndo(); return; }
       if (mod && k === 'ArrowRight' && ui.focus) { e.preventDefault(); moveTomorrow(ui.focus); return; }
       if (mod) return;
@@ -140,6 +164,7 @@ function useKeys() {
       if (k === 't') { go('today', { day: S.today }); return; }
       if (k === 'g') { e.preventDefault(); if (ui.view !== 'today') go('today'); requestAnimationFrame(() => { ui.dayPicker = !ui.dayPicker; emit(); }); return; }
       if (k === 'y') { toggleHeat(); return; }
+      if (k === 'l' && ui.view === 'today') { toggleList(); return; }
       if (k === 'm') {
         e.preventDefault();
         if (ui.view !== 'today') go('today', { day: S.today });
@@ -166,7 +191,7 @@ function useKeys() {
       if (k === ' ') { e.preventDefault(); setStatus(ui.focus, ((f.task.st + 1) % 3) as 0 | 1 | 2); }
       if (k === 'x') { e.preventDefault(); setStatus(ui.focus, f.task.st === 2 ? 0 : 2); }
       if (k === 'Enter' || k === 'e') { e.preventDefault(); ui.editing = ui.focus; emit(); }
-      if (k === 'Tab' && !e.shiftKey && (ui.view === 'today' || ui.view === 'project')) {
+      if (k === 'Tab' && !e.shiftKey && ui.view === 'today') {
         e.preventDefault();
         ui.editing = null;
         ui.adding = null;
@@ -187,44 +212,46 @@ function useKeys() {
   }, []);
 }
 
-export function toggleTheme() {
-  saveSettings({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' });
-}
-
-/** A new theme or weather lands in one step. Left to themselves, hundreds of elements would fade
-    on their own durations while the sky photos swap at once, which reads as flicker; instead every
-    transition is held for the switch, and where the webview can, the whole window crossfades. */
-function restyle(apply: () => void) {
-  const root = document.documentElement;
-  const run = () => {
-    root.classList.add('theming');
-    apply();
-    void root.offsetWidth;
-    requestAnimationFrame(() => root.classList.remove('theming'));
-  };
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) run();
-  else document.startViewTransition(run);
-}
+/** How far this moment is from deep night, which is what styles/tokens.css mixes its evening colours by. Most of the way
+    there happens early, as it does outside. */
+const duskOf = ({ dark, night }: Outside) => dark ? ((1 - night) / (1 - DUSK)) ** 1.5 : 0;
+/** Anything smaller passes unnoticed and needs no transition. */
+const LEAP = 0.1;
 
 export function useTheme() {
   const { theme, pal, lang } = S.settings;
-  const shown = useRef(false);
+  const on = useRef<{ pal: Pal } & Outside>(undefined);
   useLayoutEffect(() => {
     const root = document.documentElement;
+    let next = '';
+    const turn = (by: 'hand' | 'clock') => {
+      const to = lookFor(theme, pal), was = on.current;
+      if (next === `${to.dark} ${to.night}`) return;
+      next = `${to.dark} ${to.night}`;
+      const apply = () => {
+        on.current = { pal, ...to };
+        root.dataset.theme = to.dark ? 'dark' : 'light';
+        root.dataset.pal = pal;
+        root.style.setProperty('--dusk', duskOf(to).toFixed(3));
+        showSky({ pal, night: to.night });
+      };
+      noteTurns(pal);
+      const same = was && was.pal === pal && was.dark === to.dark && Math.abs(was.night - to.night) <= LEAP;
+      if (!was || same) apply();
+      else (by === 'hand' ? restyle : drift)(apply, () => warmSky({ pal, night: to.night }));
+    };
+    turn('hand');
     const mq = matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => { root.dataset.theme = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme; };
-    const want = () => theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
-    if (!shown.current || root.dataset.theme === want()) apply(); else restyle(apply);
-    const change = () => restyle(apply);
-    mq.addEventListener('change', change);
-    return () => mq.removeEventListener('change', change);
-  }, [theme]);
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const apply = () => { root.dataset.pal = pal; };
-    if (!shown.current || root.dataset.pal === pal) apply(); else restyle(apply);
-    shown.current = true;
-  }, [pal]);
+    const system = () => turn('hand'), tick = () => turn('clock');
+    mq.addEventListener('change', system);
+    const timer = setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      mq.removeEventListener('change', system);
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [theme, pal]);
   useLayoutEffect(() => { document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'; }, [lang]);
 }
 
@@ -233,10 +260,24 @@ export function App() {
   useJournalIndex();
   useTooltip();
   useKeys();
+  usePeek();
+  useAwake();
+  useEffect(() => {
+    window.addEventListener('focus', catchUp);
+    window.addEventListener('online', catchUp);
+    return () => {
+      window.removeEventListener('focus', catchUp);
+      window.removeEventListener('online', catchUp);
+    };
+  }, []);
   const scroller = useRef<HTMLDivElement>(null);
   const syncScroll = (el: HTMLDivElement) => {
-    $('#toolbar')?.classList.toggle('scrolled', el.scrollTop > 28);
-    $('#main')?.classList.toggle('more-below', el.scrollHeight - el.scrollTop - el.clientHeight > 24);
+    // the small title takes over once the large one is gone, so the two are never read together
+    const title = $('#page .pg-title');
+    const passed = title ? title.getBoundingClientRect().bottom - el.getBoundingClientRect().top < TITLE_GONE : el.scrollTop > 28;
+    $('#toolbar')?.classList.toggle('scrolled', passed);
+    markEdges(el, el.parentElement);
+    syncVeil();
   };
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -262,16 +303,20 @@ export function App() {
   }, []);
   return (
     <div className="desk">
-      <div className={cx('window', !s.ui.sidebar && 'no-sb')} id="win" data-sync={s.sync.phase}>
+      <div className={cx('window', !s.ui.sidebar && 'no-sb', s.ui.peek && !s.ui.sidebar && 'peek')} id="win" data-room={roomNow()} data-sync={s.sync.phase}>
         <Backdrop />
+        <Motes />
         <Sidebar />
         <main className="main" id="main">
           <Toolbar />
           <div className="scroller" id="scroller" ref={scroller} onScroll={e => syncScroll(e.currentTarget)}>
             <Page />
           </div>
+          <Melt at="top" />
+          <Melt at="bottom" />
           <div className="toasts" id="toasts" aria-live="polite" />
         </main>
+        <Rest />
         <Overlay />
       </div>
       <div className="tip" id="tip" role="tooltip" />

@@ -7,8 +7,9 @@ import { toast } from './ui/toast';
 export const isTauri = () => '__TAURI_INTERNALS__' in window;
 
 export async function startDemo() {
-  const [{ createMemoryBackend }, { demoVault }] = await Promise.all([import('./backend/memory'), import('./demo/vault')]);
-  await openVault(createMemoryBackend(demoVault(todayKey(), S.settings.lang)), 'demo');
+  const [{ createMemoryBackend }, { demoVault, demoPast }] = await Promise.all([import('./backend/memory'), import('./demo/vault')]);
+  const today = todayKey(), { lang } = S.settings;
+  await openVault(createMemoryBackend(demoVault(today, lang), { past: demoPast(today, lang) }), 'demo');
 }
 
 export let reopenFailed = false;

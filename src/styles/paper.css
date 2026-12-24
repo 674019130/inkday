@@ -1,0 +1,73 @@
+/* The paper the journal leaves on (ui/paper): the same rules on screen and in print, where nothing else is loaded. So every
+   rule starts at .leaf, and no colour in it comes from the app's theme: paper is paper at night too. */
+.leaf, .leaf * { box-sizing: border-box; margin: 0; padding: 0; }
+.leaf {
+  --lf-ink: #1f2126; --lf-dim: #747b87; --lf-serif: "Inkday Song", ui-serif, "New York", "Songti SC", serif;
+  position: relative; width: 420px; background: #fff; color: var(--lf-ink); color-scheme: light;
+  font: 400 13.5px/24px "Inkday Han", -apple-system, "SF Pro Text", "PingFang SC", sans-serif;
+  font-variant-ligatures: none; letter-spacing: 0; text-align: left; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.leaf img, .leaf svg { display: block; }
+.leaf :is(i, em) { font-style: normal; }
+.leaf b { font-weight: 600; }
+.leaf a { color: inherit; text-decoration: underline; text-decoration-color: #b9c0ca; text-decoration-thickness: 0.6px; text-underline-offset: 2.5px; }
+.leaf code { padding: 0 3px; border-radius: 3px; background: #f1f2f5; font: 0.88em/1 ui-monospace, "SF Mono", Menlo, monospace; }
+
+/* ---------- the head and the foot ---------- */
+.lf-head { position: relative; height: 300px; }
+.lf-head > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lf-head :is(h1, p) { position: absolute; left: 36px; white-space: nowrap; }
+.lf-head h1 { bottom: 39px; font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.03em; }
+.lf-head h1.long { font-size: 32px; }
+.lf-head small { margin-left: 10px; font-size: 14px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--lf-dim); }
+.lf-head p { bottom: 18px; padding-left: 1px; font-size: 12px; line-height: 20px; color: var(--lf-dim); font-variant-numeric: tabular-nums; }
+.lf-foot { display: flex; justify-content: space-between; color: var(--lf-dim); font-size: 9px; line-height: 14px; font-variant-numeric: tabular-nums; }
+.lf-foot .wordmark { width: 43.68px; height: 14px; opacity: 0.8; }
+.lf-foot b { margin-left: 8px; color: var(--lf-ink); }
+
+/* ---------- a day ---------- */
+.lf-in { position: relative; margin: 0 36px 0 88px; }
+.lf-when { position: absolute; left: -52px; width: 48px; }
+.lf-when b { display: block; font-size: 21px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.lf-when small { display: block; margin-top: 1px; font-size: 9.5px; line-height: 12px; font-weight: 500; color: var(--lf-dim); }
+.lf-h { margin-left: -52px; font-size: 27px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
+
+.lf-l { text-wrap: pretty; }
+.lf-l.lead { margin-top: 4px; font-size: 11px; line-height: 18px; }
+.lf-o { color: var(--lf-dim); }
+.lf-t { font-weight: 500; }
+.lf-t.top { font-weight: 600; }
+.lf-g { white-space: nowrap; }
+.lf-g .sticker { display: inline-block; overflow: visible; width: 1.2em; height: 1.2em; margin: 0 0.24em 0 0.04em; vertical-align: -0.24em; filter: none; }
+.leaf .cut { display: none; }
+/* what was not done steps back */
+.lf-t.open { font-weight: 400; color: var(--lf-dim); }
+.lf-t.open .sticker { opacity: 0.45; }
+.lf-tag { color: var(--lf-dim); }
+
+/* ---------- what was written ---------- */
+.lf-n { position: relative; font: 400 11px/19px var(--lf-serif); color: #4b505a; }
+.lf-n.line { white-space: nowrap; }
+.lf-n.q { color: var(--lf-dim); }
+.lf-n.h { font: 600 11px/18px "Inkday Han", -apple-system, "PingFang SC", sans-serif; color: var(--lf-ink); }
+.lf-n.h.big { font-size: 12.5px; line-height: 20px; }
+.lf-m { position: absolute; margin-left: -14px; color: var(--lf-dim); font-variant-numeric: tabular-nums; }
+.lf-m svg { width: 9px; height: 9px; margin-top: 5px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lf-m.on { color: var(--lf-ink); }
+.lf-hr { width: 24px; height: 1px; background: #c9cdd4; }
+.lf-c { padding: 0 10px; background: #f5f6f8; font: 400 8.5px/14px ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; }
+.lf-c.a { padding-top: 7px; border-radius: 6px 6px 0 0; }
+.lf-c.z { padding-bottom: 7px; border-radius: 0 0 6px 6px; }
+.lf-c.a.z { border-radius: 6px; }
+.lf-img { border-radius: 8px; }
+.lf-tex { overflow: hidden; text-align: center; }
+
+/* ---------- the light along the edge ---------- */
+.lf-band { position: absolute; left: 0; top: 0; width: 104px; height: 100%; }
+
+/* ---------- as a page ---------- */
+.leaf.pg { height: 595px; overflow: hidden; }
+.pg > .lf-in { position: absolute; left: 88px; right: 36px; top: 44px; margin: 0; }
+.pg > .lf-head + .lf-in { top: 306px; }
+.pg > .lf-foot { position: absolute; left: 36px; right: 36px; bottom: 22px; }

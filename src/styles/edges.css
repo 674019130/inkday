@@ -1,0 +1,80 @@
+/* Boundaries you feel rather than see: melting edges (ui/edges.tsx) and the dust between the sidebar and
+   the page (ui/Motes.tsx, ui/dust.ts). Nothing is drawn between those two: over a sky, .backdrop and .veil
+   in shell.css pass from one to the other. */
+
+/* ---------- melting edges ----------
+   Blurs stack, so each layer adds to the ones under it: 1, 2, 5, 12px, each covering less than the
+   last. Every layer fades by itself; fading their parent would cut them off from what is behind. */
+.melt { position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+.melt > * { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity var(--d3) var(--ease), visibility 0s var(--d3); }
+.melt.top { top: 0; height: 88px; --to: to bottom; }
+.melt.bottom { bottom: 0; height: 56px; --to: to top; }
+.more-above > .melt.top > *, .more-below > .melt.bottom > * { opacity: 1; visibility: visible; transition-delay: 0s; }
+.melt > i:nth-child(1) { --b: 1px; --m: #000 68%, transparent; }
+.melt > i:nth-child(2) { --b: 2px; --m: #000 48%, transparent 84%; }
+.melt > i:nth-child(3) { --b: 5px; --m: #000 28%, transparent 64%; }
+.melt > i:nth-child(4) { --b: 14px; --m: #000 14%, transparent 52%; }
+.melt > i {
+  -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(var(--to), var(--m)); mask-image: linear-gradient(var(--to), var(--m));
+}
+/* eased by hand: a straight fade to clear shows a band where it ends */
+.melt > b {
+  --c: var(--canvas);
+  background: linear-gradient(var(--to),
+    color-mix(in oklab, var(--c) var(--fog, 88%), transparent),
+    color-mix(in oklab, var(--c) calc(var(--fog, 88%) * 0.74), transparent) 30%,
+    color-mix(in oklab, var(--c) calc(var(--fog, 88%) * 0.3), transparent) 62%,
+    color-mix(in oklab, var(--c) calc(var(--fog, 88%) * 0.07), transparent) 86%,
+    transparent);
+}
+.window:has(.backdrop) .melt { --fog: 24%; }
+.window:has(.backdrop) .main > .melt > b { -webkit-mask-image: linear-gradient(to right, transparent, #000 88px); mask-image: linear-gradient(to right, transparent, #000 88px); }
+
+/* A page on its way in or out is one flat image above the blurs, so it carries the fade itself. */
+::view-transition-old(page), ::view-transition-new(page) {
+  --m: transparent 8px, rgb(0 0 0 / 0.12) 36px, #000 72px, #000 calc(100% - 48px), rgb(0 0 0 / 0.12) calc(100% - 8px), transparent;
+  -webkit-mask-image: linear-gradient(var(--m)); mask-image: linear-gradient(var(--m));
+}
+
+/* the sidebar's own list, between the search and what is coming up */
+.sb-list { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.sb-list > .melt.top { height: 40px; }
+.sb-list > .melt.bottom { height: 48px; }
+/* A tint would show as a box over the glow, so the words are faded instead; and the blur stops short of
+   the sidebar's end, and of the list's, where it would leave edges of its own. */
+.sb-list > .melt > b { display: none; }
+.sb-list > .melt > i:nth-child(1) { --m: transparent, #000 40%, #000 68%, transparent; }
+.sb-list > .melt > i:nth-child(2) { --m: transparent, #000 36%, #000 48%, transparent 84%; }
+.sb-list > .melt > i:nth-child(3) { --m: transparent, #000 32%, transparent 64%; }
+.sb-list > .melt > i:nth-child(4) { --m: transparent, #000 28%, transparent 56%; }
+.sb-list > .melt > i {
+  -webkit-mask-image: linear-gradient(var(--to), var(--m)), linear-gradient(to left, transparent 8px, #000 72px); mask-image: linear-gradient(var(--to), var(--m)), linear-gradient(to left, transparent 8px, #000 72px);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.sb-list > .sb-scroll { --up: 0px; --down: 0px; -webkit-mask-image: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--down)), transparent); mask-image: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--down)), transparent); transition: --up var(--d3) var(--ease), --down var(--d3) var(--ease); }
+.sb-list.more-above > .sb-scroll { --up: 28px; }
+.sb-list.more-below > .sb-scroll { --down: 36px; }
+@property --up { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --down { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+/* ---------- dust ---------- */
+.motes { position: absolute; top: 0; bottom: 0; left: var(--sbw); z-index: 0; width: 0; pointer-events: none; transition: left var(--d3) var(--ease-emph), opacity 1.4s var(--ease); }
+.motes > i {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--mote), color-mix(in oklab, var(--mote) 55%, transparent) 45%, transparent);
+  opacity: 0;
+}
+.motes > i:nth-child(n + 9) { --mote: var(--mote-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .motes > i {
+    animation: mote-drift var(--t) ease-in-out var(--d) infinite alternate, mote-glint var(--g) ease-in-out var(--d) infinite alternate;
+  }
+}
+@keyframes mote-drift { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+@keyframes mote-glint { 0%, 22% { opacity: 0; } 100% { opacity: var(--o); } }
+/* the rain clears the air, and without a sidebar there is no gap to drift in */
+.window:has(.bd-rain) .motes { opacity: 0.4; }
+.window.no-sb .motes { display: none; }
+
+.dust { position: fixed; z-index: 35; pointer-events: none; }

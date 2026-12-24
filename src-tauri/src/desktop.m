@@ -28,8 +28,48 @@ int ink_shortcut(bool enabled, void (*callback)(bool)) {
     }
     return RegisterEventHotKey(kVK_ANSI_I,cmdKey|optionKey,(EventHotKeyID){'InkD',1},GetApplicationEventTarget(),0,&hotKey);
 }
+// Called on the main thread. macOS drops it when there is no such trackpad or haptic feedback is turned off.
+void ink_tap(bool strong) {
+    id<NSHapticFeedbackPerformer> performer=NSHapticFeedbackManager.defaultPerformer;
+    [performer performFeedbackPattern:NSHapticFeedbackPatternLevelChange performanceTime:NSHapticFeedbackPerformanceTimeNow];
+    if (!strong) return;
+    for (int i=1; i<=2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW,i*110*NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        [performer performFeedbackPattern:NSHapticFeedbackPatternLevelChange performanceTime:NSHapticFeedbackPerformanceTimeNow];
+    });
+}
 void ink_hide(void) {
     dispatch_async(dispatch_get_main_queue(), ^{ [NSApp hide:nil]; });
+}
+static bool paste(NSArray<NSPasteboardType> *types, bool (^fill)(NSPasteboard *board)) {
+    __block bool ok=false;
+    void (^work)(void)=^{
+        NSPasteboard *board=NSPasteboard.generalPasteboard;
+        [board clearContents];
+        [board declareTypes:types owner:nil];
+        ok=fill(board);
+    };
+    if (NSThread.isMainThread) work(); else dispatch_sync(dispatch_get_main_queue(), work);
+    return ok;
+}
+// Editors take the HTML, chat boxes that only know plain text take the other one.
+bool ink_copy_rich(const char *html, const char *text) {
+    @autoreleasepool {
+        NSString *rich=@(html), *plain=@(text);
+        return paste(@[NSPasteboardTypeHTML,NSPasteboardTypeString], ^bool(NSPasteboard *board) {
+            return [board setString:rich forType:NSPasteboardTypeHTML] && [board setString:plain forType:NSPasteboardTypeString];
+        });
+    }
+}
+// PNG and TIFF both: some chat apps still only accept a pasted TIFF.
+bool ink_copy_png(const unsigned char *bytes, unsigned long len) {
+    @autoreleasepool {
+        NSData *png=[NSData dataWithBytes:bytes length:len];
+        NSData *tiff=[NSBitmapImageRep imageRepWithData:png].TIFFRepresentation;
+        if (!tiff) return false;
+        return paste(@[NSPasteboardTypePNG,NSPasteboardTypeTIFF], ^bool(NSPasteboard *board) {
+            return [board setData:png forType:NSPasteboardTypePNG] && [board setData:tiff forType:NSPasteboardTypeTIFF];
+        });
+    }
 }
 // Only called on a blocking worker. The OS owns credentials and fallback UI.
 bool ink_unlock(void) {

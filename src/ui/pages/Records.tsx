@@ -1,11 +1,8 @@
-import { dayLines } from '../../core/derive';
 import { toast } from '../toast';
-import { addDays, fmtShort } from '../../core/dates';
+import { addDays, fmtMonthDay, fmtShort } from '../../core/dates';
 import { useEffect, useState } from 'react';
-import { categories, states, type Category, type Entry, type Phase } from '../../core/records';
+import { byLine, categories, states, type Category, type Entry, type Phase } from '../../core/records';
 import { originalEntry, remember, useRecords } from '../../app/records';
-import { useEngine } from '../../app/entities';
-import type { EngineStatus } from '../../core/guess';
 import { go } from '../../app/actions';
 import { S, L, useApp } from '../../app/store';
 import { Head } from './Today';
@@ -17,7 +14,6 @@ import type { IconName } from '../icons';
 const kinds = Object.keys(categories) as Category[];
 const icons: Record<Category, IconName> = {
   person: 'user',
-  project: 'folder',
   work: 'book',
   music: 'music',
   game: 'game',
@@ -34,66 +30,17 @@ const icons: Record<Category, IconName> = {
   activity: 'notebook',
 };
 const label = (k: Category) => L(categories[k][0], categories[k][1]);
-export const engineText = (e: EngineStatus) =>
-  ({
-    ready: e.model ? L('本机模型与规则', 'On-device model and rules') : L('本机规则', 'On-device rules'),
-    rules_only: L('模型未加载，已使用本机规则', 'Model not loaded, using on-device rules'),
-    loading: L('正在加载本机模型', 'Loading the on-device model'),
-    idle: L('本机模型待命', 'On-device model on standby'),
-    error: L('识别引擎不可用，只用基础规则', 'Recognizer unavailable, using basic rules'),
-    off: L('识别建议已关闭，只用基础规则', 'Suggestions off, using basic rules'),
-  })[e.state];
 const phase = (p: Phase) => L(states[p][0], states[p][1]);
-function Mark({ row }: { row: Entry }) {
-  return (
-    <>
-      <Icon n={icons[row.kind]} />
-      <span>
-        {row.name}
-        {row.detail && ' ' + row.detail}
-      </span>
-    </>
-  );
-}
+const dayName = (k: string) =>
+  k === S.today ? L('今天', 'Today') : k.slice(0, 4) === S.today.slice(0, 4) ? fmtMonthDay(k, S.settings.lang) : k.replaceAll('-', '/');
+/** What was made of a line, for the pointer: its kind, and the state or detail when they add something. */
+const gloss = (r: Entry) =>
+  [label(r.kind), r.phase !== 'mentioned' && r.phase !== 'happened' && phase(r.phase), r.detail].filter(Boolean).join(L('，', ', '));
 
 export function openRecords(row?: Entry) {
   S.ui.recordFilter = row ? { kind: row.kind, name: row.name } : undefined;
   go('records', { force: true });
 }
-export function Footnotes({ date }: { date: string }) {
-  const { rows, recent } = useRecords();
-  const unique = new Map<string, Entry>();
-  const day = S.vault.days[date];
-  const visible = new Set(day ? dayLines(day).map(l => l.text) : []);
-  for (const r of rows) if (r.date === date && visible.has(r.text)) unique.set(r.kind + ':' + r.name, r);
-  const rank = (r: Entry) =>
-    (recent?.has(date + r.text) ? 0 : 10) +
-    (r.kind === 'time' ? 5 : r.kind === 'project' || r.kind === 'food' ? 3 : r.kind === 'place' ? 2 : 0);
-  const shown = [...unique.values()].sort((a, b) => rank(a) - rank(b));
-  if (!shown.length) return null;
-  return (
-    <nav className="footnotes" aria-label={L('当天记录', 'Daily records')}>
-      {shown.slice(0, 3).map((row) => (
-        <button key={row.id} type="button" onClick={() => openRecords(row)} data-tip={label(row.kind) + ' / ' + phase(row.phase)}>
-          <Mark row={row} />
-        </button>
-      ))}
-      <button
-        type="button"
-        className="all-notes"
-        aria-label={L('查看当天记录', 'Show daily records')}
-        onClick={() => {
-          S.ui.recordFilter = { date };
-          go('records', { force: true });
-        }}
-      >
-        {L('当天', 'Day')}
-        <Icon n="chevron-right" />
-      </button>
-    </nav>
-  );
-}
-
 function Correct({ row, close }: { row: Entry; close: () => void }) {
   const { memory } = useRecords();
   const [name, setName] = useState(row.name),
@@ -103,7 +50,7 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
   const [detail, setDetail] = useState(row.detail);
   const canAlias =
     kind === row.kind &&
-    ['person', 'project', 'place', 'work', 'organization', 'music', 'game'].includes(kind) &&
+    ['person', 'place', 'work', 'organization', 'music', 'game'].includes(kind) &&
     name.trim() !== row.name;
   const kindOptions = kinds.map((k) => ({ value: k, label: label(k), icon: icons[k] }));
   const phaseOptions = (Object.keys(states) as Phase[]).map((p) => ({ value: p, label: phase(p) }));
@@ -166,7 +113,7 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
             toast({
               type: 'info',
               icon: 'undo',
-              title: L('已忽略这条记录', 'Record hidden'),
+              title: L('这条先藏起来了', 'Tucked away'),
               action: { label: L('撤销', 'Undo'), fn: () => remember(prev) },
               life: 3600,
             });
@@ -184,12 +131,12 @@ function Correct({ row, close }: { row: Entry; close: () => void }) {
 export function RecordsPage() {
   const s = useApp();
   const { rows, memory } = useRecords();
-  const engine = useEngine();
   const [filter, setFilter] = useState(() => S.ui.recordFilter ?? {});
   const [q, search] = useState(''),
     [edit, setEdit] = useState(''),
     [limit, setLimit] = useState(40);
   const [week, setWeek] = useState(false);
+  const [prefs, setPrefs] = useState(false);
   useEffect(() => {
     if (s.ui.recordFilter) {
       setFilter(s.ui.recordFilter);
@@ -203,11 +150,11 @@ export function RecordsPage() {
       (!week || (r.date >= since && r.date <= S.today)) &&
       (!filter.kind || r.kind === filter.kind) &&
       (!filter.name || r.name === filter.name) &&
-      (!filter.date || r.date === filter.date) &&
       [r.text, r.name, r.date, r.detail, label(r.kind)].join(' ').toLowerCase().includes(q.trim().toLowerCase()),
   );
-  const counts = new Map<Category, number>();
-  for (const r of rows) if (!week || (r.date >= since && r.date <= S.today)) counts.set(r.kind, (counts.get(r.kind) ?? 0) + 1);
+  const present = new Set(rows.map((r) => r.kind));
+  // a clock time is noise next to a name; it shows when asked for
+  const lines = byLine(filter.kind || filter.name || q.trim() ? selected : selected.filter((r) => r.kind !== 'time'));
   const reset = (next: typeof filter = {}) => {
     S.ui.recordFilter = undefined;
     setFilter(next);
@@ -219,15 +166,6 @@ export function RecordsPage() {
     <>
       <Head
         title={L('记录', 'Records')}
-        sub={
-          filter.name
-            ? filter.name + ' / ' + L(`${selected.length} 次`, `${selected.length} entries`)
-            : (filter.date ??
-              L(
-                `${new Set(selected.map((r) => r.date)).size} 天，${selected.length} 条记录`,
-                `${new Set(selected.map((r) => r.date)).size} days, ${selected.length} records`,
-              ))
-        }
         right={
           <div className="rec-search">
             <Icon n="search" />
@@ -236,7 +174,7 @@ export function RecordsPage() {
               type="search"
               aria-label={L('搜索记录', 'Search records')}
               value={q}
-              placeholder={L('搜索记录', 'Search records')}
+              placeholder={L('搜索', 'Search')}
               onChange={(e) => search(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && q) {
@@ -252,33 +190,30 @@ export function RecordsPage() {
       />
       <div className="records">
         <div className="rec-filters">
-          <button type="button" aria-pressed={week} onClick={() => { setWeek(!week); reset(); }}>
-            {L('近七天', 'Past week')}
-          </button>
-          <button type="button" aria-pressed={!week && !filter.kind && !filter.date && !filter.name} onClick={() => { setWeek(false); reset(); }}>
+          <button type="button" aria-pressed={!filter.kind && !filter.name} onClick={() => reset()}>
             {L('全部', 'All')}
           </button>
-          {filter.name && (
-            <button type="button" className="rec-chip" aria-label={L(`清除筛选 ${filter.name}`, `Clear filter ${filter.name}`)} onClick={() => reset(filter.kind ? { kind: filter.kind } : {})}>
-              {filter.name}<Icon n="close" />
-            </button>
-          )}
-          {filter.date && (
-            <button type="button" className="rec-chip" aria-label={L(`清除日期 ${filter.date}`, `Clear date ${filter.date}`)} onClick={() => reset({})}>
-              {filter.date}<Icon n="close" />
-            </button>
-          )}
           {kinds
-            .filter((k) => counts.has(k))
+            .filter((k) => present.has(k))
             .map((k) => (
               <button key={k} type="button" aria-pressed={filter.kind === k && !filter.name} onClick={() => reset({ kind: k })}>
-                {label(k)} <small>{counts.get(k)}</small>
+                {label(k)}
               </button>
             ))}
+          {filter.name && (
+            <button type="button" className="rec-chip" aria-label={L(`清除筛选 ${filter.name}`, `Clear filter ${filter.name}`)} onClick={() => reset(filter.kind ? { kind: filter.kind } : {})}>
+              {filter.name} {lines.length}<Icon n="close" />
+            </button>
+          )}
+          <button type="button" className="rec-week" aria-pressed={week} onClick={() => { setWeek(!week); setEdit(''); setLimit(40); }}>
+            {L('近七天', 'Past week')}
+          </button>
+          <button type="button" className="rec-gear" aria-expanded={prefs} aria-label={L('整理偏好', 'Preferences')} data-tip={L('整理偏好', 'Preferences')} onClick={() => setPrefs(!prefs)}>
+            <Icon n="settings" />
+          </button>
         </div>
-        <details className="rec-settings">
-          <summary><Icon n="settings" />{L('整理偏好', 'Preferences')}</summary>
-          <p>{engineText(engine)}</p>
+        {prefs && <div className="rec-settings">
+          <p>{L('只整理这些', 'Look for')}</p>
           <div className="rec-toggles">
             {kinds.map((k) => {
               const on = !memory.muted.includes(k);
@@ -335,42 +270,42 @@ export function RecordsPage() {
               })}
             </div>
           )}
-        </details>
-        {!selected.length && <p className="pj-empty">{L('没有匹配的记录', 'No matching records')}</p>}
-        {selected.slice(0, limit).map((row, i) => {
-          const first = selected[i - 1]?.date !== row.date;
+        </div>}
+        {!lines.length && <p className="rec-empty">{L('什么也没翻到', 'Nothing turned up')}</p>}
+        {lines.slice(0, limit).map((line, i) => {
+          const first = lines[i - 1]?.date !== line.date;
+          const fixing = line.items.find((r) => r.id === edit);
+          // the margin only says what the line and the filter do not: its kinds, then the names in one kind
+          const uniq = (by: (r: Entry) => string) => line.items.filter((r, n) => line.items.findIndex((x) => by(x) === by(r)) === n);
+          const names = fixing ? line.items : filter.name ? [] : filter.kind ? uniq((r) => r.name) : uniq((r) => r.kind);
           return (
-            <div key={row.id} className={'rec-row' + (first ? ' first-day' : '')}>
-              {first ? <button type="button" className="rec-day" onClick={() => go('today', { day: row.date })}>
-                {row.date}
+            <div key={line.date + line.text} className={cx('rec-row', first && 'first-day', fixing && 'is-fixing')}>
+              {first ? <button type="button" className="rec-day" onClick={() => go('today', { day: line.date })}>
+                {dayName(line.date)}
               </button> : <span />}
-              <div>
-                <div className="rec-main">
-                  <button type="button" className="rec-item" onClick={() => reset({ kind: row.kind, name: row.name })}>
-                    <Mark row={row} />
+              <button type="button" className="rec-source" data-tip={L('打开这天', 'Open this day')} onClick={() => go('today', { day: line.date })}>
+                <Quiet text={line.text} date={line.date} />
+              </button>
+              <span className="rec-names">
+                {names.map((r) => (
+                  <button key={r.id} type="button" className="rec-item" data-tip={fixing || filter.kind ? gloss(r) : undefined} aria-pressed={fixing ? r === fixing : undefined}
+                    onClick={() => (fixing ? setEdit(r.id) : reset(filter.kind ? { kind: r.kind, name: r.name } : { kind: r.kind }))}>
+                    {fixing || filter.kind ? r.name : label(r.kind)}
                   </button>
-                  <small>
-                    {label(row.kind)}
-                    {row.phase !== 'mentioned' && row.phase !== 'happened' && ' / ' + phase(row.phase)}
-                  </small>
-                  <button type="button" className="rec-edit" aria-expanded={edit === row.id} onClick={() => setEdit(edit === row.id ? '' : row.id)}>
-                    {L('纠正', 'Edit')}
-                  </button>
-                </div>
-                {(first || selected[i - 1]?.text !== row.text) && (
-                  <button type="button" className="rec-source" onClick={() => go('today', { day: row.date })}>
-                    <Quiet text={row.text} date={row.date} />
-                  </button>
-                )}
-                {edit === row.id && <Correct row={row} close={() => setEdit('')} />}
-              </div>
+                ))}
+              </span>
+              <button type="button" className="rec-edit" aria-label={L('纠正', 'Edit')} data-tip={L('纠正', 'Edit')} aria-expanded={!!fixing}
+                onClick={() => setEdit(fixing ? '' : line.items[0].id)}>
+                <Icon n={fixing ? 'close' : 'edit'} />
+              </button>
+              {fixing && <Correct key={edit} row={fixing} close={() => setEdit('')} />}
             </div>
           );
         })}
-        {selected.length > limit && (
+        {lines.length > limit && (
           <div className="rec-more-wrap">
             <button type="button" className="btn ghost" onClick={() => setLimit(limit + 40)}>
-              {L('显示更多', 'Show more')}
+              <Icon n="chevron-down" />{L('显示更多', 'Show more')}
             </button>
           </div>
         )}

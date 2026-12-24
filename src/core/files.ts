@@ -1,14 +1,17 @@
 /* Non-journal vault files and the path → content mapping of a whole vault. */
-import type { ItemSrc, Lang, ListLayout, Person, Place, Project, St, Vault, Work, WorkKind } from './model';
+import type { ItemSrc, Keep, Lang, ListLayout, Person, Place, St, Vault, Work, WorkKind } from './model';
+import { keyOf, toDate } from './dates';
 import { isEmptyDay, MARKS, parseDay, serializeDay } from './day';
 import { fnv, joinLines, splitLines, trimBlank } from './lines';
 import { parseIgnored, serializeIgnored } from './guess';
 
 export const WORKS_PATH = 'lists/works.md';
 export const PLACES_PATH = 'lists/places.md';
-export const PROJECTS_PATH = '.inkday/projects.md';
+const LEGACY_PROJECTS_PATH = '.inkday/projects.md';
 export const IGNORED_PATH = '.inkday/ignored.md';
+export const KEEPS_PATH = 'lists/ongoing.md';
 export const dayPath = (k: string) => `journal/${k}.md`;
+export const dateOf = (path: string) => /^journal\/(\d{4}-\d{2}-\d{2})\.md$/.exec(path)?.[1];
 export const personPath = (id: string) => `people/${id}.md`;
 /** Vault-relative path of a person's avatar, if any. */
 export const avatarPath = (p: Person) => (p.avatar ? `people/${p.avatar}` : null);
@@ -162,7 +165,7 @@ export function serializePerson(p: Person): string {
   return joinLines(lines, src?.eol ?? true);
 }
 
-/* ---------- list files: works, places, projects ---------- */
+/* ---------- list files: works, places ---------- */
 
 interface RawItem {
   line: string;
@@ -320,43 +323,67 @@ export function parsePlaces(md: string): { places: Place[]; layout: ListLayout }
 export const serializePlaces = (places: Place[], layout?: ListLayout) =>
   writeList(layout ?? flatLayout(), places, () => '', placeLine, placeSig, () => null, ['']);
 
-const projSig = (p: Project) => JSON.stringify([p.name, p.note ?? '', p.aliases]);
-const projLine = (p: Project) => `- ${p.name}${p.note ? ` · ${p.note}` : ''}${p.aliases.length ? ` · aliases: ${p.aliases.join(', ')}` : ''}`;
-
-export function newProject(name: string, taken: Iterable<string> = [], note?: string): Project {
-  const p: Project = { id: uniqueId(slugId(name), taken), name, aliases: [], h: hue(name) };
-  if (note) p.note = note;
-  return p;
+/** Names and aliases in a `projects.md` left behind by an older version. The file itself is never written. */
+export function legacyNames(md: string): string[] {
+  return readList(md, null).items.flatMap(it => {
+    const [name, ...rest] = parts(it.text);
+    const aliases = rest.flatMap(r => /^(?:aliases|alias|别名)\s*[:：]\s*(.*)$/i.exec(r)?.[1].split(/\s*[,，、]\s*/) ?? []);
+    return [name, ...aliases].filter(Boolean);
+  });
 }
 
-export function parseProjects(md: string): { projects: Project[]; layout: ListLayout } {
+/* `- [/] 学日语 · 每周两节课 · aliases: 日语 <!--inkday:since=2026-12-01-->` */
+const KEEP_META = /[ \t]*<!--inkday:([^<>]*)-->$/;
+const isDay = (d: string) => /^\d{4}-\d\d-\d\d$/.test(d) && keyOf(toDate(d)) === d;
+const keepSig = (k: Keep) => JSON.stringify([k.name, k.note ?? '', k.aliases, k.st, k.since ?? '', k.done ?? '', k.meta ?? []]);
+function keepLine(k: Keep) {
+  const meta = [k.since && `since=${k.since}`, k.done && `done=${k.done}`, ...(k.meta ?? [])].filter(Boolean);
+  return `- [${MARKS[k.st]}] ${k.name}${k.note ? ` · ${k.note}` : ''}${k.aliases.length ? ` · aliases: ${k.aliases.join(', ')}` : ''}${meta.length ? ` <!--inkday:${meta.join(';')}-->` : ''}`;
+}
+
+export function parseKeeps(md: string): { keeps: Keep[]; layout: ListLayout } {
   const { layout, items } = readList(md, null);
-  const projects: Project[] = [];
-  for (const it of items) {
-    const [name, ...rest] = parts(it.text);
+  const keeps = items.map(it => {
+    let text = it.text;
+    let since: string | undefined, done: string | undefined;
+    const meta: string[] = [];
+    const m = KEEP_META.exec(text);
+    if (m) {
+      text = text.slice(0, m.index);
+      for (const pair of m[1].split(';').map(s => s.trim()).filter(Boolean)) {
+        const [key, val = ''] = pair.split('=');
+        if (key === 'since' && !since && isDay(val)) since = val;
+        else if (key === 'done' && !done && isDay(val)) done = val;
+        else meta.push(pair);
+      }
+    }
+    const [name, ...rest] = parts(text);
     const notes: string[] = [];
     let aliases: string[] = [];
     for (const r of rest) {
-      const m = /^(?:aliases|alias|别名)\s*[:：]\s*(.*)$/i.exec(r);
-      if (m) aliases = m[1].split(/\s*[,，、]\s*/).filter(Boolean);
+      const a = /^(?:aliases|alias|别名)\s*[:：]\s*(.*)$/i.exec(r);
+      if (a) aliases = a[1].split(/\s*[,，、]\s*/).filter(Boolean);
       else notes.push(r);
     }
-    const p = newProject(name, projects.map(x => x.id), notes.join(' · ') || undefined);
-    p.aliases = aliases;
-    p.src = srcOf(it, projSig(p));
-    projects.push(p);
-  }
-  return { projects, layout };
+    const k: Keep = { name: name.trim(), st: it.st, aliases };
+    if (notes.length) k.note = notes.join(' · ');
+    if (since) k.since = since;
+    if (done) k.done = done;
+    if (meta.length) k.meta = meta;
+    k.src = srcOf(it, keepSig(k));
+    return k;
+  });
+  return { keeps, layout };
 }
 
-export const serializeProjects = (projects: Project[], layout?: ListLayout) =>
-  writeList(layout ?? flatLayout(), projects, () => '', projLine, projSig, () => null, ['']);
+export const serializeKeeps = (keeps: Keep[], layout?: ListLayout) =>
+  writeList(layout ?? flatLayout(), keeps, () => '', keepLine, keepSig, () => null, ['']);
 
 /* ---------- whole vault ---------- */
 
 /** `lang` is the heading language assumed for day files that have no known section. */
 export function loadVault(files: Record<string, string>, lang: Lang = 'zh'): Vault {
-  const v: Vault = { days: {}, people: [], projects: [], works: [], places: [], docs: {} };
+  const v: Vault = { days: {}, people: [], works: [], places: [], docs: {} };
   for (const path of Object.keys(files).sort()) {
     const text = files[path];
     let m: RegExpExecArray | null;
@@ -364,8 +391,9 @@ export function loadVault(files: Record<string, string>, lang: Lang = 'zh'): Vau
     else if ((m = /^people\/([^/]+)\.md$/.exec(path))) v.people.push(parsePerson(m[1], text));
     else if (path === WORKS_PATH) ({ works: v.works, layout: v.docs!.works } = parseWorks(text));
     else if (path === PLACES_PATH) ({ places: v.places, layout: v.docs!.places } = parsePlaces(text));
-    else if (path === PROJECTS_PATH) ({ projects: v.projects, layout: v.docs!.projects } = parseProjects(text));
+    else if (path === LEGACY_PROJECTS_PATH) v.quiet = legacyNames(text);
     else if (path === IGNORED_PATH) v.ignored = parseIgnored(text);
+    else if (path === KEEPS_PATH) ({ keeps: v.keeps, layout: v.docs!.keeps } = parseKeeps(text));
   }
   return v;
 }
@@ -377,7 +405,7 @@ export function vaultFiles(v: Vault): Record<string, string> {
   for (const p of v.people) out[personPath(p.id)] = serializePerson(p);
   if (v.works.length || v.docs?.works) out[WORKS_PATH] = serializeWorks(v.works, v.docs?.works);
   if (v.places.length || v.docs?.places) out[PLACES_PATH] = serializePlaces(v.places, v.docs?.places);
-  if (v.projects.length || v.docs?.projects) out[PROJECTS_PATH] = serializeProjects(v.projects, v.docs?.projects);
   if (v.ignored?.length) out[IGNORED_PATH] = serializeIgnored(v.ignored);
+  if (v.keeps?.length || v.docs?.keeps) out[KEEPS_PATH] = serializeKeeps(v.keeps ?? [], v.docs?.keeps);
   return out;
 }

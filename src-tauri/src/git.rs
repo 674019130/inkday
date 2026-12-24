@@ -8,8 +8,12 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 
 use crate::vault;
+use crate::watch::WriteLog;
 
 pub const NETWORK_TIMEOUT: Duration = Duration::from_secs(30);
+/// Commits this file writes by itself. `core/history.ts` puts them into words.
+const MERGED: &str = "Merge the remote copy";
+const SAVED_MEANWHILE: &str = "Save while syncing";
 const FALLBACK_IDENT: [&str; 4] = [
     "-c",
     "user.name=Inkday",
@@ -55,9 +59,6 @@ pub struct Commit {
     pub files: Vec<CommitFile>,
 }
 
-/// Serialised as `[sign, text]`.
-pub type DiffLine = (&'static str, String);
-
 #[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncResult {
@@ -91,6 +92,39 @@ impl SyncResult {
             ..Default::default()
         }
     }
+}
+
+/// One file as a commit left it, and as it was just before.
+#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Version {
+    pub now: Option<String>,
+    pub was: Option<String>,
+}
+
+/// What this Mac and the remote hold of a file they disagree on. A side that deleted the file is None.
+#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Sides {
+    pub mine: Option<String>,
+    pub theirs: Option<String>,
+    /// Unix time in milliseconds.
+    pub mine_time: Option<i64>,
+    pub theirs_time: Option<i64>,
+    /// Not text, so there is nothing to show of it.
+    pub binary: bool,
+}
+
+/// Whether an address can take the journal.
+#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Probe {
+    pub ok: bool,
+    pub offline: bool,
+    /// Anyone can read it without signing in.
+    pub public: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -141,6 +175,11 @@ impl Output {
         } else {
             lines.join("\n")
         }
+    }
+
+    /// The remote holds commits that are not here, which is why it took none.
+    pub fn is_behind(&self) -> bool {
+        self.stderr.contains("(fetch first)") || self.stderr.contains("(non-fast-forward)")
     }
 
     pub fn is_offline(&self) -> bool {
@@ -292,6 +331,10 @@ pub fn rebase_in_progress(root: &Path) -> bool {
     git_path(root, "rebase-merge").exists() || git_path(root, "rebase-apply").exists()
 }
 
+pub fn merge_in_progress(root: &Path) -> bool {
+    git_path(root, "MERGE_HEAD").exists()
+}
+
 pub fn remote_url(root: &Path) -> Option<String> {
     git(root, &["remote", "get-url", "origin"])
         .ok()
@@ -310,8 +353,8 @@ pub fn conflicts(root: &Path) -> Result<Vec<String>, String> {
     Ok(paths)
 }
 
-fn ensure_not_rebasing(root: &Path) -> Result<(), String> {
-    if rebase_in_progress(root) {
+fn ensure_settled(root: &Path) -> Result<(), String> {
+    if rebase_in_progress(root) || merge_in_progress(root) {
         Err("A sync is waiting for conflicts to be resolved.".to_string())
     } else {
         Ok(())
@@ -474,6 +517,7 @@ pub fn log(root: &Path, limit: u32) -> Result<Vec<Commit>, String> {
             "log",
             &n,
             "--no-renames",
+            "--diff-merges=first-parent",
             "--numstat",
             "-z",
             LOG_FORMAT,
@@ -491,6 +535,7 @@ fn commit_info(root: &Path, rev: &str) -> Result<Commit, String> {
             "log",
             "-n1",
             "--no-renames",
+            "--diff-merges=first-parent",
             "--numstat",
             "-z",
             LOG_FORMAT,
@@ -523,7 +568,7 @@ pub fn commit(root: &Path, message: &str) -> Result<Option<Commit>, String> {
     if message.is_empty() {
         return Err("Commit message is empty".to_string());
     }
-    ensure_not_rebasing(root)?;
+    ensure_settled(root)?;
     git(root, &["add", "-A"])?;
     if !has_staged_changes(root) {
         return Ok(None);
@@ -532,6 +577,8 @@ pub fn commit(root: &Path, message: &str) -> Result<Option<Commit>, String> {
     commit_info(root, "HEAD").map(Some)
 }
 
+/// Sends what was committed to the remote. Nothing is asked for on the way: only when the remote turns the
+/// push down, because it holds commits this Mac has never seen, are those taken in first.
 pub fn sync(root: &Path) -> Result<SyncResult, String> {
     if !is_repo(root) {
         return Err("This vault is not a Git repository".to_string());
@@ -539,7 +586,7 @@ pub fn sync(root: &Path) -> Result<SyncResult, String> {
     if remote_url(root).is_none() {
         return Ok(SyncResult::done(0, 0));
     }
-    if rebase_in_progress(root) {
+    if ensure_settled(root).is_err() {
         return Ok(SyncResult {
             ok: false,
             conflicts: Some(conflicts(root)?),
@@ -550,6 +597,25 @@ pub fn sync(root: &Path) -> Result<SyncResult, String> {
     let branch = git(root, &["symbolic-ref", "--short", "-q", "HEAD"])
         .map(|s| s.trim().to_string())
         .map_err(|_| "Cannot sync: no branch is checked out".to_string())?;
+    let tracking = format!("refs/remotes/origin/{branch}");
+    if has_upstream(root) {
+        let tracked = git(root, &["rev-parse", "--symbolic-full-name", "@{upstream}"])?;
+        if tracked.trim() != tracking {
+            return Err(format!(
+                "Expected origin/{branch}, found {}",
+                tracked.trim()
+            ));
+        }
+    }
+
+    let ahead = unsent(root, &tracking);
+    let push = push(root)?;
+    if push.ok {
+        return Ok(SyncResult::done(0, ahead));
+    }
+    if !push.is_behind() {
+        return Ok(SyncResult::failed(&push, 0));
+    }
 
     let fetch = run(
         root,
@@ -559,72 +625,96 @@ pub fn sync(root: &Path) -> Result<SyncResult, String> {
     if !fetch.ok {
         return Ok(SyncResult::failed(&fetch, 0));
     }
-
-    let mut upstream = has_upstream(root);
-    if upstream {
-        let tracked = git(root, &["rev-parse", "--symbolic-full-name", "@{upstream}"])?;
-        if tracked.trim() != format!("refs/remotes/origin/{branch}") {
-            return Err(format!(
-                "Expected origin/{branch}, found {}",
-                tracked.trim()
-            ));
-        }
-    }
-    let tracking = format!("refs/remotes/origin/{branch}");
-    if !upstream && succeeds(root, &["rev-parse", "--verify", "-q", &tracking]) {
-        let target = format!("origin/{branch}");
-        git(root, &["branch", "-q", "--set-upstream-to", &target])?;
-        upstream = true;
-    }
-
-    let mut pulled = 0;
-    if upstream {
-        let behind = count(root, &["rev-list", "--count", "HEAD..@{upstream}"]);
-        if behind > 0 {
-            let rebase = run(
-                root,
-                &with_ident(root, &["rebase", "-q", "--autostash", "@{upstream}"]),
-                None,
-            )?;
-            if !rebase.ok {
-                let left = conflicts(root)?;
-                if !left.is_empty() {
-                    return Ok(SyncResult {
-                        ok: false,
-                        conflicts: Some(left),
-                        ..Default::default()
-                    });
-                }
-                if rebase_in_progress(root) {
-                    let _ = run(root, &["rebase", "--abort"], None);
-                }
+    let target = format!("origin/{branch}");
+    git(root, &["branch", "-q", "--set-upstream-to", &target])?;
+    let pulled = count(root, &["rev-list", "--count", "HEAD..@{upstream}"]);
+    if pulled > 0 {
+        // Fetching takes a while and people keep writing. What they wrote goes in as a commit of
+        // its own, so that it takes part in what follows instead of waiting in the stash.
+        commit(root, SAVED_MEANWHILE)?;
+        let rebase = run(
+            root,
+            &with_ident(root, &["rebase", "-q", "--autostash", "@{upstream}"]),
+            None,
+        )?;
+        if !rebase.ok {
+            let clashed = !conflicts(root)?.is_empty();
+            if rebase_in_progress(root) {
+                git(root, &["rebase", "--abort"])?;
+            }
+            if !clashed {
                 return Ok(SyncResult::failed(&rebase, 0));
             }
-            pulled = behind;
+            if let Some(result) = merge(root)? {
+                return Ok(result);
+            }
         }
     }
+    let ahead = unsent(root, &tracking);
+    if ahead > 0 {
+        let push = self::push(root)?;
+        if !push.ok {
+            return Ok(SyncResult::failed(&push, pulled));
+        }
+    }
+    Ok(SyncResult::done(pulled, ahead))
+}
 
-    let ahead = if upstream {
-        count(root, &["rev-list", "--count", "@{upstream}..HEAD"])
+fn push(root: &Path) -> Result<Output, String> {
+    run(
+        root,
+        &["push", "-q", "-u", "origin", "HEAD"],
+        Some(NETWORK_TIMEOUT),
+    )
+}
+
+/// Commits the remote is not known to have.
+fn unsent(root: &Path, tracking: &str) -> u32 {
+    if succeeds(root, &["rev-parse", "--verify", "-q", tracking]) {
+        count(root, &["rev-list", "--count", &format!("{tracking}..HEAD")])
     } else {
         count(
             root,
             &["rev-list", "--count", "HEAD", "--not", "--remotes=origin"],
         )
-    };
-    let mut pushed = 0;
-    if ahead > 0 || !upstream {
-        let push = run(
-            root,
-            &["push", "-q", "-u", "origin", "HEAD"],
-            Some(NETWORK_TIMEOUT),
-        )?;
-        if !push.ok {
-            return Ok(SyncResult::failed(&push, pulled));
-        }
-        pushed = ahead;
     }
-    Ok(SyncResult::done(pulled, pushed))
+}
+
+/// Both copies changed the same lines. Replaying the local commits one by one would stop at the same page
+/// once per commit, each time with a half-written version of it. A merge stops once, with both pages as
+/// they are now. The two may also have started apart, as when a repository already held something the
+/// first time this Mac was connected to it. Returns None when it went through.
+fn merge(root: &Path) -> Result<Option<SyncResult>, String> {
+    let merge = run(
+        root,
+        &with_ident(
+            root,
+            &[
+                "merge",
+                "-q",
+                "--allow-unrelated-histories",
+                "-m",
+                MERGED,
+                "@{upstream}",
+            ],
+        ),
+        None,
+    )?;
+    if merge.ok {
+        return Ok(None);
+    }
+    let left = conflicts(root)?;
+    if left.is_empty() {
+        if merge_in_progress(root) {
+            git(root, &["merge", "--abort"])?;
+        }
+        return Ok(Some(SyncResult::failed(&merge, 0)));
+    }
+    Ok(Some(SyncResult {
+        ok: false,
+        conflicts: Some(left),
+        ..Default::default()
+    }))
 }
 
 /// Let Git handle empty resolutions. Never skip a commit on a failed continuation.
@@ -637,52 +727,151 @@ fn continue_rebase(root: &Path) -> Result<(), String> {
     }
 }
 
-pub fn resolve(root: &Path, path: &str, side: Side) -> Result<(), String> {
+/// The versions Git keeps of a file in conflict, by index stage: 2 and 3 are the two sides.
+fn stages(root: &Path, path: &str) -> Result<Vec<String>, String> {
     vault::relative(path)?;
-    if !conflicts(root)?.iter().any(|p| p == path) {
+    let entries = git(root, &["--literal-pathspecs", "ls-files", "-u", "--", path])?;
+    let found: Vec<String> = entries
+        .lines()
+        .filter_map(|line| line.split_whitespace().nth(2).map(String::from))
+        .collect();
+    if found.is_empty() {
         return Err(format!("{path} is not in conflict"));
     }
-    let rebasing = rebase_in_progress(root);
-    // During a rebase git swaps the names: `--ours` is the upstream (remote) commit being rebased
-    // onto and `--theirs` is the local commit being replayed. Inkday's sides are fixed instead:
-    // Ours = this Mac's version, Theirs = the remote version.
-    let flag = match (side, rebasing) {
-        (Side::Ours, true) | (Side::Theirs, false) => "--theirs",
-        (Side::Theirs, true) | (Side::Ours, false) => "--ours",
-    };
-    let stage = if flag == "--ours" { "2" } else { "3" };
-    let entries = git(root, &["--literal-pathspecs", "ls-files", "-u", "--", path])?;
-    if entries.is_empty() {
-        return Err("Missing conflict index entries".into());
+    Ok(found)
+}
+
+/// Where a side is kept. A merge puts this Mac first. During a rebase git swaps the two: it stands on the
+/// remote commits and replays the local ones onto them. Versions before 2.3 left rebases behind.
+fn stage_of(root: &Path, side: Side) -> &'static str {
+    match (side, rebase_in_progress(root)) {
+        (Side::Ours, false) | (Side::Theirs, true) => "2",
+        (Side::Theirs, false) | (Side::Ours, true) => "3",
     }
-    if entries
-        .lines()
-        .any(|line| line.split_whitespace().nth(2) == Some(stage))
+}
+
+fn staged(root: &Path, stage: &str, path: &str) -> Option<String> {
+    git(root, &["show", &format!(":{stage}:{path}")]).ok()
+}
+
+/// What this Mac has written in the file since it came into conflict. Git leaves the file with both
+/// versions marked up in it; saving the page puts plain words back, and those are the ones to keep.
+fn rewritten(root: &Path, path: &str, stages: &[String]) -> Option<String> {
+    if !["2", "3"].iter().all(|n| stages.iter().any(|s| s == n)) {
+        return None;
+    }
+    let text = vault::read_file(root, path).ok().flatten()?;
+    let marked = text.lines().any(|l| l.starts_with("<<<<<<< "));
+    (!marked && !text.contains('\0')).then_some(text)
+}
+
+pub fn sides(root: &Path, path: &str) -> Result<Sides, String> {
+    let kept = stages(root, path)?;
+    let (mine, theirs) = (stage_of(root, Side::Ours), stage_of(root, Side::Theirs));
+    let read = |stage: &str| {
+        kept.iter()
+            .any(|s| s == stage)
+            .then(|| staged(root, stage, path))
+            .flatten()
+    };
+    let when = |rev: &str| {
+        git(root, &["log", "-n1", "--format=%at", rev, "--", path])
+            .ok()
+            .and_then(|s| s.trim().parse::<i64>().ok())
+            .map(|t| t * 1000)
+    };
+    let (here, there) = if rebase_in_progress(root) {
+        ("REBASE_HEAD", "HEAD")
+    } else {
+        ("HEAD", "MERGE_HEAD")
+    };
+    let mut out = Sides {
+        mine: read(mine),
+        theirs: read(theirs),
+        mine_time: when(here),
+        theirs_time: when(there),
+        binary: false,
+    };
+    if [&out.mine, &out.theirs]
+        .iter()
+        .any(|t| t.as_ref().is_some_and(|t| t.contains('\0')))
     {
+        return Ok(Sides {
+            mine: None,
+            theirs: None,
+            binary: true,
+            ..out
+        });
+    }
+    if let Some(text) = rewritten(root, path, &kept) {
+        out.mine = Some(text);
+    }
+    Ok(out)
+}
+
+pub fn resolve(root: &Path, path: &str, side: Side) -> Result<(), String> {
+    let kept = stages(root, path)?;
+    let stage = stage_of(root, side);
+    if side == Side::Ours && rewritten(root, path, &kept).is_some() {
+        git(root, &["--literal-pathspecs", "add", "--", path])?;
+    } else if kept.iter().any(|s| s == stage) {
+        let flag = if stage == "2" { "--ours" } else { "--theirs" };
         git(root, &["--literal-pathspecs", "checkout", flag, "--", path])?;
         git(root, &["--literal-pathspecs", "add", "--", path])?;
     } else {
         // The chosen side deleted the file.
         git(root, &["--literal-pathspecs", "rm", "-q", "--", path])?;
     }
-    if rebasing && conflicts(root)?.is_empty() {
+    settle(root)
+}
+
+/// Settles a file in conflict with words of its own, such as those of both sides together.
+pub fn resolve_with(
+    root: &Path,
+    path: &str,
+    content: &str,
+    writes: &WriteLog,
+) -> Result<(), String> {
+    stages(root, path)?;
+    vault::write_atomic(root, path, content.as_bytes(), writes)?;
+    git(root, &["--literal-pathspecs", "add", "--", path])?;
+    settle(root)
+}
+
+/// Finishes the sync once no file is left in conflict.
+fn settle(root: &Path) -> Result<(), String> {
+    if !conflicts(root)?.is_empty() {
+        return Ok(());
+    }
+    if rebase_in_progress(root) {
         continue_rebase(root)?;
-        if !rebase_in_progress(root) && remote_url(root).is_some() {
-            let push = run(
-                root,
-                &["push", "-q", "-u", "origin", "HEAD"],
-                Some(NETWORK_TIMEOUT),
-            )?;
-            if !push.ok {
-                log::warn!("push after resolving failed: {}", push.message());
-            }
+    } else if merge_in_progress(root) {
+        git(root, &with_ident(root, &["commit", "-q", "-m", MERGED]))?;
+    } else {
+        return Ok(());
+    }
+    if ensure_settled(root).is_ok() && remote_url(root).is_some() {
+        let push = push(root)?;
+        if !push.ok {
+            log::warn!("push after resolving failed: {}", push.message());
         }
     }
     Ok(())
 }
 
+/// A file at a commit and at the one before it. `hash` may be `HEAD`.
+pub fn version(root: &Path, hash: &str, path: &str) -> Result<Version, String> {
+    vault::relative(path)?;
+    let full = verify_commit(root, hash)?;
+    let at = |rev: String| git(root, &["show", &format!("{rev}:{path}")]).ok();
+    Ok(Version {
+        now: at(full.clone()),
+        was: at(format!("{full}^")),
+    })
+}
+
 pub fn restore(root: &Path, hash: &str) -> Result<Commit, String> {
-    ensure_not_rebasing(root)?;
+    ensure_settled(root)?;
     let full = verify_commit(root, hash)?;
     let short = git(root, &["rev-parse", "--short", &full])?
         .trim()
@@ -701,6 +890,92 @@ pub fn restore(root: &Path, hash: &str) -> Result<Commit, String> {
     commit_info(root, "HEAD")
 }
 
+/// Asks an address whether it would take the journal, before it becomes the remote. A dry run needs the
+/// same rights as the real push and changes nothing at the other end.
+pub fn probe(root: &Path, url: &str) -> Result<Probe, String> {
+    let url = url.trim();
+    if url.is_empty() || url.starts_with('-') {
+        return Err("Invalid remote URL".to_string());
+    }
+    let args: &[&str] = if has_head(root) {
+        &[
+            "push",
+            "-q",
+            "--dry-run",
+            "--no-verify",
+            url,
+            "HEAD:refs/heads/inkday-check",
+        ]
+    } else {
+        &["ls-remote", "-q", url]
+    };
+    let asked = run(root, args, Some(NETWORK_TIMEOUT))?;
+    if !asked.ok {
+        return Ok(Probe {
+            offline: asked.is_offline(),
+            error: Some(asked.message()),
+            ..Default::default()
+        });
+    }
+    Ok(Probe {
+        ok: true,
+        public: is_public(root, url),
+        ..Default::default()
+    })
+}
+
+/// The address of a repository on the web, also for one that is reached over ssh.
+pub fn web_url(url: &str) -> Option<String> {
+    let rest = |p: &str| url.strip_prefix(p);
+    let (scheme, place) = if let Some(r) = rest("https://") {
+        ("https", r.to_string())
+    } else if let Some(r) = rest("http://") {
+        ("http", r.to_string())
+    } else if let Some(r) = rest("ssh://") {
+        let (host, path) = r.split_once('/')?;
+        let host = host.split_once(':').map_or(host, |(h, _)| h);
+        ("https", format!("{host}/{path}"))
+    } else if !url.contains("://") {
+        // user@host:path, but not a folder such as ./a:b
+        let (host, path) = url.split_once(':')?;
+        if host.contains('/') || path.is_empty() {
+            return None;
+        }
+        ("https", format!("{host}/{}", path.trim_start_matches('/')))
+    } else {
+        return None;
+    };
+    let (host, path) = place.split_once('/')?;
+    let host = host.rsplit_once('@').map_or(host, |(_, h)| h);
+    let path = path.trim_end_matches('/').trim_end_matches(".git");
+    if host.is_empty() || path.is_empty() {
+        return None;
+    }
+    Some(format!("{scheme}://{host}/{path}.git"))
+}
+
+/// Whether a stranger can read the repository. Asked with curl because it brings none of this Mac's
+/// credentials along, which Git would. No answer counts as no.
+pub fn is_public(root: &Path, url: &str) -> bool {
+    let Some(page) = web_url(url) else {
+        return false;
+    };
+    let refs = format!("{page}/info/refs?service=git-upload-pack");
+    let proxy = git(root, &["config", "--get", "http.proxy"]).unwrap_or_default();
+    let mut cmd = Command::new("curl");
+    // -q first: a ~/.curlrc could bring a login of its own
+    cmd.args(["-q", "-s", "-L", "--max-time", "10", "-o", "/dev/null"])
+        .args(["-w", "%{http_code} %{content_type}"])
+        .stdin(Stdio::null());
+    if !proxy.trim().is_empty() {
+        cmd.args(["-x", proxy.trim()]);
+    }
+    cmd.args(["--", &refs]).output().is_ok_and(|o| {
+        let answer = String::from_utf8_lossy(&o.stdout);
+        answer.starts_with("200 ") && answer.contains("git-upload-pack")
+    })
+}
+
 pub fn set_remote(root: &Path, url: Option<&str>) -> Result<(), String> {
     let url = url.map(str::trim).filter(|u| !u.is_empty());
     if url.is_some_and(|u| u.starts_with('-')) {
@@ -712,181 +987,4 @@ pub fn set_remote(root: &Path, url: Option<&str>) -> Result<(), String> {
         (None, true) => git(root, &["remote", "remove", "origin"]).map(drop),
         (None, false) => Ok(()),
     }
-}
-
-pub fn diff(root: &Path, hash: &str) -> Result<Vec<DiffLine>, String> {
-    let full = verify_commit(root, hash)?;
-    let raw = git(
-        root,
-        &[
-            "show",
-            "--format=",
-            "--unified=1",
-            "--no-color",
-            "--no-ext-diff",
-            "--no-renames",
-            &full,
-            "--",
-        ],
-    )?;
-    Ok(parse_diff(&raw, |path, new_side| {
-        let rev = if new_side {
-            format!("{full}:{path}")
-        } else {
-            format!("{full}^:{path}")
-        };
-        git(root, &["show", &rev]).ok()
-    }))
-}
-
-fn is_heading(line: &str) -> bool {
-    let t = line.trim_start();
-    let hashes = t.chars().take_while(|c| *c == '#').count();
-    (1..=6).contains(&hashes) && t[hashes..].starts_with([' ', '\t'])
-}
-
-struct Hunk {
-    header: String,
-    old_start: usize,
-    new_start: usize,
-    lines: Vec<DiffLine>,
-}
-
-#[derive(Default)]
-struct FileCtx {
-    old_path: Option<String>,
-    new_path: Option<String>,
-    fallback: String,
-    announced: bool,
-}
-
-fn start_number(header: &str, sign: char) -> usize {
-    header
-        .split_whitespace()
-        .find_map(|t| t.strip_prefix(sign))
-        .and_then(|t| t.split(',').next())
-        .and_then(|n| n.parse().ok())
-        .unwrap_or(0)
-}
-
-/// Turns `git show` output into `[sign, text]` lines. Each file starts with an '@' line holding
-/// its path; each hunk starts with an '@' line holding the nearest Markdown heading above the
-/// first change (or the raw hunk header when the file has none).
-pub fn parse_diff(
-    raw: &str,
-    mut content: impl FnMut(&str, bool) -> Option<String>,
-) -> Vec<DiffLine> {
-    let mut out: Vec<DiffLine> = Vec::new();
-    let mut file = FileCtx::default();
-    let mut hunk: Option<Hunk> = None;
-
-    let mut flush = |hunk: &mut Option<Hunk>, file: &FileCtx, out: &mut Vec<DiffLine>| {
-        let Some(h) = hunk.take() else { return };
-        let first = h.lines.iter().position(|(s, _)| *s != " ").unwrap_or(0);
-        let before = &h.lines[..first];
-        let heading = if let Some(path) = &file.new_path {
-            let line = h.new_start + before.iter().filter(|(s, _)| *s != "-").count();
-            let limit = if h.lines.get(first).is_some_and(|(s, _)| *s == "-") {
-                line.saturating_sub(1)
-            } else {
-                line
-            };
-            content(path, true).and_then(|text| {
-                text.lines()
-                    .take(limit)
-                    .filter(|l| is_heading(l))
-                    .last()
-                    .map(|l| l.trim().to_string())
-            })
-        } else if let Some(path) = &file.old_path {
-            let limit = h.old_start + before.iter().filter(|(s, _)| *s != "+").count();
-            content(path, false).and_then(|text| {
-                text.lines()
-                    .take(limit)
-                    .filter(|l| is_heading(l))
-                    .last()
-                    .map(|l| l.trim().to_string())
-            })
-        } else {
-            None
-        };
-        out.push(("@", heading.unwrap_or(h.header)));
-        out.extend(h.lines);
-    };
-
-    fn announce(file: &mut FileCtx, out: &mut Vec<DiffLine>) {
-        if !file.announced {
-            let path = file
-                .new_path
-                .clone()
-                .or_else(|| file.old_path.clone())
-                .unwrap_or_else(|| file.fallback.clone());
-            out.push(("@", path));
-            file.announced = true;
-        }
-    }
-
-    fn side_path(line: &str, prefix: &str) -> Option<String> {
-        let path = line[4..].trim_end_matches('\t');
-        if path == "/dev/null" {
-            None
-        } else {
-            Some(path.strip_prefix(prefix).unwrap_or(path).to_string())
-        }
-    }
-
-    for line in raw.lines() {
-        if let Some(rest) = line.strip_prefix("diff --git ") {
-            flush(&mut hunk, &file, &mut out);
-            file = FileCtx {
-                fallback: rest
-                    .rsplit_once(" b/")
-                    .map(|(_, p)| p.to_string())
-                    .unwrap_or_else(|| rest.to_string()),
-                ..Default::default()
-            };
-            continue;
-        }
-        if let Some(h) = hunk.as_mut() {
-            match line.chars().next() {
-                Some('+') => {
-                    h.lines.push(("+", line[1..].to_string()));
-                    continue;
-                }
-                Some('-') => {
-                    h.lines.push(("-", line[1..].to_string()));
-                    continue;
-                }
-                Some(' ') => {
-                    h.lines.push((" ", line[1..].to_string()));
-                    continue;
-                }
-                None => {
-                    h.lines.push((" ", String::new()));
-                    continue;
-                }
-                Some('\\') => continue,
-                _ => {}
-            }
-        }
-        if line.starts_with("@@") {
-            flush(&mut hunk, &file, &mut out);
-            announce(&mut file, &mut out);
-            hunk = Some(Hunk {
-                old_start: start_number(line, '-'),
-                new_start: start_number(line, '+'),
-                header: line.to_string(),
-                lines: Vec::new(),
-            });
-        } else if line.starts_with("--- ") {
-            file.old_path = side_path(line, "a/");
-        } else if line.starts_with("+++ ") {
-            file.new_path = side_path(line, "b/");
-            announce(&mut file, &mut out);
-        } else if line.starts_with("Binary files") {
-            announce(&mut file, &mut out);
-        }
-    }
-    flush(&mut hunk, &file, &mut out);
-    out
 }

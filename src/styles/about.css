@@ -1,0 +1,52 @@
+/* About: one sky you can clear by hand, then plain words. */
+.about { max-width: 640px; margin: 0 auto; }
+.about section { margin-top: var(--sec-gap); }
+.about h2 { margin-bottom: 8px; font: var(--t-label); color: var(--ink-3); }
+
+.ab-sky { position: relative; display: block; width: 100%; height: 260px; overflow: hidden; border-radius: var(--r-2xl); isolation: isolate; box-shadow: var(--e1); }
+.ab-sky > i { position: absolute; inset: 0; z-index: -1; background: url(../assets/sky/rain-0.jpg) 0 0 / 114% auto; transition: opacity 1400ms cubic-bezier(0.4, 0, 0.2, 1); }
+.ab-sky > .clear { background-image: url(../assets/sky/rain-clear-0.jpg); opacity: 0; }
+.ab-sky.is-clear > .clear { opacity: 1; }
+.ab-sky::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; }
+[data-theme="dark"] .ab-sky > i { background-image: url(../assets/sky/rain-2.jpg); }
+[data-theme="dark"] .ab-sky > .clear { background-image: url(../assets/sky/rain-clear-2.jpg); }
+/* one sky on the page: behind this one, the window keeps only the blurred copy */
+.window:has(.ab-sky) .bd-sharp { opacity: 0; transition-duration: 240ms; }
+.ab-sky .hang { --thread: 44px; position: absolute; inset: 0 0 auto; margin: 0 auto; width: 132px; color: #22303e; }
+.ab-sky .doll { --doll: #fdfeff; --face: #33404a; width: 132px; height: 132px; filter: drop-shadow(0 6px 12px rgb(24 40 60 / 0.28)); }
+[data-theme="dark"] .ab-sky .hang { color: #d4e4fe; }
+[data-theme="dark"] .ab-sky .doll { --doll: #dfe8f6; --face: #1c2836; }
+.ab-tap {
+  position: absolute; right: 12px; bottom: 12px; padding: 0 12px; border-radius: var(--r-full);
+  font: 500 var(--fs-meta)/var(--h-xs) var(--font); color: var(--ink); background: var(--veil);
+  opacity: 0; translate: 0 4px; transition: opacity var(--d2) var(--ease), translate var(--d2) var(--ease);
+}
+.ab-sky:is(:hover, :focus-visible) .ab-tap { opacity: 1; translate: 0; }
+
+.ab-head { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 32px; }
+.ab-head .wordmark { height: 56px; }
+.ab-head p { font: 400 var(--fs-lead)/26px var(--font); color: var(--ink-2); }
+
+.ab-name { padding-top: 32px; box-shadow: inset 0 0.5px 0 var(--hair); }
+.ab-parts { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; font: 600 var(--fs-lead)/1 var(--font); }
+.ab-parts svg { overflow: visible; --doll: var(--ink); }
+.ab-parts svg:nth-of-type(2) { --doll: var(--accent); }
+.ab-parts .doll .head { fill: var(--accent); }
+.ab-parts .doll { --face: var(--canvas); }
+.ab-parts b { margin: 0 8px; font-weight: 400; color: var(--ink-3); }
+.ab-name p { font: 400 var(--fs-read)/28px var(--font); color: var(--ink-2); text-wrap: pretty; }
+.ab-name p + p { margin-top: 12px; }
+
+.ab-rules > div { display: grid; grid-template-columns: 152px 1fr; gap: 16px; padding: 10px 0; }
+.ab-rules > div:last-child { box-shadow: none; }
+.ab-rules dt { font: 600 var(--fs-body)/24px var(--font); }
+.ab-rules dd { font: var(--t-body); color: var(--ink-2); text-wrap: pretty; }
+
+.ab-credits { display: flex; flex-wrap: wrap; gap: 4px 20px; font: 400 var(--fs-ui)/24px var(--font); }
+.ab-credits li { display: flex; align-items: baseline; gap: 6px; }
+.ab-credits button { color: var(--ink); }
+.ab-credits button:hover { color: var(--accent); }
+.ab-credits small { font-size: var(--fs-meta); color: var(--ink-3); }
+
+.ab-foot { display: flex; align-items: center; gap: 4px; margin-top: var(--sec-gap); font: 400 var(--fs-ui)/20px var(--font); color: var(--ink-3); }
+.ab-foot span { margin-right: auto; }

@@ -124,7 +124,7 @@ function Detail({ p }: { p: Person }) {
       </div>
       <Say k={'person:' + p.id} />
       {noteEdit !== false ? (
-        <textarea className="pp-note-ed" defaultValue={p.note} rows={1} placeholder={L('写点关于 TA 的…', 'A note about them…')} spellCheck={false}
+        <textarea className="pp-note-ed" defaultValue={p.note} rows={1} placeholder={L('关于 TA，有什么想记住的…', 'Something worth remembering about them…')} spellCheck={false}
           ref={el => { if (el) { fit(el); placeCaret(noteEdit)(el); } }}
           onInput={e => fit(e.currentTarget)}
           onBlur={e => {
@@ -140,7 +140,7 @@ function Detail({ p }: { p: Person }) {
       ) : (
         <p className={cx('pp-note', !p.note && 'ph')} tabIndex={0} role="button"
           onClick={e => setNoteEdit(p.note ? offsetAt(e.currentTarget, e.clientX, e.clientY) : 0)}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setNoteEdit(p.note.length); } }}>{p.note || L('写点关于 TA 的…', 'A note about them…')}</p>
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setNoteEdit(p.note.length); } }}>{p.note || L('关于 TA，有什么想记住的…', 'Something worth remembering about them…')}</p>
       )}
       <dl className="pp-kv">
         <Kv p={p} f="aliases" label={L('也叫', 'Also')} />
@@ -157,7 +157,7 @@ function Detail({ p }: { p: Person }) {
             <span className="num">{fmtShort(m.date)}</span><span className="pp-mtx"><Line text={m.text} date={m.date} /></span>
           </li>
         ))}
-        {!ms.length && <li className="pp-empty">{L(`在日记里写 @${p.name}，就会出现在这里`, `Write @${p.name} in a day and it shows up here`)}</li>}
+        {!ms.length && <li className="pp-empty">{L(`在日记里 @${p.name} 一下，就会出现在这里`, `@${p.name} in a day and it turns up here`)}</li>}
       </ul>
     </section>
   );
@@ -185,15 +185,15 @@ export function PeoplePage() {
   };
   return (
     <>
-      <Head title={L('联系人', 'People')} sub={L(`${people.length} 人`, `${people.length} people`)} right={<button type="button" className="btn ghost" onClick={() => setAdding(true)}><Icon n="user-add" />{L('新建', 'New')}</button>} />
+      <Head title={L('联系人', 'People')} right={<button type="button" className="btn ghost" onClick={() => setAdding(true)}><Icon n="user-add" />{L('新建', 'New')}</button>} />
       {unsure.length > 0 && (
-        <ul className="pp-ask" aria-label={L('待确认的名字', 'Names to confirm')}>
+        <ul className="pp-ask" aria-label={L('这几个名字，是谁？', 'Who are these?')}>
           {unsure.map(x => (
             <li key={x.name}>
               <Avatar p={x.near!} />
               <span>{L(`日记里的 @${x.name} 是 ${x.near!.name} 吗？`, `Is @${x.name} the same as ${x.near!.name}?`)}</span>
-              <button type="button" className="btn ghost" onClick={() => linkMention(x.name, x.near!.id)}>{L('是同一人', 'Same person')}</button>
-              <button type="button" className="btn ghost" onClick={() => addPerson(x.name)}>{L('新建联系人', 'New contact')}</button>
+              <button type="button" className="btn ghost" onClick={() => linkMention(x.name, x.near!.id)}><Icon n="user-check" />{L('是同一人', 'Same person')}</button>
+              <button type="button" className="btn ghost" onClick={() => addPerson(x.name)}><Icon n="user-add" />{L('新建联系人', 'New contact')}</button>
             </li>
           ))}
         </ul>
@@ -235,7 +235,7 @@ export function PeoplePage() {
             </li>
           ))}
         </ul>
-        {cur ? <Detail key={cur.id} p={cur} /> : <p className="pp-empty">{L('点「新建」，或者在日记里写 @名字', 'Click New, or write @name in a day')}</p>}
+        {cur ? <Detail key={cur.id} p={cur} /> : <p className="pp-empty">{L('还没有人。点「新建」，或在日记里 @ 谁一下', 'Nobody yet. Click New, or @ someone in a day')}</p>}
       </div>
     </>
   );

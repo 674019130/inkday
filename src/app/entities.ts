@@ -1,6 +1,6 @@
 /* The on-device recognizer (Rust, \`detect_entities\`). One cache keyed by the exact line text serves both
    the Records index and the inline suggestions; it is dropped whenever the registry it was computed
-   with (people, projects, ignored names) changes. */
+   with (people, ignored names) changes. */
 import { useEffect, useSyncExternalStore } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { S, subscribe } from './store';

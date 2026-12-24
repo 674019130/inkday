@@ -1,10 +1,18 @@
 /* Changes that redraw the whole page crossfade instead of cutting over in one frame: moving to
-   another page or day, and a day going from blank to its first thing and back. The page area is
+   another page or day, a day going from blank to its first thing and back, and a day turning
+   from a sentence into a list and back. The page area is
    captured as one view-transition image; the sidebar and the rest of the window update at once. */
 import { flushSync } from 'react-dom';
-import { S, blankDay, onDeliver } from '../app/store';
+import { S, asList, blankDay, onDeliver } from '../app/store';
 
-const shape = () => `${S.ready}|${S.ui.nav}|${S.ready && S.ui.view === 'today' && blankDay(S.ui.day)}`;
+const shape = () => `${S.ready}|${S.ui.nav}|${S.ready && S.ui.view === 'today' && `${blankDay(S.ui.day)} ${asList()}`}`;
+
+let turning: ViewTransition | null = null;
+/** Finishes the page turning over, if one is; true when it was. While it runs its pictures lie over the page and take every press. */
+export function skipTurn() {
+  turning?.skipTransition();
+  return !!turning;
+}
 
 export function pageMotion() {
   let last = shape();
@@ -17,12 +25,13 @@ export function pageMotion() {
     if (now === last) return notify();
     last = now;
     const root = document.documentElement;
-    if (wasReady !== 'true' || !S.ready || !document.startViewTransition || root.classList.contains('vt-page')
+    if (wasReady !== 'true' || !S.ready || S.ui.rest || !document.startViewTransition || root.classList.contains('vt-page')
       || matchMedia('(prefers-reduced-motion: reduce)').matches) return notify();
     const kind = nav === String(S.ui.nav) ? 'vt-fill' : S.ui.dir > 0 ? 'vt-next' : S.ui.dir < 0 ? 'vt-prev' : 'vt-view';
     root.classList.add('vt-page', kind);
     pending = true;
     const vt = document.startViewTransition(() => { pending = false; flushSync(notify); });
-    void vt.finished.finally(() => root.classList.remove('vt-page', kind));
+    turning = vt;
+    void vt.finished.finally(() => { root.classList.remove('vt-page', kind); if (turning === vt) turning = null; });
   });
 }

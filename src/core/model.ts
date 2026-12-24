@@ -64,7 +64,7 @@ export interface Day {
   layout?: DayLayout;
 }
 
-/** Original form of a list item (works, places, projects). */
+/** Original form of a list item (works, places). */
 export interface ItemSrc {
   line: string;
   /** Field signature at parse time; the raw line is reused while it still matches. */
@@ -94,16 +94,6 @@ export interface Person {
   src?: PersonSrc;
 }
 
-export interface Project {
-  id: string;
-  name: string;
-  aliases: string[];
-  note?: string;
-  /** Stable hue derived from the name. */
-  h: number;
-  src?: ItemSrc;
-}
-
 export interface Work {
   title: string;
   kind: WorkKind;
@@ -119,6 +109,22 @@ export interface Place {
   src?: ItemSrc;
 }
 
+/** Something kept in mind for longer than a day (`lists/ongoing.md`). */
+export interface Keep {
+  name: string;
+  st: St;
+  note?: string;
+  /** Other ways the journal says it; a rename keeps the old name here so its history stays attached. */
+  aliases: string[];
+  /** Day it was first kept (YYYY-MM-DD). */
+  since?: string;
+  /** Day it was finished. */
+  done?: string;
+  /** `key=value` pairs of the reserved comment this version does not know, kept as written. */
+  meta?: string[];
+  src?: ItemSrc;
+}
+
 export interface ListSec {
   /** Section key (a WorkKind for works, '' for flat lists) or null for an unknown section kept verbatim. */
   key: string | null;
@@ -128,7 +134,7 @@ export interface ListSec {
   raw?: string[];
 }
 
-/** Layout of a list file (works, places, projects) for lossless saving. */
+/** Layout of a list file (works, places) for lossless saving. */
 export interface ListLayout {
   pre: string[];
   secs: ListSec[];
@@ -139,12 +145,14 @@ export interface ListLayout {
 export interface Vault {
   days: Record<string, Day>;
   people: Person[];
-  projects: Project[];
   works: Work[];
   places: Place[];
   /** Names the user told the recognizer to stop suggesting (`.inkday/ignored.md`). */
   ignored?: string[];
-  docs?: { works?: ListLayout; places?: ListLayout; projects?: ListLayout };
+  /** Names an older version registered as projects. Read only: they keep the recognizer from calling them people. */
+  quiet?: string[];
+  keeps?: Keep[];
+  docs?: { works?: ListLayout; places?: ListLayout; keeps?: ListLayout };
 }
 
 /** Everything inline rendering needs to resolve names. */

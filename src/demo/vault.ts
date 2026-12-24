@@ -1,10 +1,11 @@
 /* A believable sample vault for the browser demo and tests: about five months of light journaling
-   ending on `today`, plus people, works, places and projects. Deterministic for a given `today`. */
+   ending on `today`, plus people, works and places. Deterministic for a given `today`. */
 import type { Lang, St, Task } from '../core/model';
 import { emptyDay, newTask, serializeDay } from '../core/day';
 import { addDays, fmtShort } from '../core/dates';
-import { dayPath, PLACES_PATH, PROJECTS_PATH, WORKS_PATH } from '../core/files';
+import { dayPath, KEEPS_PATH, PLACES_PATH, WORKS_PATH } from '../core/files';
 import { fnv } from '../core/lines';
+import type { Save } from '../backend/memory';
 
 /** Bundled avatars, served from public/demo/avatars/ by the memory backend. */
 export const DEMO_AVATARS = ['leo.jpg', 'mia.jpg', 'zhou.jpg', 'mom.jpg', 'xiaoyu.jpg', 'ajie.jpg'];
@@ -106,11 +107,6 @@ const PLACES: Record<Lang, string> = {
   en: "- [ ] Liangzhu Museum\n- [ ] Birdsong Books · second-hand books on Wednesdays\n- [x] Xixi Wetland\n",
 };
 
-const PROJECTS: Record<Lang, string> = {
-  zh: '- Inkday · 这个 app 本身\n- Zen · 公司的搜索产品 · aliases: 禅\n',
-  en: "- Inkday · this app\n- Zen · the company's search product\n",
-};
-
 /** The six most recent days, newest first, as in the design prototype. `carry` is yesterday's MM-DD. */
 function recent(carry: string): DaySpec[] {
   return [
@@ -157,7 +153,7 @@ function recent(carry: string): DaySpec[] {
     },
     {
       first: [
-        [2, ['修 Inkday 同步冲突的提示 #工作', 'Fix the Inkday sync-conflict prompt #work']],
+        [2, ['修 Inkday 贴纸的白边 #工作', 'Fix the white edge on the Inkday stickers #work']],
         [0, ['看《海街日记》', 'Watch 《Our Little Sister》']],
       ],
       second: [
@@ -275,21 +271,68 @@ function dayFile(date: string, spec: DaySpec, lang: Lang): string {
   return serializeDay(d);
 }
 
+/** Keeps whose names the generated days keep saying, so their threads carry real traces. */
+function keeps(today: string, lang: Lang): string {
+  const since = (n: number) => `<!--inkday:since=${addDays(today, -n)}-->`;
+  const done = (n: number, m: number) => `<!--inkday:since=${addDays(today, -n)};done=${addDays(today, -m)}-->`;
+  return lang === 'zh'
+    ? [
+        `- [/] 跑步 · 年底前跑一次半马 ${since(120)}`,
+        `- [ ] 多陪陪妈妈 · aliases: @妈妈 ${since(60)}`,
+        `- [ ] 读完《设计中的设计》 · aliases: 设计中的设计 ${since(45)}`,
+        `- [ ] 学日语 · 每周两节课 ${since(30)}`,
+        `- [x] Inkday 热力图 ${done(100, 20)}`,
+      ].join('\n') + '\n'
+    : [
+        `- [/] Run · A half marathon before the year ends ${since(120)}`,
+        `- [ ] More time with Mom · aliases: Mom ${since(60)}`,
+        `- [ ] Finish reading Designing Design · aliases: Designing Design ${since(45)}`,
+        `- [ ] Learn Japanese · Two lessons a week ${since(30)}`,
+        `- [x] Inkday heat map ${done(100, 20)}`,
+      ].join('\n') + '\n';
+}
+
+/** The days that were written on, newest first. */
+function days(today: string): { date: string; n: number; spec: DaySpec }[] {
+  const near = recent(fmtShort(addDays(today, -1)));
+  return Array.from({ length: DEMO_HISTORY_DAYS + 1 }, (_, n) => ({ n, date: addDays(today, -n), spec: near[n] ?? generated(n) }))
+    .flatMap(d => (d.spec ? [{ ...d, spec: d.spec }] : []));
+}
+
 /** Vault-relative path → content. Avatar images are not included (see DEMO_AVATARS). */
 export function demoVault(today: string, lang: Lang = 'zh'): Record<string, string> {
   const files: Record<string, string> = {};
-  recent(fmtShort(addDays(today, -1))).forEach((spec, n) => {
-    const k = addDays(today, -n);
-    files[dayPath(k)] = dayFile(k, spec, lang);
-  });
-  for (let n = 6; n <= DEMO_HISTORY_DAYS; n++) {
-    const spec = generated(n);
-    const k = addDays(today, -n);
-    if (spec) files[dayPath(k)] = dayFile(k, spec, lang);
-  }
+  for (const { date, spec } of days(today)) files[dayPath(date)] = dayFile(date, spec, lang);
   for (const [id, md] of Object.entries(PEOPLE[lang])) files[`people/${id}.md`] = md;
   files[WORKS_PATH] = WORKS[lang];
   files[PLACES_PATH] = PLACES[lang];
-  files[PROJECTS_PATH] = PROJECTS[lang];
+  files[KEEPS_PATH] = keeps(today, lang);
   return files;
+}
+
+/** How that vault came to be, oldest first: a day is planned, worked through, and written about in the evening. */
+export function demoPast(today: string, lang: Lang = 'zh', now = Date.now()): Save[] {
+  const li = lang === 'zh' ? 0 : 1, vault = demoVault(today, lang), out: Save[] = [];
+  const text = ([, t]: T) => t[li].replace(/ #\S+/g, '').replace(/@/g, '');
+  for (const { date, n, spec } of days(today).reverse()) {
+    const r = rng(1000 + n), at = (h: number) => new Date(`${date}T00:00:00`).getTime() + (h + r()) * 3_600_000;
+    const all = [...spec.first, ...spec.second], done = all.filter(t => t[0] === 2), path = dayPath(date);
+    const head = `${lang === 'zh' ? '日记' : 'Journal'} ${fmtShort(date)} · `, more = all.length - 1;
+    const page = (k: number, notes: number) => {
+      const left = new Set(done.slice(k));
+      const back = (ts: T[]) => ts.map((t): T => (left.has(t) ? [0, t[1], t[2]?.map(([, x]) => [0, x] as const)] : t));
+      return { [path]: dayFile(date, { first: back(spec.first), second: back(spec.second), notes: spec.notes?.slice(0, notes) }, lang) };
+    };
+    const saves: Save[] = [{
+      time: at(7), files: page(0, 0),
+      message: head + (lang === 'zh' ? `新增「${text(all[0])}」${more ? ` 等 ${more + 1} 处` : ''}` : `Added “${text(all[0])}”${more ? ` +${more} more` : ''}`),
+    }];
+    done.forEach((t, i) => saves.push({ time: at(10 + (i * 9) / done.length), files: page(i + 1, 0), message: head + (lang === 'zh' ? `完成「${text(t)}」` : `Done “${text(t)}”`) }));
+    if (spec.notes?.length) saves.push({ time: at(20), files: { [path]: vault[path] }, message: head + (lang === 'zh' ? `随记 ${fmtShort(date)}` : `Notes ${fmtShort(date)}`) });
+    // today is only as far along as the clock
+    if (!n) saves.forEach((s, i) => { s.time = now - (saves.length - i) * 47 * 60_000; });
+    out.push(...saves);
+  }
+  const rest = Object.fromEntries(Object.entries(vault).filter(([p]) => !p.startsWith('journal/')));
+  return [{ time: out[0].time - 60_000, message: 'Initialize Inkday vault', files: rest }, ...out];
 }

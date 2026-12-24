@@ -1,28 +1,69 @@
 /* Inkday design tokens.
-   Colors resolve per theme (light / dark) and weather palette (base / summer 盛夏 / rain 雨后);
+   Colors resolve per theme (light / dark) and weather palette (base / summer 盛夏 / rain 雨后 / storm 风暴);
    every token lives on :root so derived tokens (--light-on, --hm*) pick up the final palette. */
 :root {
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --font: "Inkday Han", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
   --display: -apple-system, "SF Pro Display", "PingFang SC", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --t-cap: 600 11px/14px var(--font);
-  --t-small: 400 13px/18px var(--font);
-  --t-body: 400 15px/24px var(--font);
+
+  /* Type sizes, by what the words are for. Sizes inside a drawing (letter badges, covers, heat map) stay with it. */
+  --fs-mark: 10px;  /* letters inside a mark */
+  --fs-cap: 11px;   /* small headings, keys, week days */
+  --fs-meta: 12px;  /* counts, times, dates */
+  --fs-ui: 13px;    /* controls, sidebar, hints */
+  --fs-item: 14px;  /* secondary lines */
+  --fs-body: 15px;  /* lines and names */
+  --fs-read: 16px;  /* anything written or read at length */
+  --fs-lead: 17px;  /* one step above the body */
+  --fs-h3: 20px; --fs-h2: 24px; --fs-num: 28px; --fs-h1: 38px;
+  --ic-sm: 12px; --ic: 14px; --ic-lg: 16px;
+
+  --t-cap: 600 var(--fs-cap)/14px var(--font);
+  --t-label: 600 var(--fs-ui)/20px var(--font);
+  --t-small: 400 var(--fs-ui)/18px var(--font);
+  --t-body: 400 var(--fs-body)/24px var(--font);
+
+  /* Corners. A box around padded content takes inner radius + padding: a menu is 8 + 4 = 12,
+     the palette, calendar and toasts are 8 + 8 = 16. */
+  --r-xs: 4px;    /* keys and marks inside a line */
+  --r-sm: 6px;    /* small badges */
+  --r-md: 8px;    /* rows, buttons, fields, chips */
+  --r-lg: 12px;   /* blocks and menus */
+  --r-xl: 16px;   /* floating panels padded by 8px */
+  --r-2xl: 20px;  /* sheets */
+  --r-full: 999px;
+
+  /* Control heights. Spacing sits on a 4px grid, with 2px and 6px for tight pairs. */
+  --h-xs: 24px; --h-sm: 28px; --h-md: 32px; --h-lg: 40px;
+
+  /* Page rhythm. A row's hover tint bleeds past the text column by --row-x so the words keep the shared edge. */
+  --row-x: 8px;
+  /* Rows that start with a mark: every mark is centred in the same column, every line starts after it. */
+  --mark: 20px; --mark-gap: 12px;
+  --block-x: 12px;
+  --head-gap: 32px;
+  --sec-gap: 40px;
 
   --z: 1; /* page zoom set by ui/fit.ts */
+  --dusk: 0;
 
   --d1: 120ms; --d2: 200ms; --d3: 320ms; --d4: 480ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-emph: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-emph: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* Motion by intent. A surface opens slower than it closes; ui/fx.ts waits out the same --m-out. */
+  --m-in: 250ms; --m-out: 150ms; --m-slide: 250ms;
+  /* a press gives a little, and what is let go springs back past where it was */
+  --press: 0.96; --press-ic: 0.88; --spring: 380ms cubic-bezier(0.3, 1.9, 0.5, 1);
 
   --canvas: #fbfaf8;
   --paper: #fff;
   --surface: #fff;
-  --ink: #232327; --ink-2: #7a7a80; --ink-3: #60646c; --ink-4: #dcdce1;
+  --ink: #232327; --ink-2: #494c53; --ink-3: #60646c; --ink-4: #dcdce1;
   --fill-1: rgb(0 0 0 / 0.035); --fill-2: rgb(0 0 0 / 0.06); --fill-3: rgb(0 0 0 / 0.09);
   --hair: rgb(0 0 0 / 0.07);
   --accent: #3b7cf2; --accent-ink: #fff; --accent-sub: rgb(255 255 255 / 0.78); --accent-soft: oklch(0.7 0.13 258);
+  --flame: oklch(0.57 0.17 42);
   --live: #f2643a; --ok: #2fb457; --warn: #e8a317; --bad: #e5484d;
   /* hue-driven marks: tags, icons, list objects (each element sets --h) */
   --tint-l: 0.955; --tint-c: 0.03; --tag-l: 0.6;
@@ -30,6 +71,8 @@
   --obj-hi: 0.84; --obj-lo: 0.7; --obj-c: 0.075;
   --glow-a: oklch(0.88 0.075 60 / 0.75); --glow-b: oklch(0.86 0.06 245 / 0.6); --glow-c: oklch(0.93 0.045 160 / 0.5);
   --glass: rgb(255 255 255 / 0.62);
+  /* how much page colour lies over a sky: beside the page, below the title, and under the rest of the writing */
+  --sky-veil: 54%; --veil-mid: 20%; --veil-end: 44%; --sky-chip: color-mix(in oklab, var(--canvas) 72%, transparent);
   /* small floating marks that move: a dense fill instead of a live backdrop blur */
   --veil: color-mix(in oklab, var(--canvas) 92%, transparent);
   --glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.9), inset 0 0 0 0.5px rgb(255 255 255 / 0.35);
@@ -38,7 +81,11 @@
   --e3: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 24px 60px -12px rgb(0 0 0 / 0.3);
   --e-card: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px -6px rgb(0 0 0 / 0.08);
   --well: var(--fill-1);
+  /* a focused field lifts into frosted glass, never into bare paper */
+  --field-on: color-mix(in oklab, var(--surface) 42%, transparent);
   --light: radial-gradient(70% 160% at 0% 50%, var(--fill-2), transparent 72%);
+  /* the shade beside the page, dust in the light, and what finished ink turns into */
+  --mote: oklch(0.78 0.13 62); --mote-2: oklch(0.76 0.1 245); --sun: oklch(0.8 0.16 78);
   --light-on: radial-gradient(75% 170% at 0% 50%, color-mix(in oklab, var(--accent) 15%, transparent), transparent 72%);
   /* selection, hover and press tints (Radix Blue / Slate alphas) */
   --pick: #0090ff16; --edge: #0090ff35; --cue: #0d74ce; --over: #00005506; --pressed: #00002f0f;
@@ -55,16 +102,19 @@
   --canvas: #171719;
   --paper: #1d1d1f;
   --surface: #1d1d20;
-  --ink: #f2f2f4; --ink-2: #a0a0a7; --ink-3: #b0b4ba; --ink-4: #45454b;
+  --ink: #f2f2f4; --ink-2: #cdd0d5; --ink-3: #b0b4ba; --ink-4: #45454b;
   --fill-1: rgb(255 255 255 / 0.04); --fill-2: rgb(255 255 255 / 0.07); --fill-3: rgb(255 255 255 / 0.11);
   --hair: rgb(255 255 255 / 0.08);
   --accent: #5b93ff; --accent-soft: oklch(0.74 0.12 258);
+  --flame: oklch(0.78 0.14 52);
   --live: #ff7a4f; --ok: #3ccf6a; --warn: #f0b429; --bad: #ff6369;
   --tint-l: 0.29; --tint-c: 0.035; --tag-l: 0.8;
   --icon-l: 0.78; --icon-c: 0.11;
   --obj-hi: 0.62; --obj-lo: 0.46; --obj-c: 0.08;
   --glow-a: oklch(0.42 0.06 50 / 0.55); --glow-b: oklch(0.4 0.07 255 / 0.5); --glow-c: oklch(0.42 0.05 165 / 0.3);
   --glass: rgb(40 40 43 / 0.62);
+  --mote: oklch(0.86 0.08 70); --mote-2: oklch(0.82 0.08 250); --sun: oklch(0.86 0.14 82);
+  --sky-veil: 24%; --veil-mid: 16%; --veil-end: 28%; --sky-chip: color-mix(in oklab, var(--canvas) 70%, transparent);
   --glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
   --e1: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3);
   --e2: 0 0 0 0.5px rgb(0 0 0 / 0.6), inset 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 14px 34px -8px rgb(0 0 0 / 0.6);
@@ -82,34 +132,52 @@
 }
 :root[data-pal="summer"]:not([data-theme="dark"]) {
   --canvas: #fffdf7;
-  --ink: #18202e; --ink-2: #66707f; --ink-4: #c6cfdc;
+  --ink: #18202e; --ink-2: #414b5a; --ink-4: #c6cfdc;
   --hm0: rgb(24 48 92 / 0.065); --hm-hair: rgb(24 48 92 / 0.05);
   --hm1: #cfe2ff; --hm2: #8cb8ff; --hm3: #498aff; --hm4: #1f6fff;
   --glow-a: oklch(0.92 0.12 88 / 0.75); --glow-b: oklch(0.84 0.11 245 / 0.6); --glow-c: oklch(0.92 0.1 150 / 0.5);
+  --mote: #fff; --mote-2: #fff;
 }
+/* Over a sky the dark look is not one look. --dusk goes from 1 when the evening begins to 0 in deep night (ui/App.tsx), and
+   the page follows the light outside: every colour with an evening half is mixed by it. */
 :root[data-pal="summer"][data-theme="dark"] {
-  --canvas: #10111e; --surface: #17192c;
-  --ink: #e0e7ff; --ink-2: #bdc8f0; --ink-3: #a3aad6;
+  --canvas: color-mix(in oklab, #474d67 calc(var(--dusk) * 100%), #10111e); --surface: color-mix(in oklab, #535a75 calc(var(--dusk) * 100%), #17192c);
+  --ink: #e0e7ff; --ink-2: color-mix(in oklab, #d3dbf8 calc(var(--dusk) * 100%), #bdc8f0);
+  --ink-3: color-mix(in oklab, #d6dbf1 calc(var(--dusk) * 100%), #a3aad6); --ink-4: color-mix(in oklab, #aab0cf calc(var(--dusk) * 100%), #45454b);
   --accent: #9eb1ff; --accent-ink: #101326; --accent-sub: rgb(16 19 38 / 0.72); --accent-soft: #849dff;
+  --cue: color-mix(in oklab, #cfe1ff calc(var(--dusk) * 100%), #70b8ff);
   --hm0: rgb(200 214 255 / 0.075); --hm-hair: rgb(200 214 255 / 0.06);
-  --hm1: #2a335c; --hm2: #445596; --hm3: #6c82d6; --hm4: #9eb1ff;
+  --hm1: color-mix(in oklab, #656e92 calc(var(--dusk) * 100%), #2a335c); --hm2: color-mix(in oklab, #7682b0 calc(var(--dusk) * 100%), #445596);
+  --hm3: color-mix(in oklab, #8999d6 calc(var(--dusk) * 100%), #6c82d6); --hm4: #9eb1ff;
   --glow-a: #30337480; --glow-b: #23437466; --glow-c: #3a3f8b66;
+  --mote: #e6f58f; --mote-2: #ffe9a3;
 }
 
-/* 雨后: misty Radix Sky and Sea-Glass teal */
-:root[data-pal="rain"]:not([data-theme="dark"]) {
+/* 雨后 and 风暴: misty Radix Sky and Sea-Glass teal */
+:root:is([data-pal="rain"], [data-pal="storm"]):not([data-theme="dark"]) {
   --canvas: #f8fafb;
   --ink: #1c2024; --ink-2: #434e54; --ink-3: #53646d; --ink-4: #b7c3cb;
   --accent: #00749e; --accent-soft: #00749e;
   --hm0: rgb(18 52 68 / 0.065); --hm-hair: rgb(18 52 68 / 0.05);
   --hm1: #cde5ee; --hm2: #88c2d6; --hm3: #3999b9; --hm4: #00749e;
   --glow-a: #b8e6fe77; --glow-b: #c8eae166; --glow-c: #ffecbc66;
+  --mote: #fff; --mote-2: #fff;
 }
-:root[data-pal="rain"][data-theme="dark"] {
-  --canvas: #0d1520; --surface: #131e2c;
-  --ink: #e1f4fd; --ink-2: #a9daed; --ink-3: #9db8c7;
+/* the mist under the city is the darkest of the day photos where the writing goes */
+:root[data-pal="rain"]:not([data-theme="dark"]) { --sky-veil: 60%; --veil-mid: 26%; --veil-end: 54%; }
+:root:is([data-pal="rain"], [data-pal="storm"])[data-theme="dark"] {
+  --canvas: color-mix(in oklab, var(--eve) calc(var(--dusk) * 100%), #0d1520); --surface: color-mix(in oklab, var(--eve-up) calc(var(--dusk) * 100%), #131e2c);
+  --ink: #e1f4fd; --ink-2: color-mix(in oklab, #c9e4f0 calc(var(--dusk) * 100%), #a9daed);
+  --ink-3: color-mix(in oklab, #d8e1e9 calc(var(--dusk) * 100%), #9db8c7); --ink-4: color-mix(in oklab, #aeb8c3 calc(var(--dusk) * 100%), #45454b);
   --accent: #7ce2fe; --accent-ink: #081c28; --accent-sub: rgb(8 28 40 / 0.72); --accent-soft: #75c7f0;
+  --cue: color-mix(in oklab, #c8e6ff calc(var(--dusk) * 100%), #70b8ff);
   --hm0: rgb(190 232 250 / 0.075); --hm-hair: rgb(190 232 250 / 0.06);
-  --hm1: #1d3849; --hm2: #285d78; --hm3: #4697ba; --hm4: #7ce2fe;
+  --hm1: color-mix(in oklab, #607a89 calc(var(--dusk) * 100%), #1d3849); --hm2: color-mix(in oklab, #6694ab calc(var(--dusk) * 100%), #285d78);
+  --hm3: color-mix(in oklab, #6fb8d5 calc(var(--dusk) * 100%), #4697ba); --hm4: #7ce2fe;
   --glow-a: #10446880; --glow-b: #28211199; --glow-c: #113b2966;
+  --mote: #ffdc8a; --mote-2: #bfe9fb;
 }
+:root[data-pal="storm"][data-theme="dark"] { --eve: #4b515d; --eve-up: #575e6b; }
+:root[data-pal="rain"][data-theme="dark"] { --eve: #464f68; --eve-up: #525b74; }
+/* dusk itself is thin enough to write on: less of it lies over the view than of the night */
+:root:is([data-pal="summer"], [data-pal="rain"], [data-pal="storm"])[data-theme="dark"] { --sky-veil: calc(24% - 6% * var(--dusk)); --veil-mid: calc(16% - 4% * var(--dusk)); --veil-end: calc(28% - 2% * var(--dusk)); }

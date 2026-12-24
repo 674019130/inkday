@@ -1,5 +1,5 @@
-import {scheduleButton,scheduleLabel} from './Schedule';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { openSchedule, scheduleLabel } from './Schedule';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import type { SecKey, Task } from '../core/model';
@@ -7,6 +7,7 @@ import { S, L, emit, nextSt } from '../app/store';
 import { addTask, addTasks, carryOver, editTask, moveTaskSec, moveToDay, moveTomorrow, removeTask, reorderTask, setFocus, setStatus } from '../app/actions';
 import { Box, cx, vars, Icon } from './bits';
 import { DatePop } from './DatePop';
+import { MenuButton, type MenuItem } from './Menu';
 import { Line } from './Tok';
 import { useMention } from './Mention';
 import { lineAll, lineDoc, linePlugins, lineText } from './editor/line';
@@ -44,9 +45,10 @@ let dayDragId: string | null = null;
 export const getDayDragId = () => dayDragId;
 export const clearDayDragId = () => { dayDragId = null; };
 
-export function TaskRow({ t, date, sec, meta, card }: { t: Task; date: string; sec?: SecKey; meta?: ReactNode; card?: boolean }) {
-  const dateBtnRef = useRef<HTMLButtonElement>(null);
+export function TaskRow({ t, date, sec, card }: { t: Task; date: string; sec?: SecKey; card?: boolean }) {
+  const moreRef = useRef<HTMLButtonElement>(null);
   const [dateOpen, setDateOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [dropPos, setDropPos] = useState<'before' | 'after' | null>(null);
   const ui = S.ui;
   const editing = ui.editing === t.id;
@@ -58,10 +60,30 @@ export function TaskRow({ t, date, sec, meta, card }: { t: Task; date: string; s
   if (t.forwarded) return <li className="task forwarded"><Icon n="forward" />
     <div className="body"><Line text={t.text} date={date} /> <small>{L('已带到', 'Carried to')} {t.forwarded}</small>
       {t.subs.map(s => <p key={s.id}>{s.st === 2 ? '✓' : '○'} {s.text}</p>)}</div></li>;
+  const edit: MenuItem = { icon: 'edit', label: L('编辑', 'Edit'), kbd: '↵', run: () => startEdit(t.id) };
+  const plan: MenuItem = { icon: 'time', label: L('任务安排…', 'Schedule…'), run: () => openSchedule(t.id) };
+  const pickDate: MenuItem = { icon: 'calendar-month', label: L('更改日期…', 'Change date…'), run: () => setDateOpen(true) };
+  const tomorrow: MenuItem = { icon: 'forward', label: L('移到明天', 'Move to tomorrow'), kbd: '⌘ →', run: () => moveTomorrow(t.id) };
+  const remove: MenuItem = { icon: 'trash', label: L('删除', 'Delete'), kbd: '⌫', danger: true, run: () => removeTask(t.id) };
+  const doing = t.st === 1 ? L('放回待办', 'Back to to-do') : L('标为进行中', 'Mark in progress');
+  // with sub-tasks the state follows from them
+  const doingButton = t.st !== 2 && !t.subs.length && (
+    <button type="button" aria-label={doing} data-tip={doing} onClick={e => { e.stopPropagation(); setStatus(t.id, t.st === 1 ? 0 : 1); }}>
+      <Icon n={t.st === 1 ? 'todo' : 'doing'} />
+    </button>
+  );
+  const datePop = dateOpen && (
+    <DatePop
+      value={date}
+      anchor={moreRef}
+      onPick={nk => { setDateOpen(false); if (nk !== date) moveToDay(t.id, nk); }}
+      onClose={() => setDateOpen(false)}
+    />
+  );
   if (card) {
     return (
       <li
-        className={cx('card', `st-${t.st}`, ui.focus === t.id && 'is-focus', editing && 'is-editing', dateOpen && 'date-open')}
+        className={cx('card', `st-${t.st}`, sec === 'first' && 'prio', ui.focus === t.id && 'is-focus', editing && 'is-editing', (dateOpen || menuOpen) && 'pop-open')}
         data-id={t.id}
         style={vars({ '--p': prog(t) })}
         draggable={!editing}
@@ -83,63 +105,18 @@ export function TaskRow({ t, date, sec, meta, card }: { t: Task; date: string; s
           {editing
             ? <TaskInput initial={t.text} date={date} at={at(t.id)} onDone={finishEdit(t.id, t.text)} />
             : <p className="line" onClick={e => { if (plainClick(e)) startEdit(t.id, e); }}><Line text={t.text} date={date} task={t.id} />{scheduleLabel(t)}</p>}
-          <div className="card-foot">
-            {meta}
-            {!editing && (
-              <div className="card-acts">{scheduleButton(t)}
-                {t.st !== 2 && !t.subs.length && (
-                  <button
-                    type="button"
-                    aria-label={t.st === 1 ? L('放回待办', 'Back to to-do') : L('标为进行中', 'Mark in progress')}
-                    data-tip={t.st === 1 ? L('放回待办', 'Back to to-do') : L('标为进行中', 'Mark in progress')}
-                    onClick={e => { e.stopPropagation(); setStatus(t.id, t.st === 1 ? 0 : 1); }}
-                  >
-                    <Icon n={t.st === 1 ? 'todo' : 'doing'} />
-                  </button>
-                )}
-                {date < S.today && t.st !== 2 && (
-                  <button
-                    type="button"
-                    aria-label={L('带到今天', 'Bring to today')}
-                    data-tip={L('带到今天', 'Bring to today')}
-                    onClick={e => { e.stopPropagation(); carryOver(S.today, t.id); }}
-                  >
-                    <Icon n="forward" />
-                  </button>
-                )}
-                <button
-                  ref={dateBtnRef}
-                  type="button"
-                  className={cx('task-date', dateOpen && 'is-on')}
-                  aria-label={L('更改日期', 'Change date')}
-                  aria-expanded={dateOpen}
-                  data-tip={dateOpen ? undefined : L('更改日期', 'Change date')}
-                  onClick={e => { e.stopPropagation(); setDateOpen(o => !o); }}
-                >
-                  <Icon n="calendar-month" />
+          {!editing && (
+            <div className="card-acts">
+              {doingButton}
+              {date < S.today && t.st !== 2 && (
+                <button type="button" aria-label={L('带到今天', 'Bring to today')} data-tip={L('带到今天', 'Bring to today')} onClick={e => { e.stopPropagation(); carryOver(S.today, t.id); }}>
+                  <Icon n="forward" />
                 </button>
-                {dateOpen && (
-                  <DatePop
-                    value={date}
-                    anchor={dateBtnRef}
-                    onPick={nk => {
-                      setDateOpen(false);
-                      if (nk !== date) moveToDay(t.id, nk);
-                    }}
-                    onClose={() => setDateOpen(false)}
-                  />
-                )}
-                <button
-                  type="button"
-                  aria-label={L('删除', 'Delete')}
-                  data-tip={L('删除', 'Delete')}
-                  onClick={e => { e.stopPropagation(); removeTask(t.id); }}
-                >
-                  <Icon n="trash" />
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+              <MenuButton btnRef={moreRef} className="act-more" onOpenChange={setMenuOpen} items={[edit, plan, pickDate, null, remove]} />
+              {datePop}
+            </div>
+          )}
         </div>
       </li>
     );
@@ -160,7 +137,7 @@ export function TaskRow({ t, date, sec, meta, card }: { t: Task; date: string; s
         (t.subs.length > 0 || addingSub) && 'has-subs',
         ui.focus === t.id && 'is-focus',
         editing && 'is-editing',
-        dateOpen && 'date-open',
+        (dateOpen || menuOpen) && 'pop-open',
         dropPos && `drop-${dropPos}`,
       )}
       data-id={t.id}
@@ -215,7 +192,7 @@ export function TaskRow({ t, date, sec, meta, card }: { t: Task; date: string; s
               }}
             />
           )
-          : <p className="line" onClick={e => { if (plainClick(e)) startEdit(t.id, e); }}><Line text={t.text} date={date} task={t.id} />{scheduleLabel(t)}{meta}</p>}
+          : <p className="line" onClick={e => { if (plainClick(e)) startEdit(t.id, e); }}><Line text={t.text} date={date} task={t.id} />{scheduleLabel(t)}</p>}
         {(t.subs.length > 0 || addingSub) && (
           <ul className="subs" style={vars({ '--p': prog(t) })}>
             {t.subs.map(s => {
@@ -250,47 +227,28 @@ export function TaskRow({ t, date, sec, meta, card }: { t: Task; date: string; s
         )}
       </div>
       {!editing && (
-        <div className="acts">{scheduleButton(t)}
-          <button type="button" aria-label={L('编辑', 'Edit')} onClick={e => { e.stopPropagation(); startEdit(t.id); }} data-tip={L('编辑', 'Edit')} data-kbd="↵"><Icon n="edit" /></button>
-          <button type="button" aria-label={L('添加子任务', 'Add sub-task')} onClick={e => { e.stopPropagation(); openSubInput(); }} data-tip={L('添加子任务', 'Add sub-task')} data-kbd="Tab"><Icon n="subtask" /></button>
-          {sec && (
-            <button
-              type="button"
-              aria-label={sec === 'first' ? L('移到次要', 'Move to secondary') : L('设为重点', 'Make priority')}
-              data-tip={sec === 'first' ? L('移到次要', 'Move to secondary') : L('设为重点', 'Make priority')}
-              onClick={e => { e.stopPropagation(); moveTaskSec(t.id); }}
-            >
-              <Icon n={sec === 'first' ? 'arrow-down' : 'arrow-up'} />
-            </button>
-          )}
-          {date !== S.today && <button type="button" aria-label={L('移到今天', 'Move to today')} data-tip={L('移到今天', 'Move to today')} onClick={e => { e.stopPropagation(); moveToDay(t.id, S.today); }}><Icon n="calendar" /></button>}
-          <button
-            ref={dateBtnRef}
-            type="button"
-            className={cx('task-date', dateOpen && 'is-on')}
-            aria-label={L('更改日期', 'Change date')}
-            aria-expanded={dateOpen}
-            data-tip={dateOpen ? undefined : L('更改日期', 'Change date')}
-            onClick={e => {
-              e.stopPropagation();
-              setDateOpen(o => !o);
-            }}
-          >
-            <Icon n="calendar-month" />
-          </button>
-          {dateOpen && (
-            <DatePop
-              value={date}
-              anchor={dateBtnRef}
-              onPick={nk => {
-                setDateOpen(false);
-                if (nk !== date) moveToDay(t.id, nk);
-              }}
-              onClose={() => setDateOpen(false)}
-            />
-          )}
-          <button type="button" aria-label={L('移到明天', 'Move to tomorrow')} onClick={e => { e.stopPropagation(); moveTomorrow(t.id); }} data-tip={L('移到明天', 'Move to tomorrow')} data-kbd="⌘ →"><Icon n="forward" /></button>
-          <button type="button" aria-label={L('删除', 'Delete')} onClick={e => { e.stopPropagation(); removeTask(t.id); }} data-tip={L('删除', 'Delete')} data-kbd="⌫"><Icon n="trash" /></button>
+        <div className="acts">
+          {doingButton}
+          {date === S.today
+            ? <button type="button" aria-label={tomorrow.label} onClick={e => { e.stopPropagation(); tomorrow.run(); }} data-tip={tomorrow.label} data-kbd={tomorrow.kbd}><Icon n="forward" /></button>
+            : <button type="button" aria-label={L('移到今天', 'Move to today')} data-tip={L('移到今天', 'Move to today')} onClick={e => { e.stopPropagation(); moveToDay(t.id, S.today); }}><Icon n="calendar" /></button>}
+          <MenuButton
+            btnRef={moreRef}
+            className="act-more"
+            onOpenChange={setMenuOpen}
+            items={[
+              edit,
+              { icon: 'subtask', label: L('添加子任务', 'Add sub-task'), kbd: 'Tab', run: openSubInput },
+              ...(sec ? [{ icon: sec === 'first' ? 'arrow-down' as const : 'arrow-up' as const, label: sec === 'first' ? L('移到次要', 'Move to secondary') : L('设为重点', 'Make priority'), run: () => moveTaskSec(t.id) }] : []),
+              null,
+              plan,
+              pickDate,
+              ...(date === S.today ? [] : [tomorrow]),
+              null,
+              remove,
+            ]}
+          />
+          {datePop}
         </div>
       )}
     </li>
@@ -438,7 +396,7 @@ function SubAddInput({ date, sec, parentId, onClose }: { date: string; sec: SecK
   );
 }
 
-export function AddInput({ date, sec, onClose }: { date: string; sec: SecKey; onClose: () => void }) {
+export function AddInput({ date, sec, placeholder, onClose }: { date: string; sec: SecKey; placeholder?: string; onClose: () => void }) {
   const [sub, setSub] = useState(false);
   const [n, setN] = useState(0);
   const list = S.vault.days[date]?.[sec] ?? [];
@@ -475,7 +433,7 @@ export function AddInput({ date, sec, onClose }: { date: string; sec: SecKey; on
           date={date}
           initial={S.drafts[sec] || ''}
           autoSelect
-          placeholder={nested ? L('子任务 · ⇧Tab 取消缩进', 'Sub-task · ⇧Tab to outdent') : L('写下要做的事，@人 #标签 《书名》 都会被认出来', 'Write it down: @people #tags and 《titles》 are recognised')}
+          placeholder={nested ? L('子任务 · ⇧Tab 取消缩进', 'Sub-task · ⇧Tab to outdent') : placeholder ?? L('要做点什么？@人 #标签 《书名》 我都认得', 'What’s next? I know @people, #tags and 《titles》')}
           onChange={v => { S.drafts[sec] = v; }}
           onTab={shift => { if (parent) setSub(!shift); }}
           onBackspaceEmpty={nested ? () => setSub(false) : undefined}

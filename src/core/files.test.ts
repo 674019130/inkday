@@ -2,14 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   hue,
   loadVault,
-  newProject,
   parsePerson,
   parsePlaces,
-  parseProjects,
   parseWorks,
   serializePerson,
   serializePlaces,
-  serializeProjects,
   serializeWorks,
   slugId,
   uniqueId,
@@ -95,22 +92,11 @@ describe('lists', () => {
     expect(serializeWorks([{ title: 'Peak', kind: 'book', st: 0 }], undefined, 'en')).toBe('## Books\n- [ ] Peak\n## Films\n## Music\n## Games\n');
   });
 
-  it('reads places and projects', () => {
+  it('reads places', () => {
     const md = '- [ ] 良渚博物院\n- [x] 西溪湿地 · 芦苇\n';
     const { places, layout } = parsePlaces(md);
     expect(places).toMatchObject([{ name: '良渚博物院', st: 0 }, { name: '西溪湿地', st: 2, note: '芦苇' }]);
     expect(serializePlaces(places, layout)).toBe(md);
-
-    const pm = '- Zen · 公司的搜索产品 · aliases: 禅\n- Inkday · 这个 app 本身\n';
-    const pr = parseProjects(pm);
-    expect(pr.projects).toMatchObject([
-      { id: 'zen', name: 'Zen', aliases: ['禅'], note: '公司的搜索产品', h: hue('Zen') },
-      { id: 'inkday', name: 'Inkday', aliases: [], note: '这个 app 本身' },
-    ]);
-    expect(serializeProjects(pr.projects, pr.layout)).toBe(pm);
-    pr.projects.push(newProject('Zen', pr.projects.map(p => p.id)));
-    expect(pr.projects[2].id).toBe('zen-2');
-    expect(serializeProjects(pr.projects, pr.layout)).toBe(pm + '- Zen\n');
   });
 });
 
@@ -136,10 +122,15 @@ describe('whole vault', () => {
       const files = demoVault('2026-12-14', lang);
       const v = loadVault(files, lang);
       expect(v.people).toHaveLength(5);
-      expect(v.projects.map(p => p.id).sort()).toEqual(['inkday', 'zen']);
       expect(vaultFiles(v)).toEqual(files);
     });
   }
+
+  it('reads names from an old projects.md but never writes the file', () => {
+    const v = loadVault({ '.inkday/projects.md': '# Projects\n\n- Zen · 公司的搜索产品 · aliases: 禅, zen\n- Inkday\n' });
+    expect(v.quiet).toEqual(['Zen', '禅', 'zen', 'Inkday']);
+    expect(vaultFiles(v)).toEqual({});
+  });
 
   it('skips empty days and unrelated files', () => {
     const v = loadVault({ 'journal/2026-12-14.md': '# 2026-12-14\n', 'README.md': 'x', 'journal/bad.md': 'x' });

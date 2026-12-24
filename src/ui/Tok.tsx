@@ -1,17 +1,17 @@
-/* Renders one line of markdown as words: people, tags, works and projects read as part of the sentence. */
+/* Renders one line of markdown as words: people, tags and works read as part of the sentence. */
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Person, WorkKind } from '../core/model';
 import { matchPerson } from '../core/people';
 import { mergeImplicit, tokenize, type Tok } from '../core/inline';
 import { personGuesses } from '../core/guess';
-import { S, L, personOf, projOf } from '../app/store';
+import { S, L, personOf } from '../app/store';
 import { addPerson, confirmGuess, go, ignoreGuess, jumpList, lex, linkMention, openPerson } from '../app/actions';
 import { useEntities } from '../app/entities';
 import { Avatar, cx, vars, Icon } from './bits';
 import { openUrl } from './open';
 import type { IconName } from './icons';
 import { Math as TeX } from './math';
-import { reduced } from './fx';
+import { OUT_MS, reduced } from './fx';
 
 export const KINDS: Record<WorkKind | 'place', { h: number; icon: IconName }> = {
   book: { h: 70, icon: 'book' },
@@ -33,17 +33,6 @@ export function Who({ names }: { names: string[] }) {
     <a className={'tok who' + (names.length > 1 ? ' duo' : '')} role="button" tabIndex={0} onClick={stop(act)} onKeyDown={keyAct(act)}>
       {names.map((n, i) => <Avatar key={i} name={n} />)}
       {shown.join(L('、', ', '))}
-    </a>
-  );
-}
-
-export function Proj({ id }: { id: string }) {
-  const p = projOf(id);
-  if (!p) return <>{id}</>;
-  const act = () => go('project', { proj: p.id });
-  return (
-    <a className="tok proj" role="button" tabIndex={0} style={vars({ '--h': p.h })} onClick={stop(act)} onKeyDown={keyAct(act)}>
-      <Icon n="folder" solid />{p.name}
     </a>
   );
 }
@@ -75,7 +64,7 @@ function Ask({ word, label, tip, options }: {
     if (reduced()) { setOpen(false); return; }
     setClosing(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setClosing(false); setOpen(false); }, 120);
+    timer.current = setTimeout(() => { setClosing(false); setOpen(false); }, OUT_MS);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
@@ -114,7 +103,7 @@ function Guess({ t, task }: { t: Extract<Tok, { t: 'guess' }>; task: string }) {
   return (
     <Ask word={t.v} label={L(`${t.v}，可能是人名`, `${t.v}, possibly a person`)} tip={L('像是人名', 'Looks like a person')} options={[
       { icon: known ? <Avatar name={known.id} /> : <Icon n="user-check" />, text: L(`标为人物 @${t.v}`, `Mark as @${t.v}`), act: () => confirmGuess(task, t.at, t.v) },
-      { icon: <Icon n="question" />, text: L('不是人名，不再提示', 'Not a person, stop suggesting'), act: () => ignoreGuess(t.v) },
+      { icon: <Icon n="question" />, text: L('不是人，别再问了', 'Not a person, stop asking'), act: () => ignoreGuess(t.v) },
     ]} />
   );
 }
@@ -137,7 +126,6 @@ function one(t: Tok, i: number, hotTime: boolean, math: boolean, task?: string):
       const act = () => jumpList('tag:' + t.v);
       return <a key={i} className="tok tag" role="button" tabIndex={0} style={vars({ '--h': tagHue(t.v) })} onClick={stop(act)} onKeyDown={keyAct(act)}><b>#</b>{t.v}</a>;
     }
-    case 'proj': return <Proj key={i} id={t.id} />;
     case 'work': return <Work key={i} v={t.v} kind={t.kind} />;
     case 'place': return <Work key={i} v={t.v} kind="place" />;
     case 'time': return <span key={i} className={'tok time' + (hotTime ? ' hot' : '')}><Icon n="time" />{t.v}</span>;
@@ -210,10 +198,6 @@ export function Quiet({ text, date }: { text: string; date?: string }) {
           case 'who': {
             const id = t.id ?? t.v;
             return <span key={i} className="tok who"><Avatar name={id} />{personOf(id)?.name ?? t.v}</span>;
-          }
-          case 'proj': {
-            const p = projOf(t.id);
-            return p ? <span key={i} className="tok proj" style={vars({ '--h': p.h })}><Icon n="folder" solid />{p.name}</span> : <Fragment key={i}>{t.id}</Fragment>;
           }
           case 'tag': return <span key={i} className="tok tag" style={vars({ '--h': tagHue(t.v) })}><b>#</b>{t.v}</span>;
           case 'work':

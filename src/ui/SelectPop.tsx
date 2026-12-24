@@ -2,8 +2,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cx, Icon } from './bits';
-import { $, reduced } from './fx';
+import { $, OUT_MS, reduced } from './fx';
 import type { IconName } from './icons';
+import { placePop, useAway } from './pop';
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -17,12 +18,15 @@ export function SelectField<T extends string>({
   ariaLabel,
   onChange,
   className,
+  idle,
 }: {
   value: T;
   options: SelectOption<T>[];
   ariaLabel: string;
   onChange: (value: T) => void;
   className?: string;
+  /** What the button reads while the first option, the unfiltered one, is chosen. */
+  idle?: string;
 }) {
   const btnRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
@@ -46,7 +50,7 @@ export function SelectField<T extends string>({
       setClosing(false);
       setOpen(false);
       if (restoreFocus) btnRef.current?.focus({ preventScroll: true });
-    }, 120);
+    }, OUT_MS);
   };
 
   const openMenu = () => {
@@ -56,48 +60,13 @@ export function SelectField<T extends string>({
     setOpen(true);
   };
 
-  useEffect(() => {
-    if (!open) return;
-    $('#tip')?.classList.remove('on');
-    popRef.current?.focus({ preventScroll: true });
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (popRef.current?.contains(target) || btnRef.current?.contains(target)) return;
-      dismiss(false);
-    };
-    const onScrollOrResize = (e: Event) => {
-      if (popRef.current && e.target instanceof Node && popRef.current.contains(e.target)) return;
-      dismiss(false);
-    };
-    const scroller = $('#scroller');
-    document.addEventListener('pointerdown', onPointerDown, true);
-    scroller?.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize);
-    return () => {
-      clearTimeout(closeT.current);
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      scroller?.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
+  useEffect(() => () => clearTimeout(closeT.current), []);
+  useAway(open, popRef, btnRef, () => dismiss());
   useLayoutEffect(() => {
-    if (!open) return;
-    const el = popRef.current, btn = btnRef.current, win = $('#win');
-    if (!el || !btn || !win) return;
-    const w = win.getBoundingClientRect();
-    const r = btn.getBoundingClientRect();
-    el.style.minWidth = `${Math.max(148, Math.round(r.width))}px`;
-    const left = Math.max(w.left + 12, Math.min(r.left, w.right - el.offsetWidth - 12));
-    const below = r.bottom + 6 + el.offsetHeight <= w.bottom - 12;
-    const rawTop = below ? r.bottom - w.top + 6 : r.top - w.top - 6 - el.offsetHeight;
-    const top = Math.max(12, Math.min(rawTop, w.height - el.offsetHeight - 12));
-    el.style.left = `${left - w.left}px`;
-    el.style.top = `${top}px`;
-    el.style.setProperty('--ox', `${Math.min(el.offsetWidth - 16, Math.max(16, r.left + r.width / 2 - left))}px`);
-    el.classList.toggle('flip', !below);
+    const el = popRef.current, btn = btnRef.current;
+    if (!open || !el || !btn) return;
+    el.style.minWidth = `${Math.max(148, Math.round(btn.getBoundingClientRect().width))}px`;
+    placePop(el, btn, 6, r => r.left);
   }, [open, options.length]);
 
   useEffect(() => {
@@ -130,8 +99,8 @@ export function SelectField<T extends string>({
           }
         }}
       >
-        {selected?.icon && <Icon n={selected.icon} className="sel-ic" />}
-        <span className="sel-lbl">{selected?.label ?? value}</span>
+        {selected?.icon && !idle && <Icon n={selected.icon} className="sel-ic" />}
+        <span className="sel-lbl">{idle && selected === options[0] ? idle : selected?.label ?? value}</span>
         <Icon n="chevron-down" className="sel-chev" />
       </button>
       {open && win && createPortal(
@@ -143,7 +112,9 @@ export function SelectField<T extends string>({
           className={cx('pop sel', closing && 'out')}
           onClick={e => e.stopPropagation()}
           onKeyDown={e => {
-            if (e.key === 'Escape') {
+            // the page's own J K arrows and letters must not act underneath an open list
+            if (!e.metaKey && !e.ctrlKey) e.stopPropagation();
+            if (e.key === 'Escape' || e.key === 'Tab') {
               e.preventDefault();
               e.stopPropagation();
               dismiss(true);

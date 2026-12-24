@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="design/icon/inkday-sky-1024.png" width="128" height="128" alt="Inkday icon">
+  <img src="design/brand/app-icon-1024.png" width="128" height="128" alt="Inkday icon">
 </p>
 
 <h1 align="center">Inkday</h1>
@@ -30,23 +30,29 @@ Every day is one Markdown file with the same three parts:
 - **Notes**: whatever is on your mind
 
 The rest of the app is built from those files. A board shows what is in progress across days, people you `@mention` get
-a timeline, `#tags` become lists, and finishing the most important things changes the weather of the page.
+a timeline, `#tags` become lists, and each most important thing you finish lights a lamp outside the window.
 
-Your journal is a folder of Markdown files. Inkday commits every change to Git and, if you add a remote, pulls and
-pushes for you. Nothing leaves your Mac unless you point it at a remote.
+Your journal is a folder of Markdown files. Inkday commits every change to Git and, if you add a remote, keeps
+a copy there for you. Nothing leaves your Mac unless you point it at a remote.
 
 ## Features
 
 - **One page per day** with a fixed template, written in Markdown you can open in any editor
 - **Three task states**: `[ ]` to do, `[/]` doing, `[x]` done; sub-tasks with <kbd>Tab</kbd>; carry unfinished tasks to tomorrow
-- **Inline syntax**: `@people`, `#tags`, `《works》`, times, dates, `¥` amounts and registered project names are highlighted and collected
-- **Board, lists, people and projects** are all derived from the journal, so there is nothing extra to maintain
+- **Inline syntax**: `@people`, `#tags`, `《works》`, listed places, times, dates and `¥` amounts are highlighted and collected
+- **Board, lists and people** are all derived from the journal, so there is nothing extra to maintain
 - **On-device suggestions** (new in 2.1): a small model on your Mac finds names you wrote without `@`, underlines them, and turns one into `@name` with a click. Skip a name and it stays quiet. Nothing is sent anywhere, and Settings turns it off
 - **Notes editor** in the spirit of Typora: one Markdown document you can select, copy and paste across freely; headings, lists, checkboxes, quotes and LaTeX math (`$…$`, `$$…$$`) render as you type, and copying out gives plain Markdown
-- **Git sync** that commits on its own, works offline, and asks you to pick a side when both Macs edited the same day
-- **History**: browse past commits and restore any version
-- **Weather themes**: Plain, Midsummer and After rain, each in light and dark
-- **Keyboard first**: <kbd>⌘K</kbd> search, <kbd>J</kbd>/<kbd>K</kbd> to move, <kbd>Space</kbd> to change state, <kbd>?</kbd> for every shortcut
+- **Git sync** that saves when you pause and puts a copy in your own repository. Offline, it waits on your Mac and catches up by itself. Lose the Mac, keep the journal
+- **Going back**: every save is a stroke on a line of days. Drag the sun along it and the sentence of that day turns back into what it was. Bring back that page or the whole journal
+- **Export**: <kbd>⌘⇧E</kbd> writes a week, a month, a year or everything on a sheet of paper hanging in the sky. Save it as a PDF with text you can search, or as Markdown
+- **Share a day**: <kbd>⌘⇧C</kbd> turns the whole day into one sentence and copies it as formatted text, with emoji, or as a picture card with seven skies, a storm by default
+- **A sentence by default**: today reads as one sentence, and clicking a part of it ticks it off. Press <kbd>L</kbd> for a list when you want to edit line by line; left alone, it turns back
+- **Finishing answers back**: the pen crosses the words in one stroke, the sticker turns into a sun and more lights come on across the water. Finish everything and the rain stops
+- **A view outside**: a midsummer sea, a city by the water in the rain, and palms in a storm, each with light that follows the clock from morning to deep night. A plain theme without photos, and a fixed light or dark look, are there too
+- **A month of windows**: All days is a calendar where each day shows what was outside while you wrote it. Click one to open it
+- **Pausing**: after two still minutes, today becomes one sentence by the window. Touch anything to come back, or turn it off in Settings
+- **Keyboard first**: <kbd>⌘K</kbd> search, <kbd>J</kbd>/<kbd>K</kbd> to move, <kbd>Space</kbd> to change state, <kbd>L</kbd> for sentence or list, <kbd>?</kbd> for every shortcut
 - **Chinese and English** interface
 
 <table>
@@ -62,7 +68,7 @@ pushes for you. Nothing leaves your Mac unless you point it at a remote.
 
 ## Install
 
-1. Download `Inkday_2.2.2_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
+1. Download `Inkday_2.3.0_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
 2. Open it and drag **Inkday** into **Applications**.
 3. The app is not notarized yet, so the first launch needs one extra step. Either right-click Inkday in Applications and
    choose **Open**, or run:
@@ -79,8 +85,9 @@ Inkday uses the `git` that ships with the Xcode Command Line Tools. If you have 
 1. Launch Inkday and choose a folder for your journal. An empty folder is fine; Inkday turns it into a Git repository.
    You can also look at a sample journal first.
 2. Write today's most important things. Press <kbd>N</kbd> to add a task and <kbd>Space</kbd> to move it through its states.
-3. To sync across Macs, create an empty private repository (GitHub, Gitea, anything that speaks Git over SSH) and paste
-   its SSH URL into **Settings → Remote**. Inkday uses the SSH keys already set up on your Mac.
+3. To keep a copy elsewhere, create an empty private repository (GitHub, Gitea, anything that speaks Git over SSH) and paste
+   its SSH URL into **Settings → Remote**. Inkday tries the address first, and warns you if anyone could read it. It uses
+   the SSH keys already set up on your Mac.
 
 ## Your files
 
@@ -91,7 +98,6 @@ journal/2026-12-14.md     one file per day
 people/leo.md             one file per person
 lists/works.md            books, films, music, games
 lists/places.md           places you want to go
-.inkday/projects.md       project names to collect
 ```
 
 And a day looks like this:
@@ -145,6 +151,7 @@ src/app         app state, actions, undo, Git sync scheduling
 src/ui          React components and pages
 src/backend     the bridge to the Rust side, plus an in-memory backend for the browser
 src-tauri       Rust: vault files, file watching, Git, the on-device entity engine (src/ml)
+design/brand    logo, wordmark, app icon and social card (rules in docs/BRAND.md)
 ```
 
 ## Roadmap
@@ -153,5 +160,6 @@ src-tauri       Rust: vault files, file watching, Git, the on-device entity engi
 
 ## License
 
-[MIT](LICENSE). Icons are drawn for Inkday and ship under the same license. Math rendering by
+[MIT](LICENSE). Icons and stickers are drawn for Inkday and ship under the same license. The sea, city and
+storm skies were made with an AI image model and edited for the app. Math rendering by
 [KaTeX](https://katex.org) (MIT).

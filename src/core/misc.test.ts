@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, daysBetween, fmtShort, isKey, mondayOf, monthDayKey, nearestMonthDay, weekday } from './dates';
+import { addDays, daysBetween, fmtShort, fmtWhen, isKey, mondayOf, monthDayKey, nearestMonthDay, weekday } from './dates';
 import { DICT, t } from './i18n';
 import { joinLines, splitLines } from './lines';
 
@@ -16,6 +16,20 @@ describe('dates', () => {
     expect(monthDayKey(2026, 2, 30)).toBeNull();
     expect(nearestMonthDay(1, 3, '2026-12-14')).toBe('2027-01-03');
     expect(nearestMonthDay(11, 30, '2026-12-14')).toBe('2026-11-30');
+  });
+});
+
+describe('fmtWhen', () => {
+  const at = (s: string) => new Date(`${s}:00`).getTime(), when = (s: string, lang: 'zh' | 'en') => fmtWhen(at(s), '2026-01-02', lang);
+  it('says only as much of the day as is needed', () => {
+    expect(when('2026-01-02T09:05', 'zh')).toBe('9:05');
+    expect(when('2026-01-01T21:40', 'zh')).toBe('昨天 21:40');
+    expect(when('2026-01-01T21:40', 'en')).toBe('yesterday 21:40');
+    expect(when('2025-12-31T21:40', 'zh')).toMatch(/^2025年/);
+  });
+  it('names the day of a time earlier this year', () => {
+    expect(fmtWhen(at('2026-12-20T14:20'), '2026-12-24', 'zh')).toBe('12月20日 14:20');
+    expect(fmtWhen(at('2026-12-20T14:20'), '2026-12-24', 'en')).toBe('Dec 20, 14:20');
   });
 });
 

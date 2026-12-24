@@ -8,7 +8,7 @@ vi.mock('./sync', () => ({ scheduleSync: vi.fn() }));
 vi.mock('../ui/toast', () => ({ toast: vi.fn() }));
 vi.mock('../ui/fx', () => ({ afterPaint: vi.fn() }));
 const { S } = await import('./store');
-const { ensureDay, carryable, carryOver, moveTomorrow, runUndo, removeTask, setStatus, addProject, updateProject, removeProject } = await import('./actions');
+const { ensureDay, carryable, carryOver, moveTomorrow, runUndo, removeTask, setStatus } = await import('./actions');
 const today = '2026-12-15', old = '2026-11-01';
 beforeEach(() => {
   vi.useFakeTimers();
@@ -35,9 +35,7 @@ it('defaults to all open work plus only today completed items, with optional don
   ]);
 });
 
-it('filters board across time scopes, priority, projects, tags, @people and search queries', () => {
-  S.vault.projects = [];
-  const zen = addProject('Zen', 'search');
+it('filters board across time scopes, priority, tags, @people and search queries', () => {
   S.vault.people = [{ id: 'mia', name: 'Mia', aliases: ['米娅'], tags: [], note: '' }];
 
   ensureDay(today).first.push(
@@ -59,12 +57,12 @@ it('filters board across time scopes, priority, projects, tags, @people and sear
     'old',
   ]);
 
-  // Facets include project, tags, registered person (via alias), and unregistered @jason
-  expect(def.topics.map(t => t.value)).toEqual(expect.arrayContaining([`proj:${zen!.id}`, 'tag:工作', 'tag:生活']));
+  // Facets include tags, registered person (via alias), and unregistered @jason
+  expect(def.topics.map(t => t.value)).toEqual(expect.arrayContaining(['tag:工作', 'tag:生活']));
   expect(def.people.map(p => p.value)).toEqual(expect.arrayContaining(['mia', '@jason']));
 
-  // Filter by project
-  expect(filterBoard(S.vault, today, { topic: `proj:${zen!.id}` }).items.map(x => x.t.text)).toEqual([
+  // Filter by tag
+  expect(filterBoard(S.vault, today, { topic: 'tag:工作' }).items.map(x => x.t.text)).toEqual([
     '调优 Zen 排序 @米娅 #工作',
   ]);
 
@@ -159,32 +157,6 @@ it('syncs parent status with sub-task completion and restores both on undo', () 
   expect(single.st).toBe(2);
   setStatus(c1.id, 0);
   expect(single.st).toBe(0);
-});
-
-it('updates and removes projects with full undo restoration', () => {
-  S.vault.projects = [];
-  const p1 = addProject('Alpha', 'initial');
-  const p2 = addProject('Beta', 'second');
-  expect(p1).toBeTruthy();
-  expect(p2).toBeTruthy();
-  S.ui.view = 'project';
-  S.ui.proj = p1!.id;
-
-  updateProject(p1!.id, { note: 'refined' });
-  expect(S.vault.projects[0].note).toBe('refined');
-
-  removeProject(p1!.id);
-  expect(S.vault.projects.map(p => p.id)).toEqual([p2!.id]);
-  expect(S.ui.proj).toBe(p2!.id);
-
-  runUndo();
-  expect(S.vault.projects.map(p => p.id)).toEqual([p1!.id, p2!.id]);
-  expect(S.ui.proj).toBe(p1!.id);
-
-  removeProject(p1!.id);
-  removeProject(p2!.id);
-  expect(S.vault.projects).toEqual([]);
-  expect(S.ui.view).toBe('today');
 });
 
 it('completes an earlier unfinished backlog task in place and restores it on undo', () => {

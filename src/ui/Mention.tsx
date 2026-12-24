@@ -42,7 +42,7 @@ export function pickPerson(view: EditorView, from: number, to: number, x: MItem)
   if (x.create) {
     const p = addPerson(x.create);
     name = p.name;
-    toast({ type: 'ok', icon: 'user-add', title: L(`已新建联系人 · ${name}`, `New contact · ${name}`), sub: L('拖一张照片到头像上就能换掉字母', 'Drop a photo on the avatar to replace the letter') });
+    toast({ type: 'ok', icon: 'user-add', title: L(`已新建联系人 · ${name}`, `New contact · ${name}`), sub: L('拖张照片到头像上，换掉这个字母', 'Drop a photo on the avatar to give them a face') });
   } else {
     name = S.vault.people.find(p => p.id === x.id)?.name ?? '';
   }
@@ -160,7 +160,7 @@ function MentionPop({ at, i, out, items, onPick }: { at: Anchor; i: number; out?
             <span className="plus-av"><Icon n="user-add" /></span><b>{L(`新建「${x.create}」`, `New “${x.create}”`)}</b>
           </button>
         );
-      }) : <div className="m-none">{L('没有叫这个名字的人', 'Nobody by that name')}</div>}
+      }) : <div className="m-none">{L('还不认识叫这个名字的人', 'Don’t know anyone by that name yet')}</div>}
     </div>,
     win,
   );

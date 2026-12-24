@@ -305,12 +305,16 @@ fn sync_between_two_macs() {
     write(&r.b, "lists/places.md", "- [ ] uncommitted\n");
     let both = git::sync(&r.b).unwrap();
     assert!(both.ok, "{both:?}");
-    assert_eq!((both.pulled, both.pushed), (2, 1));
+    assert_eq!(
+        (both.pulled, both.pushed),
+        (2, 2),
+        "what was written during the sync goes along"
+    );
     assert_eq!(read(&r.b, "journal/2026-01-03.md"), "three\n");
     assert_eq!(read(&r.b, "lists/places.md"), "- [ ] uncommitted\n");
 
     let back = git::sync(&r.a).unwrap();
-    assert_eq!((back.pulled, back.pushed), (1, 0));
+    assert_eq!((back.pulled, back.pushed), (2, 0));
     assert_eq!(read(&r.a, "people/leo.md"), "leo\n");
 
     let status = git::status(&r.a).unwrap();
@@ -350,7 +354,7 @@ fn conflict_resolved_with_this_macs_version() {
 
     let a = git::sync(&r.a).unwrap();
     assert!(a.ok);
-    assert_eq!(a.pulled, 1, "resolve pushed the result");
+    assert_eq!(a.pulled, 2, "resolve pushed the edit and the merge");
     assert_eq!(read(&r.a, rel), "# 2026-01-01\n\n## Notes\nfrom b\n");
 }
 
@@ -421,59 +425,6 @@ fn restore_adds_a_commit_instead_of_rewriting_history() {
     assert!(git::status(&root).unwrap().changes.is_empty());
     assert!(git::restore(&root, "--help").is_err());
     assert!(git::restore(&root, "0000000").is_err());
-}
-
-#[test]
-fn diff_lines_with_heading_context() {
-    let (_tmp, root) = new_vault();
-    let first = "# 2026-12-14\n\n## 最重要的事\n- [ ] one\n- [ ] two\n- [ ] three\n- [ ] four\n\n## 随记\nrain\n";
-    write(&root, "journal/2026-12-14.md", first);
-    let c1 = git::commit(&root, "add").unwrap().unwrap();
-    let second = first
-        .replace("- [ ] two", "- [x] two")
-        .replace("rain", "sun");
-    write(&root, "journal/2026-12-14.md", &second);
-    let c2 = git::commit(&root, "edit").unwrap().unwrap();
-
-    let diff = git::diff(&root, &c2.hash).unwrap();
-    let lines: Vec<(&str, &str)> = diff.iter().map(|(s, t)| (*s, t.as_str())).collect();
-    assert_eq!(
-        lines,
-        vec![
-            ("@", "journal/2026-12-14.md"),
-            ("@", "## 最重要的事"),
-            (" ", "- [ ] one"),
-            ("-", "- [ ] two"),
-            ("+", "- [x] two"),
-            (" ", "- [ ] three"),
-            ("@", "## 随记"),
-            (" ", "## 随记"),
-            ("-", "rain"),
-            ("+", "sun"),
-        ]
-    );
-
-    let added = git::diff(&root, &c1.short).unwrap();
-    assert_eq!(added[0], ("@", "journal/2026-12-14.md".to_string()));
-    assert_eq!(added[1], ("@", "# 2026-12-14".to_string()));
-    assert_eq!(added.iter().filter(|(s, _)| *s == "+").count(), 10);
-
-    let root_commit = git::log(&root, 10).unwrap().pop().unwrap();
-    let initial = git::diff(&root, &root_commit.hash).unwrap();
-    assert_eq!(
-        initial,
-        vec![
-            ("@", ".gitignore".to_string()),
-            ("@", "@@ -0,0 +1 @@".to_string()),
-            ("+", ".DS_Store".to_string()),
-        ]
-    );
-
-    fs::remove_file(root.join("journal/2026-12-14.md")).unwrap();
-    let c3 = git::commit(&root, "delete").unwrap().unwrap();
-    let deleted = git::diff(&root, &c3.hash).unwrap();
-    assert_eq!(deleted[0], ("@", "journal/2026-12-14.md".to_string()));
-    assert!(deleted.iter().skip(2).all(|(s, _)| *s == "-"));
 }
 
 #[test]
@@ -574,8 +525,14 @@ fn serialises_to_the_frontend_shape() {
         serde_json::to_value(&r).unwrap(),
         serde_json::json!({ "ok": false, "pulled": 0, "pushed": 0 })
     );
-    let line: git::DiffLine = ("+", "x".to_string());
-    assert_eq!(serde_json::to_string(&line).unwrap(), r#"["+","x"]"#);
+    assert_eq!(
+        serde_json::to_value(git::Sides::default()).unwrap(),
+        serde_json::json!({ "mine": null, "theirs": null, "mineTime": null, "theirsTime": null, "binary": false })
+    );
+    assert_eq!(
+        serde_json::to_value(git::Probe::default()).unwrap(),
+        serde_json::json!({ "ok": false, "offline": false, "public": false })
+    );
 }
 
 #[test]
@@ -648,5 +605,230 @@ fn index_lock_keeps_conflict_and_working_copy_intact() {
     fs::write(r.b.join(".git/index.lock"), "").unwrap();
     assert!(git::resolve(&r.b, rel, Side::Ours).is_err());
     assert_eq!(read(&r.b, rel), before);
-    assert!(git::rebase_in_progress(&r.b));
+    assert!(git::merge_in_progress(&r.b));
+}
+
+/// Versions before 2.3 stopped in the middle of a rebase. One may still be waiting when the app is updated.
+#[test]
+fn a_rebase_left_by_an_older_version_can_be_finished() {
+    for (side, text) in [(Side::Ours, "from b"), (Side::Theirs, "from a")] {
+        let r = two_macs();
+        conflict(&r);
+        git::git(&r.b, &["merge", "--abort"]).unwrap();
+        assert!(git::git(&r.b, &["rebase", "@{upstream}"]).is_err());
+        assert!(git::rebase_in_progress(&r.b));
+        assert_eq!(git::sync(&r.b).unwrap().conflicts, Some(vec![DAY.into()]));
+        let sides = git::sides(&r.b, DAY).unwrap();
+        assert!(sides.mine.unwrap().contains("from b"));
+        assert!(sides.theirs.unwrap().contains("from a"));
+        assert!(sides.mine_time.is_some() && sides.theirs_time.is_some());
+        git::resolve(&r.b, DAY, side).unwrap();
+        assert!(read(&r.b, DAY).contains(text));
+        assert!(!git::rebase_in_progress(&r.b));
+        assert!(git::sync(&r.b).unwrap().ok);
+    }
+}
+
+const DAY: &str = "journal/2026-01-01.md";
+
+#[test]
+fn a_page_changed_in_many_commits_is_asked_about_once() {
+    let r = two_macs();
+    write(&r.a, DAY, "# 2026-01-01\n\n## Notes\nfrom a\n");
+    git::commit(&r.a, "a edit").unwrap().unwrap();
+    assert!(git::sync(&r.a).unwrap().ok);
+    for text in ["one", "one two", "one two three"] {
+        write(&r.b, DAY, &format!("# 2026-01-01\n\n## Notes\n{text}\n"));
+        git::commit(&r.b, text).unwrap().unwrap();
+    }
+    let result = git::sync(&r.b).unwrap();
+    assert_eq!(result.conflicts, Some(vec![DAY.to_string()]));
+    let sides = git::sides(&r.b, DAY).unwrap();
+    assert_eq!(
+        sides.mine.as_deref(),
+        Some("# 2026-01-01\n\n## Notes\none two three\n"),
+        "the page as it is now, not as it was three commits ago"
+    );
+    assert_eq!(
+        sides.theirs.as_deref(),
+        Some("# 2026-01-01\n\n## Notes\nfrom a\n")
+    );
+    assert!(sides.mine_time.is_some() && sides.theirs_time.is_some());
+    assert!(!sides.binary);
+
+    let both = "# 2026-01-01\n\n## Notes\nfrom a\none two three\n";
+    git::resolve_with(&r.b, DAY, both, &WriteLog::default()).unwrap();
+    assert!(!git::merge_in_progress(&r.b));
+    assert_eq!(git::status(&r.b).unwrap().ahead, 0, "pushed");
+    assert_eq!(read(&r.b, DAY), both);
+    assert!(git::sync(&r.a).unwrap().ok);
+    assert_eq!(read(&r.a, DAY), both);
+
+    let log = git::log(&r.b, 10).unwrap();
+    assert_eq!(log[0].message, "Merge the remote copy");
+    assert_eq!(log[0].files[0].path, DAY, "a merge lists what it changed");
+    assert!(git::resolve_with(&r.b, DAY, both, &WriteLog::default()).is_err());
+}
+
+#[test]
+fn words_written_during_a_conflict_are_kept() {
+    let r = two_macs();
+    conflict(&r);
+    assert!(read(&r.b, DAY).contains("<<<<<<< "));
+    let later = "# 2026-01-01\n\n## Notes\nfrom b\nand one more line\n";
+    write(&r.b, DAY, later);
+    assert_eq!(git::sides(&r.b, DAY).unwrap().mine.as_deref(), Some(later));
+    git::resolve(&r.b, DAY, Side::Ours).unwrap();
+    assert_eq!(read(&r.b, DAY), later);
+    assert!(git::sync(&r.a).unwrap().ok);
+    assert_eq!(read(&r.a, DAY), later);
+}
+
+/// Nothing is asked of the remote unless it turns something down, so what it was sent from elsewhere stays there.
+#[test]
+fn sending_brings_nothing_in_by_itself() {
+    let r = two_macs();
+    write(&r.a, "journal/2026-01-02.md", "from a\n");
+    git::commit(&r.a, "a day").unwrap().unwrap();
+    git::git(&r.b, &["push", "origin", "HEAD:refs/heads/other"]).unwrap();
+    let sent = git::sync(&r.a).unwrap();
+    assert_eq!((sent.ok, sent.pulled, sent.pushed), (true, 0, 1));
+    assert!(!git::git(&r.a, &["branch", "-r"]).unwrap().contains("other"));
+}
+
+/// A repository made with a readme, or one an earlier journal went to, shares no history with this one.
+#[test]
+fn a_repository_that_already_held_something_takes_the_journal_too() {
+    let r = two_macs();
+    let bare = r.a.parent().unwrap().join("remote.git");
+    let (_tmp, root) = new_vault();
+    write(&root, DAY, "# 2026-01-01\n\n## Notes\nwritten here\n");
+    write(&root, "journal/2026-01-05.md", "only here\n");
+    git::commit(&root, "own days").unwrap().unwrap();
+    git::set_remote(&root, bare.to_str()).unwrap();
+    let met = git::sync(&root).unwrap();
+    assert_eq!(met.conflicts, Some(vec![DAY.to_string()]), "{met:?}");
+    git::resolve(&root, DAY, Side::Ours).unwrap();
+    assert_eq!(git::status(&root).unwrap().ahead, 0, "sent");
+    assert!(read(&root, DAY).contains("written here"));
+    assert!(git::sync(&r.b).unwrap().ok);
+    assert_eq!(read(&r.b, "journal/2026-01-05.md"), "only here\n");
+}
+
+#[test]
+fn unsaved_words_take_part_in_the_sync() {
+    let r = two_macs();
+    write(&r.a, DAY, "# 2026-01-01\n\n## Notes\nfrom a\n");
+    git::commit(&r.a, "a edit").unwrap().unwrap();
+    assert!(git::sync(&r.a).unwrap().ok);
+    write(&r.b, DAY, "# 2026-01-01\n\n## Notes\nstill typing\n");
+    let result = git::sync(&r.b).unwrap();
+    assert_eq!(result.conflicts, Some(vec![DAY.to_string()]));
+    git::resolve(&r.b, DAY, Side::Ours).unwrap();
+    assert!(read(&r.b, DAY).contains("still typing"));
+    assert_eq!(git::git(&r.b, &["stash", "list"]).unwrap(), "");
+}
+
+#[test]
+fn a_page_deleted_on_one_side_can_go_or_stay() {
+    for (side, stays) in [(Side::Ours, false), (Side::Theirs, true)] {
+        let r = two_macs();
+        write(&r.a, DAY, "# 2026-01-01\n\n## Notes\nfrom a\n");
+        git::commit(&r.a, "a edit").unwrap().unwrap();
+        assert!(git::sync(&r.a).unwrap().ok);
+        fs::remove_file(r.b.join(DAY)).unwrap();
+        git::commit(&r.b, "b deletes").unwrap().unwrap();
+        assert!(git::sync(&r.b).unwrap().conflicts.is_some());
+        let sides = git::sides(&r.b, DAY).unwrap();
+        assert_eq!(sides.mine, None);
+        assert!(sides.theirs.unwrap().contains("from a"));
+        git::resolve(&r.b, DAY, side).unwrap();
+        assert_eq!(r.b.join(DAY).exists(), stays);
+        assert!(git::sync(&r.b).unwrap().ok);
+    }
+}
+
+#[test]
+fn version_shows_a_page_and_the_one_before() {
+    let (_tmp, root) = new_vault();
+    write(&root, DAY, "v1\n");
+    let v1 = git::commit(&root, "v1").unwrap().unwrap();
+    write(&root, DAY, "v2\n");
+    git::commit(&root, "v2").unwrap().unwrap();
+    let v = git::version(&root, "HEAD", DAY).unwrap();
+    assert_eq!(v.now.as_deref(), Some("v2\n"));
+    assert_eq!(v.was.as_deref(), Some("v1\n"));
+    let v = git::version(&root, &v1.hash, DAY).unwrap();
+    assert_eq!(v.was, None);
+    let first = git::log(&root, 10).unwrap().pop().unwrap();
+    assert_eq!(git::version(&root, &first.hash, DAY).unwrap().now, None);
+    assert!(git::version(&root, "HEAD", "../x").is_err());
+    assert!(git::version(&root, "--help", DAY).is_err());
+}
+
+#[test]
+fn probe_asks_before_anything_is_connected() {
+    let r = two_macs();
+    let bare = r.a.parent().unwrap().join("remote.git");
+    let before = git::git(&bare, &["for-each-ref"]).unwrap();
+    let ok = git::probe(&r.a, bare.to_str().unwrap()).unwrap();
+    assert!(ok.ok && !ok.public && ok.error.is_none(), "{ok:?}");
+    assert_eq!(git::git(&bare, &["for-each-ref"]).unwrap(), before);
+
+    let missing = git::probe(&r.a, "/definitely/not/a/repo.git").unwrap();
+    assert!(!missing.ok && !missing.offline && missing.error.is_some());
+    let away = git::probe(&r.a, "http://127.0.0.1:9/inkday.git").unwrap();
+    assert!(!away.ok && away.offline, "{away:?}");
+    assert!(git::probe(&r.a, "--upload-pack=evil").is_err());
+    assert!(git::probe(&r.a, " ").is_err());
+}
+
+#[test]
+fn web_url_of_every_way_to_write_an_address() {
+    let same = Some("https://github.com/me/journal.git".to_string());
+    for url in [
+        "git@github.com:me/journal.git",
+        "github.com:me/journal",
+        "ssh://git@github.com:22/me/journal.git",
+        "https://github.com/me/journal",
+        "https://token@github.com/me/journal.git/",
+    ] {
+        assert_eq!(git::web_url(url), same, "{url}");
+    }
+    for url in ["/Users/me/journal.git", "./a:b", "file:///x/y.git", "me"] {
+        assert_eq!(git::web_url(url), None, "{url}");
+    }
+}
+
+/// Answers one request the way a Git host does, then hangs up.
+fn host(answer: &'static str) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/me/journal.git", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut buf = [0; 2048];
+        let n = stream.read(&mut buf).unwrap();
+        let asked = String::from_utf8_lossy(&buf[..n]).to_lowercase();
+        assert!(!asked.contains("authorization:"));
+        stream.write_all(answer.as_bytes()).unwrap();
+    });
+    url
+}
+
+#[test]
+fn a_repository_strangers_can_read_is_public() {
+    let (_tmp, root) = new_vault();
+    let open = host(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/x-git-upload-pack-advertisement\r\nContent-Length: 0\r\n\r\n",
+    );
+    assert!(git::is_public(&root, &open));
+    let closed = host("HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\n\r\n");
+    assert!(!git::is_public(&root, &closed));
+    let login = host("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 0\r\n\r\n");
+    assert!(
+        !git::is_public(&root, &login),
+        "a sign-in page is no answer"
+    );
+    assert!(!git::is_public(&root, "/some/folder"));
 }

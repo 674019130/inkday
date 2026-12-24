@@ -38,11 +38,7 @@ impl Net {
         let data: serde_json::Value =
             serde_json::from_slice(&std::fs::read(dir.join("labels.json")).ok()?).ok()?;
         let labels: Vec<String> = serde_json::from_value(data["plan"].clone()).ok()?;
-        let env = ort::init_from(dir.join("libonnxruntime.dylib"))
-            .ok()?
-            .with_telemetry(false)
-            .build()
-            .ok()?;
+        let env = super::ort_env(dir)?;
         let session = Session::builder(&env)
             .ok()?
             .with_intra_threads(2)

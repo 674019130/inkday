@@ -4,7 +4,10 @@ fn dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/ml")
 }
 fn registry() -> Registry {
-    serde_json::from_str(r#"{"people":[{"name":"Sophia","aliases":["小菲"]}],"projects":[{"name":"Zen","aliases":["北极星"]}],"ignored":[]}"#).unwrap()
+    serde_json::from_str(
+        r#"{"people":[{"name":"Sophia","aliases":["小菲"]}],"ignored":["Zen","北极星"]}"#,
+    )
+    .unwrap()
 }
 #[test]
 fn rules_without_model() {
@@ -33,7 +36,7 @@ fn rules_without_model() {
     ] {
         let result = e.line(t, &reg, None);
         let units = t.encode_utf16().collect::<Vec<_>>();
-        assert_eq!(result.len(), 2);
+        assert_eq!(result.len(), 1);
         for v in &result {
             assert_eq!(
                 v.text,
@@ -43,7 +46,6 @@ fn rules_without_model() {
             assert_eq!(v.source, "user_override")
         }
         assert_eq!(result[0].label, "person");
-        assert_eq!(result[1].label, "project");
     }
     assert!(
         e.line("联系中國銀行", &reg, None)
@@ -243,10 +245,6 @@ fn check_pinyin_feedback(e: &mut Engine) {
                 .any(|v| v.label == "person" && v.text == name && v.decision == "ask"),
             "{name}"
         );
-        assert!(
-            result
-                .iter()
-                .any(|v| v.label == "project" && v.text == "zen")
-        );
+        assert!(result.iter().all(|v| v.text != "homepage"));
     }
 }

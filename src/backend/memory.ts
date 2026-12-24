@@ -1,8 +1,8 @@
 /* In-memory vault with a fake Git, for the browser demo (`npm run dev` without Tauri) and tests.
-   Commits are real snapshots with line diffs; sync pushes instantly and never pulls anything.
+   Commits are real snapshots; sync pushes instantly and brings nothing in unless `clash` says the remote holds something else.
    Binary files (avatars) live outside the fake Git. */
-import type { Backend, Commit, CommitFile, DiffLine, FileChange, GitStatus } from './types';
-import { fnv } from '../core/lines';
+import type { Backend, Commit, CommitFile, FileChange, GitStatus } from './types';
+import { fnv, lineDiff } from '../core/lines';
 
 export interface MemoryOptions {
   /** Remote URL shown by status; null means no remote. */
@@ -11,13 +11,21 @@ export interface MemoryOptions {
   author?: string;
   /** Message of the commit that records the seed. */
   initialMessage?: string;
+  /** Saves made before the seed, oldest first, each with the files it wrote. */
+  past?: Save[];
 }
+
+export interface Save { time: number; message: string; files: Record<string, string> }
 
 export type MemoryBackend = Backend & {
   /** Current working tree. */
   snapshot(): Record<string, string>;
   /** Simulates an edit made outside the app (another editor, a pull) and notifies `onChange` listeners. */
   externalWrite(rel: string, content: string | null): void;
+  /** Simulates a remote that was written to: the next sync finds this in `rel` and cannot put it together with what is here. */
+  clash(rel: string, theirs: string | null, time?: number): void;
+  /** Simulates a remote that answers every request with this problem, or `offline`. null puts it right. */
+  remoteSays(problem: string | null): void;
 };
 
 interface Snap {
@@ -25,71 +33,7 @@ interface Snap {
   files: Map<string, string>;
 }
 
-type Op = ['+' | '-' | ' ', string];
-
 const toLines = (s: string | undefined) => (s ? s.replace(/\n$/, '').split('\n') : []);
-
-/** Line diff by LCS after trimming the common prefix and suffix. */
-export function lineDiff(a: string[], b: string[]): Op[] {
-  let s = 0;
-  while (s < a.length && s < b.length && a[s] === b[s]) s++;
-  let e = 0;
-  while (e < a.length - s && e < b.length - s && a[a.length - 1 - e] === b[b.length - 1 - e]) e++;
-  const A = a.slice(s, a.length - e);
-  const B = b.slice(s, b.length - e);
-  const n = A.length;
-  const m = B.length;
-  const mid: Op[] = [];
-  if (n * m > 4e6) {
-    A.forEach(x => mid.push(['-', x]));
-    B.forEach(x => mid.push(['+', x]));
-  } else {
-    const w = m + 1;
-    const dp = new Uint32Array((n + 1) * w);
-    for (let i = n - 1; i >= 0; i--)
-      for (let j = m - 1; j >= 0; j--) dp[i * w + j] = A[i] === B[j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
-    let i = 0;
-    let j = 0;
-    while (i < n && j < m) {
-      if (A[i] === B[j]) {
-        mid.push([' ', A[i++]]);
-        j++;
-      } else if (dp[(i + 1) * w + j] >= dp[i * w + j + 1]) mid.push(['-', A[i++]]);
-      else mid.push(['+', B[j++]]);
-    }
-    while (i < n) mid.push(['-', A[i++]]);
-    while (j < m) mid.push(['+', B[j++]]);
-  }
-  const same = (x: string): Op => [' ', x];
-  return [...a.slice(0, s).map(same), ...mid, ...a.slice(a.length - e).map(same)];
-}
-
-/** Changed lines with `ctx` lines of context; each hunk is introduced by the nearest heading above it. */
-function hunks(ops: Op[], ctx = 2): DiffLine[] {
-  const keep = ops.map(() => false);
-  ops.forEach((o, i) => {
-    if (o[0] === ' ') return;
-    for (let k = Math.max(0, i - ctx); k <= Math.min(ops.length - 1, i + ctx); k++) keep[k] = true;
-  });
-  const out: DiffLine[] = [];
-  let heading: string | null = null;
-  let open = false;
-  let first = true;
-  ops.forEach((o, i) => {
-    if (!keep[i]) open = false;
-    else {
-      if (!open) {
-        if (heading) out.push(['@', heading]);
-        else if (!first) out.push(['@', '…']);
-        open = true;
-        first = false;
-      }
-      out.push(o);
-    }
-    if (o[0] !== '-' && /^#{1,3}\s/.test(o[1])) heading = o[1];
-  });
-  return out;
-}
 
 function changesBetween(from: Map<string, string>, to: Map<string, string>): FileChange[] {
   const out: FileChange[] = [];
@@ -119,25 +63,35 @@ export function createMemoryBackend(seed: Record<string, string>, opts: MemoryOp
   let pushed = 0;
   let counter = 0;
 
+  let problem: string | null = null;
+  const coming = new Map<string, { theirs: string | null; time: number }>();
+  const torn = new Map<string, { theirs: string | null; time: number }>();
+  const settle = (rel: string) => {
+    if (!torn.delete(rel)) throw new Error(`${rel} is not in conflict`);
+    if (torn.size) return;
+    record('Merge the remote copy', true);
+    pushed = history.length;
+  };
+
   const head = () => history[history.length - 1]?.files ?? new Map<string, string>();
 
-  function record(message: string, force = false): Commit | null {
+  function record(message: string, force = false, now = files, time = Date.now()): Commit | null {
     const prev = head();
-    const changes = changesBetween(prev, files);
+    const changes = changesBetween(prev, now);
     if (!changes.length && !force) return null;
-    const time = Date.now();
     const seedStr = `${++counter}\n${message}\n${time}\n${changes.map(c => c.path).join('\n')}`;
     const hash = [0, 1, 2, 3, 4].map(i => fnv(seedStr, 0x811c9dc5 + i * 7919).toString(16).padStart(8, '0')).join('');
     const stats: CommitFile[] = changes.map(c => {
-      const ops = lineDiff(toLines(prev.get(c.path)), toLines(files.get(c.path)));
+      const ops = lineDiff(toLines(prev.get(c.path)), toLines(now.get(c.path)));
       return { path: c.path, add: ops.filter(o => o[0] === '+').length, del: ops.filter(o => o[0] === '-').length };
     });
     const commit: Commit = { hash, short: hash.slice(0, 7), message, time, author, files: stats };
-    history.push({ commit, files: new Map(files) });
+    history.push({ commit, files: new Map(now) });
     return commit;
   }
 
-  record(opts.initialMessage ?? 'Initial vault', true);
+  for (const p of opts.past ?? []) record(p.message, false, new Map([...head(), ...Object.entries(p.files)]), p.time);
+  record(opts.initialMessage ?? 'Initial vault', !history.length);
   pushed = history.length;
 
   const find = (hash: string) => history.findIndex(s => s.commit.hash === hash || s.commit.short === hash);
@@ -164,43 +118,68 @@ export function createMemoryBackend(seed: Record<string, string>, opts: MemoryOp
       else files.set(rel, content);
       listeners.forEach(cb => cb([rel]));
     },
+    clash: (rel, theirs, time = Date.now()) => void coming.set(rel, { theirs, time }),
+    remoteSays(p) { problem = p; },
     git: {
       async status(): Promise<GitStatus> {
         return {
           repo: true,
           branch: 'main',
           remote,
-          ahead: history.length - pushed,
+          ahead: remote ? history.length - pushed : 0,
           behind: 0,
           changes: changesBetween(head(), files),
-          conflicts: [],
+          conflicts: [...torn.keys()],
         };
       },
-      commit: async message => record(message),
+      async commit(message) {
+        if (torn.size) throw new Error('A sync is waiting for conflicts to be resolved.');
+        return record(message);
+      },
       async sync() {
         if (!remote) return { ok: false, pulled: 0, pushed: 0, error: 'No remote configured' };
+        if (problem) return { ok: false, pulled: 0, pushed: 0, ...(problem === 'offline' && { offline: true }), error: problem };
+        coming.forEach((v, k) => torn.set(k, v));
+        coming.clear();
+        if (torn.size) return { ok: false, pulled: 0, pushed: 0, conflicts: [...torn.keys()] };
         const n = history.length - pushed;
         pushed = history.length;
         return { ok: true, pulled: 0, pushed: n };
       },
       log: async limit => [...history].reverse().slice(0, limit).map(s => s.commit),
-      async diff(hash) {
-        const i = find(hash);
-        if (i < 0) return [];
-        const before = i ? history[i - 1].files : new Map<string, string>();
-        const after = history[i].files;
-        return changesBetween(before, after).flatMap(c => [
-          ['@', c.path] as DiffLine,
-          ...hunks(lineDiff(toLines(before.get(c.path)), toLines(after.get(c.path)))),
-        ]);
+      async version(hash, path) {
+        const i = hash === 'HEAD' ? history.length - 1 : find(hash);
+        if (i < 0) throw new Error(`Unknown commit ${hash}`);
+        return { now: history[i].files.get(path) ?? null, was: history[i - 1]?.files.get(path) ?? null };
       },
-      async resolve() {},
+      async sides(path) {
+        const t = torn.get(path);
+        if (!t) throw new Error(`${path} is not in conflict`);
+        const mine = [...history].reverse().find(s => s.commit.files.some(f => f.path === path));
+        return { mine: files.get(path) ?? null, theirs: t.theirs, mineTime: mine?.commit.time ?? null, theirsTime: t.time, binary: false };
+      },
+      async resolve(path, side) {
+        const t = torn.get(path);
+        if (t && side === 'theirs') {
+          if (t.theirs == null) files.delete(path);
+          else files.set(path, t.theirs);
+        }
+        settle(path);
+      },
+      async resolveWith(path, content) {
+        if (torn.has(path)) files.set(path, content);
+        settle(path);
+      },
       async restore(hash) {
         const i = find(hash);
         if (i < 0) throw new Error(`Unknown commit ${hash}`);
         files.clear();
         for (const [p, s] of history[i].files) files.set(p, s);
         return record(`Restore ${history[i].commit.short}`, true)!;
+      },
+      async probe(url) {
+        if (problem) return { ok: false, offline: problem === 'offline', public: false, error: problem };
+        return { ok: true, offline: false, public: /\bpublic\b/.test(url) };
       },
       async setRemote(url) {
         remote = url;

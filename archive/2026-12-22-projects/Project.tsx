@@ -20,7 +20,7 @@ export function ProjectPage() {
     return (
       <>
         <Head title={L('项目', 'Projects')} sub={L('还没有项目', 'No projects yet')} />
-        <p className="pj-empty">{L('在侧栏「项目」旁点 +，登记一个你常写到的名字。之后日记里写到它的行，都会归到这里。', 'Click + next to Projects in the sidebar and register a name you keep writing. Every line that mentions it will gather here.')}</p>
+        <p className="pj-empty">{L('在侧栏「项目」旁点 +，登记一个你常提的名字。日记里提到它的每一行，都会自己跑过来。', 'Click + next to Projects and register a name you keep writing. Every line that mentions it wanders over here.')}</p>
       </>
     );
   }
@@ -28,7 +28,7 @@ export function ProjectPage() {
   const dayWord = (k: string) => (k === S.today ? L('今天', 'Today') : k === addDays(S.today, -1) ? L('昨天', 'Yesterday') : fmtMonthDay(k, lang));
   const days = [...new Set(lines.map(l => l.date))];
   const sub = noteEdit ? (
-    <input className="pj-sub-ed" autoFocus defaultValue={p.note} placeholder={L('加一句项目备注…', 'Add a short note…')} spellCheck={false}
+    <input className="pj-sub-ed" autoFocus defaultValue={p.note} placeholder={L('一句话说说这个项目…', 'Sum it up in a line…')} spellCheck={false}
       onKeyDown={e => {
         if (e.nativeEvent.isComposing) return;
         if (e.key === 'Escape') { e.preventDefault(); noteCancel.current = true; setNoteEdit(false); return; }
@@ -66,7 +66,7 @@ export function ProjectPage() {
             <TaskRow key={l.task.id} t={l.task} date={l.date}
               meta={<span className="tok date is-link pj-when" tabIndex={0} role="button" onClick={e => { e.stopPropagation(); go('today', { day: l.date }); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go('today', { day: l.date }); } }}>{dayWord(l.date)}</span>} />
           ))}
-          {!open.length && <li className="pj-empty">{L('没有了', 'Nothing left')}</li>}
+          {!open.length && <li className="pj-empty">{L('清空了，漂亮', 'All clear. Nice.')}</li>}
         </ul>
       </section>
       {people.length > 0 && (

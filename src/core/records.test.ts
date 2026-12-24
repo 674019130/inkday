@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { fresh, recognize, type Hint } from './records';
+import { adopt, byLine, fresh, recognize, type Entry, type Hint, type Memory } from './records';
 import { JournalIndex, shelves } from './journalIndex';
 import { emptyDay, newTask } from './day';
 import { addDays } from './dates';
@@ -11,7 +11,7 @@ import hints from '../../evaluation/model.json';
 const vault = (): Vault => ({
   days: {},
   works: [],
-  projects: [{ name: 'Zen', id: 'zen', aliases: [], h: 0 }],
+  quiet: ['Atlas'],
   people: [],
   places: [],
 });
@@ -25,7 +25,8 @@ function score(data: typeof cases, offset: number) {
   const problems: Record<string, number> = {};
   for (const [i, item] of data.entries()) {
     const found = recognize(item.text, v, hints[offset + i] as Hint[]);
-    const missing = item.expected.slice();
+    // The frozen set still labels one word as a project, a category that is gone.
+    const missing = item.expected.filter((k) => k !== 'project');
     if (!missing.length) {
       negative++;
       if (found.length) noise++;
@@ -163,10 +164,11 @@ it('links across dates without overwriting the original source or a manual work'
   expect(idx.collect(v, memory).some((x) => x.kind === 'person')).toBe(false);
   expect(day.notes).toContain('Sophia');
 });
-it('rejects weak candidates, keeps explicit project identity and tolerates emoji', () => {
+it('rejects weak candidates, never calls an old project name a person and tolerates emoji', () => {
   const v = vault();
-  const fake = { span: 'Zen', score: 0.99, label: 'person', source: 'model', decision: 'ask' };
-  expect(recognize('💡 和 Zen 讨论', v, [fake]).map((r) => r.kind)).toEqual(['project']);
+  const fake = { span: 'Atlas', score: 0.99, label: 'person', source: 'model', decision: 'ask' };
+  expect(recognize('💡 和 Atlas 讨论，Atlas 说要改', v, [fake])).toEqual([]);
+  expect(recognize('💡 和 Orion 讨论', v, [{ ...fake, span: 'Orion' }]).map((r) => r.name)).toEqual(['Orion']);
   expect(
     recognize('今晚看报纸', v, [{ ...fake, label: 'film', span: '报纸', score: 0.15 }]).some((r) => r.kind === 'work'),
   ).toBe(false);
@@ -227,4 +229,18 @@ it.each([
 it('does not promote display formats to film titles', () => {
   const h = { span: '3D', label: 'film', candidates: ['film'], score: 0.99, source: 'model', decision: 'auto' };
   expect(recognize('今天看3D电影', vault(), [h]).filter((x) => x.kind === 'work')).toEqual([]);
+});
+it('adopts memory saved with a category that no longer exists', () => {
+  const old = {
+    aliases: [{ kind: 'project', from: 'Zen', to: 'Zen 搜索' }, { kind: 'place', from: '深圳湾', to: '深圳' }],
+    edits: { a: { kind: 'project', name: 'Zen' }, b: { name: 'Sophia' }, c: null },
+    muted: ['project', 'time'],
+  } as unknown as Memory;
+  expect(adopt(old)).toEqual({ aliases: [{ kind: 'place', from: '深圳湾', to: '深圳' }], edits: { a: null, b: { name: 'Sophia' }, c: null }, muted: ['time'] });
+});
+
+it('puts everything found in one line under that line, days kept apart', () => {
+  const e = (date: string, text: string, name: string): Entry => ({ id: date + name, date, text, name, kind: 'person', phase: 'mentioned', detail: '', via: 'rule' });
+  const rows = [e('2026-12-22', '和 Leo、Mia 吃饭', 'Leo'), e('2026-12-22', '和 Leo、Mia 吃饭', 'Mia'), e('2026-12-21', '和 Leo、Mia 吃饭', 'Leo')];
+  expect(byLine(rows).map((l) => [l.date, l.items.map((x) => x.name)])).toEqual([['2026-12-22', ['Leo', 'Mia']], ['2026-12-21', ['Leo']]]);
 });

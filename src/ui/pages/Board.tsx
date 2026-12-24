@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { filterBoard, type BoardTimeFilter } from '../../core/planning';
 import { fmtMonthDay } from '../../core/dates';
 import type { Task } from '../../core/model';
@@ -71,10 +71,10 @@ export function BoardPage() {
   const isFiltered = Boolean(q.trim() || time !== 'default' || onlyFirst || future || topic || who);
 
   const timeOptions: SelectOption<BoardTimeFilter>[] = [
-    { value: 'default', label: L('全部未完 + 今日完成', 'All open · Done today'), icon: 'calendar' },
+    { value: 'default', label: L('未完成，和今天做完的', 'Open, and done today'), icon: 'calendar' },
     { value: 'today', label: L('仅看今天', 'Today only'), icon: 'sun' },
-    { value: '7d', label: L('近 7 天（含已完成）', 'Past 7 days'), icon: 'history' },
-    { value: '30d', label: L('近 30 天（含已完成）', 'Past 30 days'), icon: 'calendar-month' },
+    { value: '7d', label: L('近 7 天', 'Past 7 days'), icon: 'history' },
+    { value: '30d', label: L('近 30 天', 'Past 30 days'), icon: 'calendar-month' },
     { value:'wait',label:L('等待','Waiting'),icon:'time' },
     { value:'pause',label:L('搁置','Paused'),icon:'history' },
     { value: 'older', label: L('7 天前未完成', 'Open > 7 days ago'), icon: 'time' },
@@ -82,22 +82,15 @@ export function BoardPage() {
   ];
 
   const topicOptions: SelectOption<string>[] = [
-    { value: '', label: L('全部主题', 'All topics'), icon: 'folder' },
+    { value: '', label: L('全部标签', 'All tags'), icon: 'bookmark' },
     ...topics.map(t => ({
       value: t.value,
       label: `${t.label} (${t.count})`,
-      icon: (t.kind === 'proj' ? 'folder' : 'bookmark') as IconName,
+      icon: 'bookmark' as IconName,
     })),
   ];
   if (topic && !topicOptions.some(o => o.value === topic)) {
-    const fallbackLabel = topic.startsWith('tag:')
-      ? `#${topic.slice(4)}`
-      : (s.vault.projects.find(p => `proj:${p.id}` === topic)?.name ?? topic.replace(/^proj:/, ''));
-    topicOptions.push({
-      value: topic,
-      label: `${fallbackLabel} (0)`,
-      icon: topic.startsWith('proj:') ? 'folder' : 'bookmark',
-    });
+    topicOptions.push({ value: topic, label: `${topic.replace(/^tag:/, '#')} (0)`, icon: 'bookmark' });
   }
 
   const whoOptions: SelectOption<string>[] = [
@@ -112,17 +105,6 @@ export function BoardPage() {
     const fallbackName = s.vault.people.find(p => p.id === who)?.name ?? who;
     whoOptions.push({ value: who, label: `${fallbackName} (0)`, icon: 'user' });
   }
-
-  const todoCount = items.filter(x => x.t.st === 0).length;
-  const doingCount = items.filter(x => x.t.st === 1).length;
-  const doneCount = items.filter(x => x.t.st === 2).length;
-
-  const sub = isFiltered
-    ? L(
-        `筛选出 ${items.length} 项 · 待办 ${todoCount} / 进行中 ${doingCount} / 完成 ${doneCount}`,
-        `${items.length} matched · ${todoCount} to do / ${doingCount} doing / ${doneCount} done`,
-      )
-    : L('全部未完成，以及今天完成的', 'All open tasks and completed today');
 
   const canToggleFuture = (upcoming > 0 || future) && time !== 'today' && time !== 'older';
 
@@ -160,15 +142,17 @@ export function BoardPage() {
       >
         <h2 className="col-h"><Icon n={ic} solid />{name}<span className="num">{xs.length}</span></h2>
         <ul className="col-body">
-          {shown.map(({ t, k, sec }) => (
-            <TaskRow key={t.id} t={t} date={k} card meta={
-              <p className="card-meta">
-                <span className={sec === 'first' ? 'dot-1' : 'dot-2'} />
-                <button type="button" className="card-date" data-tip={L('打开这天', 'Open this day')} onClick={e => { e.stopPropagation(); go('today', { day: k }); }}>
-                  {k === S.today ? L('今天', 'Today') : fmtMonthDay(k, lang)}
-                </button>
-              </p>
-            } />
+          {shown.map(({ t, k, sec }, i) => (
+            <Fragment key={t.id}>
+              {k !== (shown[i - 1]?.k ?? s.today) && (
+                <li className="col-day">
+                  <button type="button" data-tip={L('打开这天', 'Open this day')} onClick={() => go('today', { day: k })}>
+                    {k === s.today ? L('今天', 'Today') : fmtMonthDay(k, lang)}
+                  </button>
+                </li>
+              )}
+              <TaskRow t={t} date={k} card sec={sec} />
+            </Fragment>
           ))}
           {!shown.length && <li className="col-empty"><Icon n={st === 2 ? 'celebrate' : 'inbox'} className="draw" /></li>}
           {more > 0 && (
@@ -178,7 +162,7 @@ export function BoardPage() {
                 className="col-more-btn"
                 onClick={() => setLimits(prev => ({ ...prev, [st]: prev[st] + STEP_LIMIT }))}
               >
-                {L(`显示更多（还有 ${more} 项）`, `Show more (${more} left)`)}
+                {L(`还有 ${more} 件`, `${more} more`)}
               </button>
             </li>
           )}
@@ -191,7 +175,6 @@ export function BoardPage() {
     <>
       <Head
         title={L('看板', 'Board')}
-        sub={sub}
         right={
           <div className="board-search">
             <Icon n="search" />
@@ -201,7 +184,7 @@ export function BoardPage() {
               type="search"
               aria-label={L('搜索看板事项', 'Search board tasks')}
               value={q}
-              placeholder={L('搜索事项…', 'Filter tasks…')}
+              placeholder={L('搜索', 'Search')}
               onChange={e => {
                 setQ(e.target.value);
                 resetLimits();
@@ -232,9 +215,7 @@ export function BoardPage() {
               >
                 <Icon n="close" />
               </button>
-            ) : (
-              <kbd className="board-kbd" aria-hidden="true">/</kbd>
-            )}
+            ) : null}
           </div>
         }
       />
@@ -242,6 +223,7 @@ export function BoardPage() {
       <div className="board-bar" role="toolbar" aria-label={L('看板筛选', 'Board filters')} data-enter="">
         <SelectField
           ariaLabel={L('时间范围', 'Time range')}
+          idle={L('时间', 'Time')}
           value={time}
           options={timeOptions}
           className={cx('board-sel', time !== 'default' && 'is-filtered')}
@@ -252,7 +234,8 @@ export function BoardPage() {
         />
         {(topics.length > 0 || Boolean(topic)) && (
           <SelectField
-            ariaLabel={L('项目或标签', 'Project or tag')}
+            ariaLabel={L('标签', 'Tag')}
+            idle={L('标签', 'Tag')}
             value={topic}
             options={topicOptions}
             className={cx('board-sel', Boolean(topic) && 'is-filtered')}
@@ -265,6 +248,7 @@ export function BoardPage() {
         {(people.length > 0 || Boolean(who)) && (
           <SelectField
             ariaLabel={L('联系人', 'Person')}
+            idle={L('联系人', 'Person')}
             value={who}
             options={whoOptions}
             className={cx('board-sel', Boolean(who) && 'is-filtered')}
@@ -283,7 +267,6 @@ export function BoardPage() {
             resetLimits();
           }}
         >
-          <span className="dot-1" />
           {L('重点', 'Priority')}
         </button>
         {canToggleFuture && (
@@ -296,23 +279,21 @@ export function BoardPage() {
               resetLimits();
             }}
           >
-            <Icon n="sunrise" />
-            {L(`未来 (${upcoming})`, `Future (${upcoming})`)}
+            {L('未来', 'Future')}
           </button>
         )}
         {isFiltered && (
           <button type="button" className="board-reset" onClick={resetFilters}>
-            <Icon n="close" />
-            {L('重置', 'Reset')}
+            <Icon n="undo" />{L('重置', 'Reset')}
           </button>
         )}
       </div>
 
       {isFiltered && items.length === 0 && (
         <div className="board-empty-match" data-enter="">
-          <span>{L('当前筛选条件下没有匹配事项', 'No tasks match the current filters')}</span>
+          <span>{L('筛得太狠了，一件都没剩', 'Filtered a bit too hard, nothing left')}</span>
           <button type="button" className="btn ghost" onClick={resetFilters}>
-            {L('清除筛选', 'Clear filters')}
+            <Icon n="undo" />{L('清除筛选', 'Clear filters')}
           </button>
         </div>
       )}

@@ -13,7 +13,7 @@ function sample() {
   const plan: Plan = { anchor: date, series: 'a-1', repeat: 'month', every: 1, alarm: '09:00' };
   t.plan = plan;
   d.first.push(t);
-  const vault: Vault = { days: { [date]: d }, people: [], projects: [], works: [], places: [] };
+  const vault: Vault = { days: { [date]: d }, people: [], works: [], places: [] };
   return { t, d, plan, vault };
 }
 describe('calendar and task lifecycle', () => {

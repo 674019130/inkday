@@ -1,5 +1,6 @@
 mod lex;
 mod net;
+pub mod organize;
 mod role;
 mod rules;
 #[cfg(test)]
@@ -21,7 +22,6 @@ pub struct Named {
 #[derive(Default, Deserialize)]
 pub struct Registry {
     people: Vec<Named>,
-    projects: Vec<Named>,
     ignored: Vec<String>,
 }
 #[derive(Serialize)]
@@ -65,6 +65,21 @@ impl Span {
 }
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
 static CHECK: OnceLock<(bool, bool)> = OnceLock::new();
+static ORT_ENV: OnceLock<Option<ort::environment::Environment>> = OnceLock::new();
+pub(super) fn root_dir() -> Option<&'static PathBuf> {
+    ROOT.get()
+}
+pub(super) fn ort_env(dir: &Path) -> Option<ort::environment::Environment> {
+    ORT_ENV
+        .get_or_init(|| {
+            ort::init_from(dir.join("libonnxruntime.dylib"))
+                .ok()?
+                .with_telemetry(false)
+                .build()
+                .ok()
+        })
+        .clone()
+}
 static ENGINE: OnceLock<Mutex<Engine>> = OnceLock::new();
 static STATE: AtomicU8 = AtomicU8::new(0);
 fn verify(dir: &Path) -> (bool, bool) {

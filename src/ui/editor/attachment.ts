@@ -46,7 +46,7 @@ export async function attach(view: EditorView, files: File[]) {
       const ext = /\.[a-z0-9]+$/i.exec(f.name)?.[0].toLowerCase() || '';
       const path = 'attachments/' + crypto.randomUUID() + ext;
       const bytes = new Uint8Array(await f.arrayBuffer());
-      if (S.backend !== backend) throw Error(L('日记已切换', 'Journal changed'));
+      if (S.backend !== backend) throw Error(L('日记本换了一本', 'You switched journals'));
       await backend.writeBinary(path, bytes);
       if (links.length) links.push(schema.text(' '));
       links.push(
@@ -56,7 +56,7 @@ export async function attach(view: EditorView, files: File[]) {
       );
     }
     if (view.isDestroyed || S.backend !== backend)
-      throw Error(L('附件已保存，请在原日记文件夹中查看', 'Attachment saved in the original journal folder'));
+      throw Error(L('附件存好了，在原来那本日记的文件夹里', 'Saved, in the folder of the journal you came from'));
     view.dispatch(
       view.state.tr.replaceWith(view.state.selection.from, view.state.selection.to, links).scrollIntoView(),
     );

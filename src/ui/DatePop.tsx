@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import { addDays, dayNum, mondayOf, monthDayKey } from '../core/dates';
 import { S, L } from '../app/store';
 import { cx, Icon } from './bits';
-import { $, reduced } from './fx';
+import { $, OUT_MS, reduced } from './fx';
+import { placePop, useAway } from './pop';
 
 const MONTHS_EN = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -55,46 +56,14 @@ export function DatePop({
     closeT.current = setTimeout(() => {
       onClose();
       after?.();
-    }, 120);
+    }, OUT_MS);
   };
 
-  useEffect(() => {
-    $('#tip')?.classList.remove('on');
-    popRef.current?.focus({ preventScroll: true });
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (popRef.current?.contains(target) || anchor.current?.contains(target)) return;
-      dismiss();
-    };
-    const onScrollOrResize = () => dismiss();
-    const scroller = $('#scroller');
-    document.addEventListener('pointerdown', onPointerDown, true);
-    scroller?.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize);
-    return () => {
-      clearTimeout(closeT.current);
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      scroller?.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+  useEffect(() => () => clearTimeout(closeT.current), []);
+  useAway(true, popRef, anchor, () => dismiss());
   useLayoutEffect(() => {
-    const el = popRef.current, btn = anchor.current, win = $('#win');
-    if (!el || !btn || !win) return;
-    const w = win.getBoundingClientRect();
-    const r = btn.getBoundingClientRect();
-    const desiredLeft = align === 'start' ? r.left - 4 : r.right - el.offsetWidth + 10;
-    const left = Math.max(w.left + 12, Math.min(desiredLeft, w.right - el.offsetWidth - 12));
-    const below = r.bottom + 8 + el.offsetHeight <= w.bottom - 12;
-    const rawTop = below ? r.bottom - w.top + 8 : r.top - w.top - 8 - el.offsetHeight;
-    const top = Math.max(12, Math.min(rawTop, w.height - el.offsetHeight - 12));
-    el.style.left = `${left - w.left}px`;
-    el.style.top = `${top}px`;
-    el.style.setProperty('--ox', `${Math.min(el.offsetWidth - 16, Math.max(16, r.left + r.width / 2 - left))}px`);
-    el.classList.toggle('flip', !below);
+    const el = popRef.current, btn = anchor.current;
+    if (el && btn) placePop(el, btn, 8, r => (align === 'start' ? r.left - 4 : r.right - el.offsetWidth + 10));
   });
 
   const stepMonth = (delta: number) => {
@@ -143,6 +112,7 @@ export function DatePop({
       className={cx('pop cal', closing && 'out')}
       onClick={e => e.stopPropagation()}
       onKeyDown={e => {
+        if (!e.metaKey && !e.ctrlKey) e.stopPropagation();
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismiss(() => anchor.current?.focus()); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); moveCursor(-1); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); moveCursor(1); }

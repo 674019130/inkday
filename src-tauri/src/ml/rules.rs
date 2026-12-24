@@ -363,25 +363,23 @@ impl Lex {
         self.people(&s, &mut out);
         self.orgs(&s, &mut out, &raw);
         let mut entries = vec![];
-        for (kind, items) in [("person", &reg.people), ("project", &reg.projects)] {
-            for item in items {
-                for n in std::iter::once(&item.name).chain(&item.aliases) {
-                    let n = n.trim();
-                    if !n.is_empty() {
-                        entries.push((n, kind, n.chars().count()))
-                    }
+        for item in &reg.people {
+            for n in std::iter::once(&item.name).chain(&item.aliases) {
+                let n = n.trim();
+                if !n.is_empty() {
+                    entries.push((n, n.chars().count()))
                 }
             }
         }
-        entries.sort_by_key(|e| std::cmp::Reverse(e.2));
-        for (n, k, size) in entries {
+        entries.sort_by_key(|e| std::cmp::Reverse(e.1));
+        for (n, size) in entries {
             for l in 0..=s.chars.len().saturating_sub(size) {
                 let r = l + size;
                 if r <= s.chars.len()
                     && (!n.is_ascii() || s.boundary(l, r))
                     && s.sub(l, r).to_lowercase() == n.to_lowercase()
                 {
-                    s.put(&mut out, regular(l, r, k, "user_override"))
+                    s.put(&mut out, regular(l, r, "person", "user_override"))
                 }
             }
         }

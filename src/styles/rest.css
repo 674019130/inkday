@@ -1,0 +1,27 @@
+/* Left alone (ui/Rest.tsx): the tools dissolve from the top down and the day's sentence comes up under the view. */
+@property --gone { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+/* on each part and not on .main: a mask or a fade there would cut the melting edges off from what they blur */
+[data-room="rest"] > .main { pointer-events: none; }
+[data-room="rest"] .scroller, [data-room="rest"]:not(.no-sb) > .sidebar {
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--gone) - 40%), #000 var(--gone)); mask-image: linear-gradient(to bottom, transparent calc(var(--gone) - 40%), #000 var(--gone));
+  animation: rest-go 1.2s cubic-bezier(0.4, 0, 0.3, 1) both; pointer-events: none;
+}
+@keyframes rest-go { 98% { opacity: 1; } to { --gone: 140%; opacity: 0; } }
+[data-room="rest"] .toolbar { animation: fade-out 400ms var(--ease) both; }
+[data-room="rest"] > .main > .toasts, [data-room="rest"] > .main > .melt > * { opacity: 0; transition: opacity 600ms var(--ease); }
+[data-room="rest"] > .motes { opacity: 0; }
+[data-room="rest"] > :is(.backdrop, .veil) { --sb: -240px; transition-duration: 1.4s; }
+[data-waking] .window :is(.scroller, .toolbar, .sidebar) { animation: fade-in 320ms var(--ease); }
+
+/* covers everything, so what wakes the window touches nothing under it; a sheet still opens above */
+.rest { position: absolute; inset: 0; z-index: 25; cursor: none; animation: rest-in 1.3s 0.6s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+.rest.out { opacity: 0; cursor: auto; transition: opacity 260ms var(--ease); animation: none; }
+@keyframes rest-in { from { opacity: 0; } }
+.rest-in { position: absolute; left: max(clamp(40px, 6vw - 8px, 64px), 50% - 386px); width: min(820px, 100% - 80px); }
+.rest-in > span { display: block; margin-bottom: 12px; font: 500 var(--fs-item)/20px var(--font); letter-spacing: 0.01em; color: color-mix(in oklab, var(--ink) 80%, transparent); }
+.rest .stream, .rest .stream[data-size] { --st: var(--told); margin: 0; line-height: 1.42; letter-spacing: -0.015em; text-wrap: pretty; }
+.window:has(.backdrop) .rest-in { text-shadow: 0 1px 22px color-mix(in oklab, var(--canvas) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  [data-room="rest"] .scroller, [data-room="rest"]:not(.no-sb) > .sidebar { -webkit-mask-image: none; mask-image: none; animation: fade-out 240ms both; }
+  .rest { animation: fade-in 240ms 200ms backwards; }
+}

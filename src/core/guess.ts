@@ -2,7 +2,7 @@
    Guesses are suggestions only: nothing here is written to the vault until the user confirms one. */
 import type { Vault } from './model';
 
-export type EntityLabel = 'person' | 'organization' | 'activity' | 'time' | 'project';
+export type EntityLabel = 'person' | 'organization' | 'activity' | 'time';
 
 /** One span found by `detect_entities`. Offsets are UTF-16 indexes into the line that was sent. */
 export interface Entity {
@@ -17,7 +17,6 @@ export interface Entity {
 
 export interface Registry {
   people: { name: string; aliases: string[] }[];
-  projects: { name: string; aliases: string[] }[];
   ignored: string[];
 }
 
@@ -27,24 +26,25 @@ export interface EngineStatus {
   detail?: string | null;
 }
 
-export const registryOf = (v: Vault): Registry => ({
-  people: v.people.map((p) => ({ name: p.name, aliases: p.aliases })),
-  projects: v.projects.map((p) => ({ name: p.name, aliases: p.aliases })),
-  ignored: v.ignored ?? [],
-});
-
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-/** Person guesses worth offering inline: not ignored, not a registered project, each span once. */
+/** `Vault.quiet` without the names that have since become contacts. */
+export const quietNames = (v: Vault): string[] =>
+  (v.quiet ?? []).filter((n) => !v.people.some((p) => [p.name, ...p.aliases].some((x) => same(x, n))));
+
+export const registryOf = (v: Vault): Registry => ({
+  people: v.people.map((p) => ({ name: p.name, aliases: p.aliases })),
+  ignored: [...(v.ignored ?? []), ...quietNames(v)],
+});
+
+/** Person guesses worth offering inline: not ignored, each span once. */
 export function personGuesses(ents: Entity[], v: Vault): Entity[] {
-  const ignored = v.ignored ?? [];
-  const projects = v.projects.flatMap((p) => [p.name, ...p.aliases]);
+  const { ignored } = registryOf(v);
   return ents.filter(
     (e, i) =>
       e.label === 'person' &&
       e.end > e.start &&
       !ignored.some((n) => same(n, e.text)) &&
-      !projects.some((n) => same(n, e.text)) &&
       ents.findIndex((x) => x.start === e.start && x.end === e.end) === i,
   );
 }

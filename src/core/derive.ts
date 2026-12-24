@@ -1,7 +1,8 @@
 /* Views derived from the vault. Pure functions; nothing here is stored. */
-import type { Day, Person, Project, SecKey, St, Task, Vault, Work, WorkKind } from './model';
+import type { Day, Person, SecKey, St, Task, Vault, Work, WorkKind } from './model';
 import { addDays, mondayOf, toDate, keyOf } from './dates';
 import { hue, WORK_KINDS } from './files';
+import { quietNames } from './guess';
 import { type Lexicon, type Tok, plainText, tokenize } from './inline';
 
 export const allTasks = (day: Day | undefined): Task[] => (day ? [...day.first, ...day.second] : []);
@@ -48,7 +49,7 @@ export function dayDigest(day: Day | undefined, lex: Lexicon): DayDigest {
   return { headline: headline || null, done, total: ts.length, progress: dayProgress(day), hasNotes };
 }
 
-export const lexicon = (v: Vault): Lexicon => ({ people: v.people, projects: v.projects, works: v.works, places: v.places });
+export const lexicon = (v: Vault): Lexicon => ({ people: v.people, works: v.works, places: v.places, quiet: quietNames(v) });
 
 const sortedKeys = (v: Vault) => Object.keys(v.days).sort();
 
@@ -243,30 +244,6 @@ function linesWhere(v: Vault, test: (toks: Tok[]) => boolean): Array<MentionLine
     byDay.get(l.date)!.push({ date: l.date, text: l.text, toks: l.toks, ...(l.parent ? { parent: l.parent } : {}), ...(l.task ? { task: l.task } : {}) });
   }
   return [...byDay.keys()].sort().reverse().flatMap(k => byDay.get(k)!);
-}
-
-export interface ProjData {
-  project: Project;
-  lines: MentionLine[];
-  open: MentionLine[];
-  people: Array<{ id: string; count: number }>;
-  last: string | null;
-}
-
-export function projData(v: Vault, id: string): ProjData | null {
-  const project = v.projects.find(p => p.id === id);
-  if (!project) return null;
-  const ls = linesWhere(v, toks => toks.some(k => k.t === 'proj' && k.id === id));
-  const tally = new Map<string, number>();
-  for (const l of ls) for (const pid of new Set(l.toks.flatMap(k => (k.t === 'who' && k.id ? [k.id] : [])))) tally.set(pid, (tally.get(pid) ?? 0) + 1);
-  const lines = ls.map(({ toks: _toks, ...l }) => l);
-  return {
-    project,
-    lines,
-    open: lines.filter(l => l.task && !l.parent?.forwarded && !l.task.forwarded && l.task.st !== 2),
-    people: [...tally].sort((a, b) => b[1] - a[1]).map(([pid, count]) => ({ id: pid, count })),
-    last: lines[0]?.date ?? null,
-  };
 }
 
 export const mentionsOf = (v: Vault, personId: string): MentionLine[] =>

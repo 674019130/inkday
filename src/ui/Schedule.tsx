@@ -1,29 +1,15 @@
 import { useState } from 'react';
 import { S, L } from '../app/store';
+import { tokenize } from '../core/inline';
+import { lex } from '../app/actions';
 import { fmtMonthDay, fmtWeekday } from '../core/dates';
 import { changePlan, native } from '../app/rhythm';
 import type { Task } from '../core/model';
 import type { Plan } from '../core/rhythm';
-import { Icon } from './bits';
 import { SelectField } from './SelectPop';
 import { Quiet } from './Tok';
 
-export function scheduleButton(t: Task) {
-  const text = L('任务安排', 'Schedule');
-  return (
-    <button
-      type="button"
-      data-tip={text}
-      aria-label={text}
-      onClick={(e) => {
-        e.stopPropagation();
-        window.dispatchEvent(new CustomEvent('ink-plan', { detail: t.id }));
-      }}
-    >
-      <Icon n="time" />
-    </button>
-  );
-}
+export const openSchedule = (id: string) => window.dispatchEvent(new CustomEvent('ink-plan', { detail: id }));
 const periods = () => ({
   day: L('天', 'days'),
   week: L('周', 'weeks'),
@@ -44,7 +30,8 @@ export function scheduleLabel(t: Task) {
             year: L('每年', 'Yearly'),
           }[p.repeat]
         : L('每', 'Every ') + p.every + ' ' + periods()[p.repeat]),
-    t.st !== 2 && p.alarm,
+    // The time is often already in the line ("看牙医 15:00"); saying it twice reads as noise.
+    t.st !== 2 && p.alarm && !t.text.includes(p.alarm) && p.alarm,
     p.delays?.length ? L('延期 ' + p.delays.length + ' 次', 'Deferred ' + p.delays.length + '×') : '',
   ]
     .filter(Boolean)
@@ -59,6 +46,9 @@ function clock(v: string) {
 export function Schedule({ task, date, close }: { task: Task; date: string; close: () => void }) {
   const [p, set] = useState<Plan>({ ...task.plan });
   const [time, setTime] = useState(task.plan?.alarm ?? '');
+  // offered, never filled in: a time in the words is not yet a wish to be rung
+  const spoken = tokenize(task.text, lex()).find((x) => x.t === 'time');
+  const said = spoken ? clock(spoken.v) : undefined;
   return (
     <form
       className="schedule"
@@ -138,6 +128,18 @@ export function Schedule({ task, date, close }: { task: Task; date: string; clos
             }}
             onBlur={() => p.alarm && setTime(p.alarm)}
           />
+          {!time && said && (
+            <button
+              type="button"
+              className="chip-btn"
+              onClick={() => {
+                setTime(said);
+                set({ ...p, alarm: said });
+              }}
+            >
+              {L('用 ' + said, 'Use ' + said)}
+            </button>
+          )}
           {time && (
             <button
               type="button"
@@ -154,11 +156,11 @@ export function Schedule({ task, date, close }: { task: Task; date: string; clos
       </div>
       {(p.hold || (!native() && p.alarm) || !!p.delays?.length) && (
         <div className="plan-notes">
-          {p.hold && <small>{L('暂停提醒与重复，在看板中按状态找回', 'Alerts and repeats paused. Filter by status on the board.')}</small>}
-          {!native() && p.alarm && <small>{L('系统通知仅在桌面版可用', 'Notifications require the desktop app')}</small>}
+          {p.hold && <small>{L('先让它歇会儿，想起来就去看板里叫醒它', 'Taking a nap. Wake it up from the board.')}</small>}
+          {!native() && p.alarm && <small>{L('提醒要在桌面版里才响得起来', 'Reminders only ring in the desktop app')}</small>}
           {!!p.delays?.length && (
             <small>
-              {L('延期记录', 'Deferred from')} {p.delays.join(' → ')}
+              {L('被推迟过', 'Pushed back from')} {p.delays.join(' → ')}
             </small>
           )}
         </div>

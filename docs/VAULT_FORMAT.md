@@ -10,9 +10,14 @@ everything the app shows is derived from these files and can be rebuilt at any t
   people/avatars/leo.jpg     optional avatar, 256×256
   lists/works.md             books / films / music / games you track
   lists/places.md            places you want to go
-  .inkday/projects.md        registered projects (names the journal keeps repeating)
+  lists/ongoing.md           things that take longer than a day (惦记 / On my mind)
   .inkday/ignored.md         names that are not people: no suggestions, no automatic contact
 ```
+
+Versions up to 2.2.2 also kept `.inkday/projects.md`, a list of registered project names. Projects are gone:
+the file is never written or deleted, and those names are plain text in the journal. If the file is there,
+its names (and aliases) are read for one purpose only, to keep the recognizer from suggesting them as people.
+Deleting it by hand is safe. To group lines, write a `#tag`.
 
 ## Day file
 
@@ -52,7 +57,6 @@ everything the app shows is derived from these files and can be rebuilt at any t
 | `@Leo` | a person (matched by name or alias in `people/`) |
 | `#工作` | a tag; every tag in use is a list |
 | `《海街日记》` | a work; its kind comes from `lists/works.md`, default book |
-| `Zen` | a project, only if registered in `.inkday/projects.md` (word boundary, case-insensitive for Latin) |
 | a place name | a place, only if listed in `lists/places.md` |
 | `14:00` | a time |
 | `周三` `明天` `12/16` | a date |
@@ -110,6 +114,30 @@ English headings `Books` / `Films` / `Music` / `Games` are accepted too.
 - [x] 西溪湿地
 ```
 
+In `works.md`, `places.md` and `ongoing.md`, headings and lines the app does not use are
+kept in place when the app saves the list.
+
+## On my mind: `lists/ongoing.md`
+
+Things that take longer than a day: a habit, a book, a person to call more often.
+
+```markdown
+- [/] 跑步 · 年底前跑一次半马 <!--inkday:since=2026-08-20-->
+- [ ] 多陪陪妈妈 · aliases: @妈妈 <!--inkday:since=2026-10-18-->
+- [x] Inkday 热力图 <!--inkday:since=2026-09-01;done=2026-11-20-->
+```
+
+- Line: `- [ ] name · note · aliases: a, b`, with the same states as tasks.
+- The trailing comment holds `since` (the day it was added) and `done` (the day it was
+  finished). Both are optional. Unknown keys and values the app cannot read are kept as written.
+- The journal is never rewritten. A day counts toward an item when a task, sub-task or
+  notes line on that day contains its name or one of its aliases. Latin names must match
+  whole words (`run` does not match `running`); Chinese names match anywhere. Fenced code
+  is ignored.
+- Renaming an item in the app keeps the old name as an alias, so earlier days still count.
+- An open item is marked as quiet (a dot in the sidebar) when 14 days have passed since the
+  last day that touched it, or since it was added if no day has.
+
 ## Recognizer suggestions (nothing is guessed into the files)
 
 On the desktop app, a local recognizer underlines person names it finds in plain
@@ -139,3 +167,18 @@ ends with a reserved Markdown comment, for example
 even if the new task later moves. The source remains in the journal as a
 read-only snapshot. Only the new task is actionable. Undo restores both days.
 Older plain-text ↩ marks are preserved without guessing which entries match.
+
+### Sorting one sentence
+
+"一句话整理" / "Sort it" turns one typed or dictated dump into ordinary lines. Nothing
+is written until the preview is accepted (<kbd>Enter</kbd>), and one undo removes it all.
+
+- Tasks are plain `- [ ] …` lines in `最重要的事` / `次重要的事` of the day they belong to
+  (today, or the date that was said). A time is written inline (`看牙医 15:00`,
+  `游泳 15:00–16:00`); registered people get `@`.
+- At most 3 open tasks per day go to the first section; the rest go to the second.
+- A reminder, repeat or hold uses the same reserved comment as the schedule sheet:
+  `<!--inkday:plan=hold|repeat|every|alarm|anchor|series|delays-->`, for example
+  `- [ ] 游泳 15:00–16:00 <!--inkday:plan=|week|1|15:00|2026-12-23|s1|-->`.
+- Notes are appended to `随记` as new paragraphs, separated by a blank line.
+- Icons are display-only. They come from `src/core/iconsCatalog.json` and are never stored.

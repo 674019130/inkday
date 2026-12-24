@@ -9,6 +9,7 @@ import { Plugin, TextSelection, type Command } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView, type NodeView } from 'prosemirror-view';
 import type { MarkType, Node as PMNode, ResolvedPos } from 'prosemirror-model';
 import { L } from '../../app/store';
+import { pop } from '../cheer';
 import { schema } from './markdown';
 import { tokens } from './tokens';
 
@@ -152,7 +153,7 @@ export const plugins = (today: string): Plugin[] => [
   placeholder,
 ];
 
-const BOX = '<svg viewBox="0 0 20 20"><circle class="burst" cx="10" cy="10" r="9.25"/><circle class="ring" cx="10" cy="10" r="9.25"/><circle class="arc" cx="10" cy="10" r="3.3" pathLength="1"/><path class="tick" d="M6.2 10.3l2.6 2.6 5.2-5.6" pathLength="1"/></svg>';
+const BOX = '<svg viewBox="0 0 20 20"><circle class="ring" cx="10" cy="10" r="9.25"/><circle class="arc" cx="10" cy="10" r="3.3" pathLength="1"/><path class="tick" d="M6.2 10.3l2.6 2.6 5.2-5.6" pathLength="1"/></svg>';
 
 /** A checked item draws the same checkbox as the rest of the app, and cycles the same way. */
 export function itemView(node: PMNode, view: EditorView, getPos: () => number | undefined): NodeView {
@@ -181,8 +182,8 @@ export function itemView(node: PMNode, view: EditorView, getPos: () => number | 
     const cur = pos == null ? null : view.state.doc.nodeAt(pos);
     if (pos == null || !cur) return;
     const next = e.altKey ? 1 : cur.attrs.checked === 2 ? 0 : 2;
-    box.classList.toggle('bursting', next === 2);
     view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...cur.attrs, checked: next }));
+    if (next === 2) pop(box);
   });
   const body = document.createElement('div');
   body.className = 'n-body';
@@ -197,5 +198,7 @@ export function itemView(node: PMNode, view: EditorView, getPos: () => number | 
       paint();
       return true;
     },
+    // the box answers a click on its own; read as an edit, that would draw the whole line anew and cut it short
+    ignoreMutation: m => m.type !== 'selection' && box.contains(m.target),
   };
 }

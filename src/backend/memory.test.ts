@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryBackend, lineDiff } from './memory';
+import { createMemoryBackend } from './memory';
+import { lineDiff } from '../core/lines';
 
 const seed = { 'journal/2026-12-14.md': '# 2026-12-14\n\n## 最重要的事\n- [ ] a\n- [ ] b\n', 'people/leo.md': '---\nname: Leo\n---\n' };
 
@@ -13,7 +14,7 @@ describe('memory backend', () => {
     expect(b.snapshot()['lists/places.md']).toBe('- [ ] x\n');
   });
 
-  it('commits, syncs, shows history and diffs', async () => {
+  it('commits, syncs and shows a page at any commit', async () => {
     const b = createMemoryBackend(seed);
     let s = await b.git.status();
     expect(s).toMatchObject({ repo: true, branch: 'main', ahead: 0, behind: 0, changes: [] });
@@ -38,13 +39,11 @@ describe('memory backend', () => {
 
     const log = await b.git.log(10);
     expect(log.map(x => x.message)).toEqual(['Done: a', 'Initial vault']);
-    const diff = await b.git.diff(c.short);
-    expect(diff).toContainEqual(['@', 'journal/2026-12-14.md']);
-    // The hunk's context already shows `## 最重要的事`, so it is introduced by the heading above that.
-    expect(diff).toContainEqual(['@', '# 2026-12-14']);
-    expect(diff).toContainEqual(['-', '- [ ] a']);
-    expect(diff).toContainEqual(['+', '- [x] a']);
-    expect(await b.git.diff('unknown')).toEqual([]);
+    const v = await b.git.version(c.short, 'journal/2026-12-14.md');
+    expect(v.was).toBe(seed['journal/2026-12-14.md']);
+    expect(v.now).toContain('- [x] a');
+    expect((await b.git.version('HEAD', 'journal/2026-12-15.md')).was).toBeNull();
+    await expect(b.git.version('unknown', 'x')).rejects.toThrow();
   });
 
   it('restores an old commit as a new commit', async () => {
@@ -73,6 +72,23 @@ describe('memory backend', () => {
     expect((await b.git.sync()).ok).toBe(false);
     await b.git.setRemote('https://example.com/j.git');
     expect((await b.git.sync()).ok).toBe(true);
+  });
+
+  it('plays the other device and a remote in trouble', async () => {
+    const b = createMemoryBackend(seed), day = 'journal/2026-12-14.md';
+    b.clash(day, 'theirs\n', 5);
+    expect((await b.git.sync()).conflicts).toEqual([day]);
+    expect((await b.git.status()).conflicts).toEqual([day]);
+    expect(await b.git.sides(day)).toMatchObject({ mine: seed[day], theirs: 'theirs\n', theirsTime: 5 });
+    await expect(b.git.commit('x')).rejects.toThrow();
+    await b.git.resolveWith(day, 'both\n');
+    expect(b.snapshot()[day]).toBe('both\n');
+    expect((await b.git.status()).conflicts).toEqual([]);
+    expect((await b.git.sync()).ok).toBe(true);
+    b.remoteSays('offline');
+    expect(await b.git.sync()).toMatchObject({ ok: false, offline: true });
+    b.remoteSays('Authentication failed');
+    expect(await b.git.probe('x')).toMatchObject({ ok: false, offline: false, error: 'Authentication failed' });
   });
 
   it('serves bundled avatars and written binaries', async () => {

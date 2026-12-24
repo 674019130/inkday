@@ -3,6 +3,7 @@ import type { Lang } from './model';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WD_ZH = '日一二三四五六';
 const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -35,6 +36,15 @@ export function fmtMonthDay(k: string, lang: Lang): string {
 }
 
 export const fmtWeekday = (k: string, lang: Lang) => (lang === 'zh' ? '周' + WD_ZH[weekday(k)] : WD_EN[weekday(k)]);
+
+/** A moment by the clock, with its day in front once that is not today. */
+export function fmtWhen(ms: number, today: string, lang: Lang): string {
+  const d = new Date(ms), k = keyOf(d), at = `${d.getHours()}:${pad(d.getMinutes())}`;
+  if (k === today) return at;
+  if (k === addDays(today, -1)) return lang === 'zh' ? `昨天 ${at}` : `yesterday ${at}`;
+  if (k.slice(0, 4) === today.slice(0, 4)) return lang === 'zh' ? `${fmtMonthDay(k, lang)} ${at}` : `${fmtMonthDay(k, lang)}, ${at}`;
+  return lang === 'zh' ? `${k.slice(0, 4)}年${fmtMonthDay(k, lang)}` : `${fmtMonthDay(k, lang)}, ${k.slice(0, 4)}`;
+}
 
 export const isKey = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && keyOf(toDate(s)) === s;
 

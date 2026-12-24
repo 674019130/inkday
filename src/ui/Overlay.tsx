@@ -7,21 +7,32 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { allTasks } from '../core/derive';
 import { fmtShort, fmtWeekday } from '../core/dates';
 import { S, L, emit, saveSettings, useApp, type Pal } from '../app/store';
-import { addTask, go, jumpList, openPerson, plainOf, setFocus, toggleHeat } from '../app/actions';
+import { addTask, go, jumpList, openDays, openExport, openPerson, plainOf, setFocus, toggleHeat, toggleList } from '../app/actions';
+import { native } from '../app/rhythm';
 import { syncNow } from '../app/sync';
-import { toggleTheme } from './App';
-import { $, $$, afterPaint, reduced, restart } from './fx';
+import { choosePal, toggleTheme } from '../app/look';
+import { openQuickCapture } from './DeskTools';
+import { startRest } from './Rest';
+import { $, $$, afterPaint, OUT_MS, reduced, restart } from './fx';
+import { useTrap } from './pop';
+import { Seg } from './Seg';
 import { Kbd, cx, vars, Icon } from './bits';
+import { Doll } from './Brand';
+import { Share } from './Share';
+import { Export } from './Export';
 import { KINDS } from './Tok';
 import type { IconName } from './icons';
 
 interface Item { type: 1 | 2 | 3 | 4; name: string; meta?: string; icon: IconName; h: number; kbd?: string; cite?: boolean; st?: number; list?: string; run: () => void }
 
+/** Opens the next surface once the palette has left. */
+const AFTER_CLOSE = OUT_MS + 20;
+
 export function closeOverlay() {
   if (!S.ui.overlay) return;
   if (reduced()) { S.ui.overlay = null; emit(); return; }
   $$('#overlay .scrim, #overlay .sheet').forEach(e => e.classList.add('out'));
-  setTimeout(() => { S.ui.overlay = null; emit(); }, 140);
+  setTimeout(() => { S.ui.overlay = null; emit(); }, OUT_MS);
 }
 
 function items(v: Vault, lang: Lang, today: string, rows: Entry[]): Item[] {
@@ -35,26 +46,34 @@ function items(v: Vault, lang: Lang, today: string, rows: Entry[]): Item[] {
   const library = shelves(v, rows);
   const things: Item[] = [
     ...v.people.map(p => ({ type: 2 as const, name: p.name, meta: p.org || p.aliases.join(' · '), icon: 'user' as const, h: 220, list: tr('联系人', 'People'), run: () => openPerson(p.id) })),
-    ...v.projects.map(p => ({ type: 2 as const, name: p.name, meta: p.note, icon: 'folder' as const, h: p.h, list: tr('项目', 'Project'), run: () => go('project', { proj: p.id }) })),
+    ...(v.keeps ?? []).filter(k => k.name && k.st !== 2).map(k => ({ type: 2 as const, name: k.name, meta: k.note, icon: 'thread' as const, h: 30, list: tr('惦记', 'On my mind'), run: () => go('keeps') })),
     ...library.works.map(w => ({ type: 2 as const, name: w.title, cite: true, meta: w.by, icon: KINDS[w.kind].icon, h: KINDS[w.kind].h, list: tr('作品', 'Works'), run: () => { if (library.observed.has(w.title)) return openRecords(library.observed.get(w.title)); S.ui.workKind = w.kind; jumpList('l-works'); } })),
   ];
-  const pal = (p: Pal, n: string) => ({ name: tr(`天气 · ${n}`, `Weather · ${p === 'base' ? 'Plain' : p === 'summer' ? 'Midsummer' : 'After rain'}`), icon: 'sun' as const, kbd: '', run: () => saveSettings({ pal: p }) });
+  const pal = (p: Pal, n: string, en: string) => ({ name: tr(`天气 · ${n}`, `Weather · ${en}`), icon: 'sun' as const, kbd: '', run: () => choosePal(p) });
   const cmds: Item[] = ([
-    { name: tr('立即同步', 'Sync now'), icon: 'refresh', kbd: '⌘ S', run: () => void syncNow(true) },
+    { name: tr('现在就存', 'Save now'), icon: 'refresh', kbd: '⌘ S', run: () => void syncNow(true) },
     { name: tr('新建任务', 'New task'), icon: 'add', kbd: 'N', run: () => { go('today', { day: S.today }); S.ui.adding = { sec: 'first', date: S.today }; emit(); } },
+    { name: tr('快速记录', 'Quick capture'), icon: 'quill', kbd: native() ? '⌥ ⌘ I' : '', run: () => setTimeout(openQuickCapture, reduced() ? 0 : AFTER_CLOSE) },
+    { name: tr('分享这一天', 'Share this day'), icon: 'share', kbd: '⌘ ⇧ C', run: () => setTimeout(() => { S.ui.overlay = 'share'; emit(); }, reduced() ? 0 : AFTER_CLOSE) },
+    { name: tr('导出…', 'Export…'), icon: 'download', kbd: '⌘ ⇧ E', run: () => setTimeout(() => openExport(), reduced() ? 0 : AFTER_CLOSE) },
     { name: tr('今天', 'Today'), icon: 'sunrise', kbd: '⌘ 1', run: () => go('today', { day: S.today, force: true }) },
     { name: tr('看板', 'Board'), icon: 'board', kbd: '⌘ 2', run: () => go('board') },
     { name: tr('联系人', 'People'), icon: 'contacts', kbd: '⌘ 3', run: () => go('people') },
     { name: tr('记录', 'Records'), icon: 'bookmark', kbd: '⌘ 4', run: () => openRecords() },
     { name: tr('清单', 'Lists'), icon: 'grid', kbd: '⌘ 5', run: () => go('lists') },
-    { name: tr('同步与历史', 'Sync & history'), icon: 'git-branch', kbd: '⌘ 6', run: () => go('git') },
+    { name: tr('惦记', 'On my mind'), icon: 'thread', kbd: '', run: () => go('keeps') },
+    { name: tr('同步，翻回以前', 'Sync, go back in time'), icon: 'git-branch', kbd: '⌘ 6', run: () => go('git') },
     { name: tr('选择日期…', 'Jump to date…'), icon: 'calendar', kbd: 'G', run: () => { go('today'); afterPaint(() => { S.ui.dayPicker = true; emit(); }); } },
-    { name: tr('半年格子', 'Half-year grid'), icon: 'calendar-month', kbd: 'Y', run: () => toggleHeat(true) },
+    { name: tr('全部日记', 'All days'), icon: 'calendar-month', kbd: '', run: () => openDays() },
+    { name: tr('半年格子', 'Half-year grid'), icon: 'grid', kbd: 'Y', run: () => toggleHeat(true) },
+    { name: S.ui.list ? tr('换成一句话', 'As a sentence') : tr('换成清单', 'As a list'), icon: S.ui.list ? 'sentence' : 'list', kbd: 'L', run: () => toggleList() },
+    { name: tr('停下来', 'Pause'), icon: 'moon', kbd: '', run: () => setTimeout(startRest, reduced() ? 0 : AFTER_CLOSE) },
     { name: tr('设置', 'Settings'), icon: 'settings', kbd: '⌘ ,', run: () => go('settings') },
     { name: tr('切换深色模式', 'Toggle dark mode'), icon: 'moon', kbd: '⌘ ⇧ L', run: toggleTheme },
     { name: tr('Switch to English', '切换到中文'), icon: 'translate', kbd: '', run: () => saveSettings({ lang: S.settings.lang === 'en' ? 'zh' : 'en' }) },
-    pal('base', '默认'), pal('summer', '盛夏'), pal('rain', '雨后'),
-    { name: tr('快捷键', 'Keyboard shortcuts'), icon: 'keyboard', kbd: '?', run: () => setTimeout(() => { S.ui.overlay = 'cheat'; emit(); }, 160) },
+    pal('base', '默认', 'Plain'), pal('summer', '盛夏', 'Midsummer'), pal('rain', '雨后', 'After rain'), pal('storm', '风暴', 'Storm'),
+    { name: tr('关于 Inkday', 'About Inkday'), icon: 'sun', kbd: '', run: () => go('about') },
+    { name: tr('快捷键', 'Keyboard shortcuts'), icon: 'keyboard', kbd: '?', run: () => setTimeout(() => { S.ui.overlay = 'cheat'; emit(); }, AFTER_CLOSE) },
   ] satisfies Omit<Item, 'type' | 'h'>[]).map(c => ({ ...c, type: 3 as const, h: 220 }));
   return [...tasks, ...things, ...cmds];
 }
@@ -128,7 +147,7 @@ function Palette() {
     <div className="sheet pal" role="dialog" aria-modal="true" aria-label={L('搜索与命令', 'Search & commands')}>
       <div className="p-in" onClick={e => { if (!(e.target as HTMLElement).closest('button')) inputRef.current?.focus(); }}>
         <Icon n="search" />
-        <input ref={inputRef} autoFocus value={q} aria-label={L('搜索随记、任务、人物', 'Search notes, tasks, people')} placeholder={L('搜索随记、任务、人物…', 'Search notes, tasks, people…')} autoComplete="off" spellCheck={false}
+        <input ref={inputRef} autoFocus value={q} aria-label={L('搜索随记、任务、人物', 'Search notes, tasks, people')} placeholder={L('找点什么？随记、任务、人都行…', 'Looking for something? Notes, tasks, people…')} autoComplete="off" spellCheck={false}
           onChange={e => { setQ(e.target.value); setSel(0); }}
           onKeyDown={e => {
             if (e.nativeEvent.isComposing) return;
@@ -140,20 +159,14 @@ function Palette() {
             else if (e.key === 'Enter') { e.preventDefault(); if (n) run(xs[cur]); else if (q.trim()) addHere(); }
             else if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); closeOverlay(); }
           }} />
-        <div className="seg" role="group" aria-label={L('筛选类型', 'Filter category')}>
-          {SEGS.map(([ic, name], i) => (
-            <button key={i} type="button" className={cx(i === seg && 'is-on')} data-tip={name()} data-kbd={i === 0 ? 'Tab' : undefined} aria-label={name()} aria-pressed={i === seg} onMouseDown={e => e.preventDefault()} onClick={() => { setSeg(i); setSel(0); }}>
-              <Icon n={ic} solid={i === seg} />
-            </button>
-          ))}
-          <i className="thumb" style={{ translate: `${seg * 36}px 0` }} />
-        </div>
+        <Seg icons keepFocus label={L('筛选类型', 'Filter category')} value={seg} onPick={i => { setSeg(i); setSel(0); }}
+          items={SEGS.map(([ic, name], i) => ({ label: name(), node: <Icon n={ic} solid={i === seg} />, tip: name(), kbd: i === 0 ? 'Tab' : undefined }))} />
       </div>
       <div className="p-res" ref={res} role="listbox" aria-label={L('搜索结果', 'Search results')}>
         {!xs.length ? (
           <div className="p-none">
-            <Icon n="search" /><span>{L(`没有找到「${q}」`, `Nothing for “${q}”`)}</span>
-            {q.trim() && <button type="button" className="btn ghost" onClick={addHere}><Icon n="add" />{L('作为任务添加到今天', 'Add as a task for today')}</button>}
+            <Doll mood={0} /><span>{L(`翻遍了，没有「${q}」`, `Searched high and low, no “${q}”`)}</span>
+            {q.trim() && <button type="button" className="btn ghost" onClick={addHere}><Icon n="add" />{L('那就记成今天的待办', 'Make it a task for today instead')}</button>}
           </div>
         ) : ([4, 1, 2, 3] as const).map(type => {
           const g = xs.filter(x => x.type === type);
@@ -192,6 +205,7 @@ function Palette() {
 
 function Cheat() {
   const ref = useRef<HTMLDivElement>(null);
+  useTrap(ref);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); closeOverlay(); } };
@@ -203,10 +217,10 @@ function Cheat() {
   );
   return (
     <div ref={ref} tabIndex={-1} className="sheet cheat" role="dialog" aria-modal="true" aria-label={L('快捷键', 'Keyboard shortcuts')}><div className="cols">
-      {g(L('全局', 'Everywhere'), [[L('搜索与命令', 'Search & commands'), '⌘ K'], [L('快捷键', 'Shortcuts'), '?'], [L('收起侧栏', 'Toggle sidebar'), '⌘ \\'], [L('深色模式', 'Dark mode'), '⌘ ⇧ L'], [L('撤销', 'Undo'), '⌘ Z'], [L('设置', 'Settings'), '⌘ ,']])}
-      {g(L('导航', 'Go to'), [[L('今天 / 看板 / 联系人', 'Today / Board / People'), '⌘ 1 2 3'], [L('记录 / 清单 / 同步', 'Records / Lists / Sync'), '⌘ 4 5 6'], [L('前一天 / 后一天', 'Previous / next day'), '⌘ [ ]'], [L('回到今天 / 选择日期', 'Today / Jump to date'), 'T G'], [L('半年格子', 'Half-year grid'), 'Y']])}
+      {g(L('全局', 'Everywhere'), [[L('搜索与命令', 'Search & commands'), '⌘ K'], [L('快捷键', 'Shortcuts'), '?'], [L('固定 / 收起侧栏', 'Pin / hide sidebar'), '⌘ \\'], [L('深色模式', 'Dark mode'), '⌘ ⇧ L'], [L('分享这一天', 'Share this day'), '⌘ ⇧ C'], [L('导出', 'Export'), '⌘ ⇧ E'], [L('撤销', 'Undo'), '⌘ Z'], [L('设置', 'Settings'), '⌘ ,']])}
+      {g(L('导航', 'Go to'), [[L('今天 / 看板 / 联系人', 'Today / Board / People'), '⌘ 1 2 3'], [L('记录 / 清单 / 同步', 'Records / Lists / Sync'), '⌘ 4 5 6'], [L('前后一天，月历里翻月', 'Previous / next day or month'), '⌘ [ ]'], [L('回到今天 / 选择日期', 'Today / Jump to date'), 'T G'], [L('半年格子', 'Half-year grid'), 'Y'], [L('一句话 / 清单', 'Sentence / list'), 'L']])}
       {g(L('任务', 'Tasks'), [[L('上一条 / 下一条', 'Previous / next'), 'K J'], [L('上下调整顺序', 'Move up / down'), '⌥ ↑ ↓'], [L('完成 / 重开', 'Done / reopen'), 'X'], [L('依次切换三种状态', 'Cycle three states'), 'Space'], [L('标为进行中', 'Mark in progress'), '⌥ Click'], [L('新建', 'New'), 'N'], [L('随记', 'Notes'), 'M'], [L('选中文字另建任务', 'Task from selection'), '⌘ ⇧ ↵'], [L('编辑', 'Edit'), '↵'], [L('子任务', 'Sub-task'), 'Tab'], [L('移到明天', 'Move to tomorrow'), '⌘ →'], [L('删除', 'Delete'), '⌫']])}
-      {g(L('同步', 'Sync'), [[L('立即同步', 'Sync now'), '⌘ S'], [L('同步与历史', 'Sync & history'), '⌘ 6']])}
+      {g(L('同步', 'Sync'), [[L('现在就存', 'Save now'), '⌘ S'], [L('同步，翻回以前', 'Sync, go back in time'), '⌘ 6']])}
     </div></div>
   );
 }
@@ -215,9 +229,11 @@ export function Overlay() {
   const { ui } = useApp();
   return (
     <div id="overlay">
-      {ui.overlay && <div className="scrim" onClick={closeOverlay} />}
+      {ui.overlay && ui.overlay !== 'export' && <div className="scrim" onClick={closeOverlay} />}
       {ui.overlay === 'palette' && <Palette />}
       {ui.overlay === 'cheat' && <Cheat />}
+      {ui.overlay === 'share' && <Share close={closeOverlay} />}
+      {ui.overlay === 'export' && <Export />}
     </div>
   );
 }

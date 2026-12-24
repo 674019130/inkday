@@ -5,6 +5,8 @@ export const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = do
 export const $$ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<E>(s as string)] as E[];
 export const afterPaint = (fn: () => void) => (typeof requestAnimationFrame === 'undefined' ? 0 : requestAnimationFrame(() => requestAnimationFrame(fn)));
 export const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+/** How long a closing surface stays mounted: --m-out in styles/tokens.css. */
+export const OUT_MS = 150;
 export const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function restart(el: Element | null | undefined, cls: string, ms?: number) {

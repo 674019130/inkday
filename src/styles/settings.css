@@ -1,35 +1,32 @@
-/* Settings: plain rows, a weather palette picker and the remote field. */
-.settings { display: flex; flex-direction: column; }
-.set-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; box-shadow: inset 0 -0.5px 0 var(--hair); }
-.set-row:last-child { box-shadow: none; }
-.set-row.stack { flex-direction: column; align-items: stretch; gap: 14px; }
-.set-l { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.set-l b { font: 600 15px/20px var(--font); }
+/* Settings: plain rows, the weather swatches and the remote field. */
+.settings { --set-ic: 30px; display: flex; flex-direction: column; gap: 40px; }
+.set-group { display: flex; flex-direction: column; gap: 4px; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 32px; padding: 10px 0; }
+.set-row.stack { flex-direction: column; align-items: stretch; gap: 12px; }
+.set-l { display: grid; row-gap: 4px; min-width: 0; }
+.set-l:has(> .ico) { grid-template-columns: var(--set-ic) minmax(0, 1fr); }
+.set-l > .ico { width: var(--ic-lg); font-size: var(--ic-lg); line-height: 20px; color: var(--ink-2); }
+.set-l > :not(.ico) { grid-column: -2 / -1; }
+.set-l b { font: 600 var(--fs-body)/20px var(--font); }
 .set-l small { font: var(--t-small); color: var(--ink-3); overflow-wrap: anywhere; }
-.set-acts { display: flex; gap: 6px; margin-left: -10px; }
-.set-row.about .set-l b { font-weight: 500; color: var(--ink-2); }
+.set-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-left: calc(var(--set-ic) - 12px); }
+.set-row > .g-form { max-width: 480px; margin-left: var(--set-ic); }
+.set-end { display: flex; flex: none; gap: 4px; margin-right: -12px; }
+.set-row.to-about { justify-content: flex-start; gap: 4px; }
+.set-row.to-about .doll { width: 34px; height: 34px; margin-left: -8px; }
+.set-row.to-about .btn { margin-left: auto; }
 
-.pal-pick { display: flex; flex: none; gap: 4px; }
-.pal-pick button {
-  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px;
-  font: 500 13px/1 var(--font); color: var(--ink-2); white-space: nowrap;
-  transition: color var(--d1) var(--ease), background-color var(--d2) var(--ease), scale var(--d1) var(--ease);
-}
-.pal-pick button:hover { color: var(--ink); }
-.pal-pick button:not(.on):hover { background: var(--over); }
-.pal-pick button:active { scale: 0.95; }
-.pal-pick button.on { color: var(--ink); background: var(--fill-2); }
-.pal-pick i { width: 14px; height: 14px; border-radius: 50%; background: #2f6bdf; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); transition: scale var(--d3) var(--ease-emph); }
-.pal-pick button.on i { scale: 1.15; }
-.pal-pick [data-pal="summer"] i { background: conic-gradient(#1f6fff 0 50%, #ffb627 0 75%, #ec3326 0); }
-.pal-pick [data-pal="rain"] i { background: conic-gradient(#96bdd6 0 50%, #3f97cc 0 75%, #f2bf45 0); }
+.pal-i { width: 12px; height: 12px; border-radius: 50%; background: #2f6bdf; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); }
+.pal-i.summer { background: conic-gradient(#1f6fff 0 50%, #ffb627 0 75%, #ec3326 0); }
+.pal-i.rain { background: conic-gradient(#96bdd6 0 50%, #3f97cc 0 75%, #f2bf45 0); }
+.pal-i.storm { background: conic-gradient(#4d626f 0 50%, #7fb3ad 0 75%, #f0a03c 0); }
 
-.g-remote { display: flex; align-items: center; gap: 10px; height: 40px; color: var(--ink-3); }
-.g-remote > i { font-size: 16px; }
+.g-remote { display: flex; align-items: center; gap: 8px; height: var(--h-md); color: var(--ink-3); }
+.g-remote > i { font-size: var(--ic-lg); }
 .g-remote input {
-  flex: 1; min-width: 0; height: 36px; border: 0; background: none;
-  font: 400 13px/1 var(--mono); color: var(--ink); caret-color: var(--accent);
+  flex: 1; min-width: 0; height: var(--h-md); border: 0; background: none;
+  font: 400 var(--fs-ui)/1 var(--mono); color: var(--ink); caret-color: var(--accent);
   box-shadow: inset 0 -1px 0 var(--hair); transition: box-shadow var(--d2) var(--ease);
 }
 .g-remote input:focus { box-shadow: inset 0 -1.5px 0 var(--accent); }
-.g-remote input::placeholder { color: var(--ink-4); }
+.g-remote input::placeholder { color: var(--ink-3); }

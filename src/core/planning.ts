@@ -35,7 +35,7 @@ export interface BoardFilter {
   time?: BoardTimeFilter;
   onlyFirst?: boolean;
   future?: boolean;
-  /** `proj:<id>` or `tag:<name>` */
+  /** `tag:<name>` */
   topic?: string;
   /** Person `id`, or `@<lowercase-handle>` for unregistered `@mentions`. */
   who?: string;
@@ -44,7 +44,6 @@ export interface BoardFilter {
 export interface BoardTopicFacet {
   value: string;
   label: string;
-  kind: 'proj' | 'tag';
   count: number;
 }
 
@@ -104,7 +103,6 @@ export function filterBoard(v: Vault, today: string, f: BoardFilter = {}): Board
 
   const scoped = allEntries.filter(inTime);
 
-  const projNames = new Map(v.projects.map(p => [p.id, p.name]));
   const topicMap = new Map<string, BoardTopicFacet>();
   const peopleMap = new Map<string, BoardPersonFacet>();
   const entryTopics = new Map<string, Set<string>>();
@@ -116,17 +114,11 @@ export function filterBoard(v: Vault, today: string, f: BoardFilter = {}): Board
     const lines = [x.t.text, ...x.t.subs.map(s => s.text)];
     for (const line of lines) {
       for (const tok of tokenize(line, lex, { today: x.k })) {
-        if (tok.t === 'proj') {
-          const key = `proj:${tok.id}`;
-          tSet.add(key);
-          if (!topicMap.has(key)) {
-            topicMap.set(key, { value: key, label: projNames.get(tok.id) ?? tok.v, kind: 'proj', count: 0 });
-          }
-        } else if (tok.t === 'tag') {
+        if (tok.t === 'tag') {
           const key = `tag:${tok.v}`;
           tSet.add(key);
           if (!topicMap.has(key)) {
-            topicMap.set(key, { value: key, label: `#${tok.v}`, kind: 'tag', count: 0 });
+            topicMap.set(key, { value: key, label: `#${tok.v}`, count: 0 });
           }
         } else if (tok.t === 'who') {
           const known = tok.id ? v.people.find(p => p.id === tok.id) : personOf(v, tok.v);
@@ -146,7 +138,7 @@ export function filterBoard(v: Vault, today: string, f: BoardFilter = {}): Board
   }
 
   const topics = [...topicMap.values()].sort(
-    (a, b) => (a.kind === b.kind ? 0 : a.kind === 'proj' ? -1 : 1) || b.count - a.count || a.label.localeCompare(b.label),
+    (a, b) => b.count - a.count || a.label.localeCompare(b.label),
   );
   const people = [...peopleMap.values()].sort(
     (a, b) => b.count - a.count || a.label.localeCompare(b.label),
