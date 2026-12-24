@@ -1529,7 +1529,10 @@ fn decode_pauses(
     };
     let shut = quoted(text);
     let mut out = vec![];
-    for (&(a, b), row) in offsets.iter().zip(logits.chunks_exact(PAUSE_LABELS.len())) {
+    for (&(a, b), row) in offsets
+        .iter()
+        .zip(logits.as_chunks::<{ PAUSE_LABELS.len() }>().0)
+    {
         if a >= b || !text.is_char_boundary(a) || shut.iter().any(|&(i, end)| a > i && a <= end) {
             continue;
         }
