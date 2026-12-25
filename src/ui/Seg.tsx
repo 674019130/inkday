@@ -21,7 +21,7 @@ export function Seg({ items, value, onPick, label, icons, keepFocus, disabled }:
     const b = host.current?.querySelector<HTMLElement>('.is-on'), th = thumb.current;
     if (!b || !th) return;
     th.style.setProperty('--tw', `${b.offsetWidth}px`);
-    th.style.translate = `${b.offsetLeft}px 0`;
+    th.style.translate = `${b.offsetLeft}px ${b.offsetTop}px`;
   };
   useLayoutEffect(sync);
   useLayoutEffect(() => {

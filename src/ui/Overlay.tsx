@@ -67,11 +67,13 @@ function items(v: Vault, lang: Lang, today: string, rows: Entry[]): Item[] {
     { name: tr('全部日记', 'All days'), icon: 'calendar-month', kbd: '', run: () => openDays() },
     { name: tr('半年格子', 'Half-year grid'), icon: 'grid', kbd: 'Y', run: () => toggleHeat(true) },
     { name: S.ui.list ? tr('换成一句话', 'As a sentence') : tr('换成清单', 'As a list'), icon: S.ui.list ? 'sentence' : 'list', kbd: 'L', run: () => toggleList() },
+    { name: S.settings.beside ? tr('随记放到下面', 'Notes below') : tr('随记放到旁边', 'Notes beside'), icon: 'notebook', kbd: '', run: () => { go('today'); saveSettings({ beside: !S.settings.beside }); } },
     { name: tr('停下来', 'Pause'), icon: 'moon', kbd: '', run: () => setTimeout(startRest, reduced() ? 0 : AFTER_CLOSE) },
     { name: tr('设置', 'Settings'), icon: 'settings', kbd: '⌘ ,', run: () => go('settings') },
     { name: tr('切换深色模式', 'Toggle dark mode'), icon: 'moon', kbd: '⌘ ⇧ L', run: toggleTheme },
     { name: tr('Switch to English', '切换到中文'), icon: 'translate', kbd: '', run: () => saveSettings({ lang: S.settings.lang === 'en' ? 'zh' : 'en' }) },
-    pal('base', '默认', 'Plain'), pal('summer', '盛夏', 'Midsummer'), pal('storm', '风暴', 'Storm'),
+    pal('base', '留白', 'Plain'), pal('summer', '盛夏', 'Midsummer'), pal('storm', '风暴', 'Storm'),
+    pal('shade', '树影', 'Leaf light'), pal('lake', '水边', 'Lakeside'), pal('snow', '落雪', 'Snowfall'),
     { name: tr('关于 Inkday', 'About Inkday'), icon: 'sun', kbd: '', run: () => go('about') },
     { name: tr('快捷键', 'Keyboard shortcuts'), icon: 'keyboard', kbd: '?', run: () => setTimeout(() => { S.ui.overlay = 'cheat'; emit(); }, AFTER_CLOSE) },
   ] satisfies Omit<Item, 'type' | 'h'>[]).map(c => ({ ...c, type: 3 as const, h: 220 }));
@@ -219,7 +221,7 @@ function Cheat() {
     <div ref={ref} tabIndex={-1} className="sheet cheat" role="dialog" aria-modal="true" aria-label={L('快捷键', 'Keyboard shortcuts')}><div className="cols">
       {g(L('全局', 'Everywhere'), [[L('搜索与命令', 'Search & commands'), '⌘ K'], [L('快捷键', 'Shortcuts'), '?'], [L('固定 / 收起侧栏', 'Pin / hide sidebar'), '⌘ \\'], [L('深色模式', 'Dark mode'), '⌘ ⇧ L'], [L('分享这一天', 'Share this day'), '⌘ ⇧ C'], [L('导出', 'Export'), '⌘ ⇧ E'], [L('撤销', 'Undo'), '⌘ Z'], [L('设置', 'Settings'), '⌘ ,']])}
       {g(L('导航', 'Go to'), [[L('今天 / 看板 / 联系人', 'Today / Board / People'), '⌘ 1 2 3'], [L('记录 / 清单 / 同步', 'Records / Lists / Sync'), '⌘ 4 5 6'], [L('前后一天，月历里翻月', 'Previous / next day or month'), '⌘ [ ]'], [L('回到今天 / 选择日期', 'Today / Jump to date'), 'T G'], [L('半年格子', 'Half-year grid'), 'Y'], [L('一句话 / 清单', 'Sentence / list'), 'L']])}
-      {g(L('任务', 'Tasks'), [[L('上一条 / 下一条', 'Previous / next'), 'K J'], [L('上下调整顺序', 'Move up / down'), '⌥ ↑ ↓'], [L('完成 / 重开', 'Done / reopen'), 'X'], [L('依次切换三种状态', 'Cycle three states'), 'Space'], [L('标为进行中', 'Mark in progress'), '⌥ Click'], [L('新建', 'New'), 'N'], [L('随记', 'Notes'), 'M'], [L('选中文字另建任务', 'Task from selection'), '⌘ ⇧ ↵'], [L('编辑', 'Edit'), '↵'], [L('子任务', 'Sub-task'), 'Tab'], [L('移到明天', 'Move to tomorrow'), '⌘ →'], [L('删除', 'Delete'), '⌫']])}
+      {g(L('任务', 'Tasks'), [[L('上一条 / 下一条', 'Previous / next'), 'K J'], [L('上下调整顺序', 'Move up / down'), '⌥ ↑ ↓'], [L('完成 / 重开', 'Done / reopen'), 'X'], [L('依次切换三种状态', 'Cycle three states'), 'Space'], [L('标为进行中', 'Mark in progress'), '⌥ Click'], [L('新建', 'New'), 'N'], [L('随记', 'Notes'), 'M'], [L('随记里的事放到要做的事', 'Move out of a note'), '⌘ ↵'], [L('选中文字另建任务', 'Task from selection'), '⌘ ⇧ ↵'], [L('编辑', 'Edit'), '↵'], [L('子任务', 'Sub-task'), 'Tab'], [L('移到明天', 'Move to tomorrow'), '⌘ →'], [L('删除', 'Delete'), '⌫']])}
       {g(L('同步', 'Sync'), [[L('现在就存', 'Save now'), '⌘ S'], [L('同步，翻回以前', 'Sync, go back in time'), '⌘ 6']])}
     </div></div>
   );

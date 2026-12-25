@@ -19,18 +19,21 @@ export interface Outlook {
 }
 
 /* ---------- lamps ---------- */
-const PLACE = { storm: 'storm', summer: 'sea' } as const;
+const PLACE: Record<SkyPal, string> = { storm: 'storm', summer: 'sea', shade: 'shade', lake: 'lake', snow: 'snow' };
 const STOPS = [0, 0.4, 0.7, 1];
 const MOST = 6;
 /** Where the photo can be cut so that no lamp or reflection is split, by the number of stretches wanted. */
 const CUTS: Record<SkyPal, number[][]> = {
   storm: [[], [0.725], [0.565, 0.725], [0.565, 0.725, 0.857], [0.495, 0.565, 0.725, 0.857], [0.495, 0.565, 0.672, 0.725, 0.857]],
   summer: [[], [0.61], [0.53, 0.695], [0.415, 0.61, 0.81], [0.415, 0.53, 0.61, 0.81], [0.415, 0.53, 0.61, 0.695, 0.81]],
+  shade: [[], [0.6], [0.48, 0.7], [0.42, 0.58, 0.76], [0.38, 0.52, 0.66, 0.8], [0.34, 0.46, 0.58, 0.7, 0.82]],
+  lake: [[], [0.45], [0.29, 0.45], [0.16, 0.29, 0.45], [0.16, 0.29, 0.45, 0.65], [0.16, 0.29, 0.45, 0.65, 0.84]],
+  snow: [[], [0.65], [0.5815, 0.65], [0.5815, 0.65, 0.735], [0.5435, 0.5815, 0.65, 0.735], [0.5435, 0.5815, 0.65, 0.679, 0.735]],
 };
 /** By day the sea has no lamps, only light on the water, which can be cut anywhere. */
 const even = (n: number) => Array.from({ length: n - 1 }, (_, i) => (i + 1) / n);
-/** How bright the lamps of a place are before anything is done. The sea has the moon. */
-const HOME: Record<SkyPal, number> = { storm: 0.34, summer: 0 };
+/** How bright the lamps of a place are before anything is done. The sea and the lake have the moon. */
+const HOME: Record<SkyPal, number> = { storm: 0.34, summer: 0, shade: 0.5, lake: 0, snow: 0.3 };
 /** A lamp for something in hand is warming up. */
 const WARM = 0.35;
 
@@ -85,12 +88,15 @@ function layersOf(o: Outlook): Layer[] {
   return out;
 }
 
-/** One stretch hands over to the next across this much of the width, each way. */
-const SEAM = 0.012;
-function stretches(ctx: CanvasRenderingContext2D, w: number, lit: number[], cuts: number[]) {
+/** One stretch hands over to the next across this much of the width, each way. Light lying on a wall has no gap to cut it
+    in, so it takes far longer; two of the persimmons hang close together. */
+const SEAM: Record<SkyPal, number> = { storm: 0.012, summer: 0.012, shade: 0.055, lake: 0.035, snow: 0.008 };
+/** Eased, since a straight ramp shows its two ends as lines. */
+const EASED = [[0, 0], [0.25, 0.156], [0.5, 0.5], [0.75, 0.844], [1, 1]];
+function stretches(ctx: CanvasRenderingContext2D, w: number, lit: number[], cuts: number[], seam: number) {
   const g = ctx.createLinearGradient(0, 0, w, 0), ink = (v: number) => `rgb(0 0 0 / ${v})`;
   g.addColorStop(0, ink(lit[0]));
-  cuts.forEach((x, i) => { g.addColorStop(x - SEAM, ink(lit[i])); g.addColorStop(x + SEAM, ink(lit[i + 1])); });
+  cuts.forEach((x, i) => EASED.forEach(([at, k]) => g.addColorStop(x + (2 * at - 1) * seam, ink(lit[i] + (lit[i + 1] - lit[i]) * k))));
   g.addColorStop(1, ink(lit[lit.length - 1]));
   return g;
 }
@@ -109,7 +115,7 @@ export async function paint(ctx: CanvasRenderingContext2D, o: Outlook, size: Siz
     c.drawImage(ims[k], 0, 0, w, h);
     c.globalCompositeOperation = 'destination-in';
     const lit = levelsOf(o);
-    c.fillStyle = stretches(c, w, lit, l.lamps === 'day' && o.pal === 'summer' ? even(lit.length) : CUTS[o.pal][lit.length - 1]);
+    c.fillStyle = stretches(c, w, lit, l.lamps === 'day' && o.pal === 'summer' ? even(lit.length) : CUTS[o.pal][lit.length - 1], SEAM[o.pal]);
     c.fillRect(0, 0, some.width, some.height);
     ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(some, x, y, w, h);
@@ -129,19 +135,41 @@ export function lately(was: Outlook, now: Outlook): number[] {
   return now.lit.flatMap((v, i) => (all || (v === 1 && was.lit[i] < 1) ? [i] : []));
 }
 
-/** The light of those stretches alone, with its glow, each on a small canvas: for the moment they come on. */
+/** How much glow a light gives off as it comes on. A whole wall of light needs far less than a row of bulbs. */
+const FLASH: Record<SkyPal, number> = { storm: 3, summer: 3, shade: 0, lake: 3, snow: 1.6 };
+
+/** `cv` far out of focus, by making it small and large again in steps. */
+function haze(cv: HTMLCanvasElement): HTMLCanvasElement[] {
+  const sizes = [[180, 120], [45, 30], [90, 60], [240, 160]];
+  let from = cv;
+  return sizes.map(([w, h]) => {
+    const to = document.createElement('canvas'), c = to.getContext('2d')!;
+    [to.width, to.height] = [w, h];
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(from, 0, 0, w, h);
+    return from = to;
+  });
+}
+
+/** The light of those stretches alone, with its glow, each on a small canvas: for the moment they come on. The glow is
+    made from what was cut out, so it spreads past the cut instead of ending there. */
 export async function flaresOf(o: Outlook, which: number[]): Promise<HTMLCanvasElement[]> {
-  const day = o.night < 0.2, name = `${PLACE[o.pal]}-lamps-${day ? 'day' : 'night'}`;
-  const [lamps, glow] = await Promise.all([load(`${name}-small`), load(`${name}-soft`)]);
+  const day = o.night < 0.2, lamps = await load(`${PLACE[o.pal]}-lamps-${day ? 'day' : 'night'}-small`);
   const n = o.lit.length, cuts = day && o.pal === 'summer' ? even(n) : CUTS[o.pal][n - 1];
   return which.map(k => {
     const cv = document.createElement('canvas'), c = cv.getContext('2d')!;
     [cv.width, cv.height] = [720, 480];
-    c.globalCompositeOperation = 'lighter';
-    for (const im of [lamps, glow, glow, glow]) c.drawImage(im, 0, 0, 720, 480);
+    c.drawImage(lamps, 0, 0, 720, 480);
     c.globalCompositeOperation = 'destination-in';
-    c.fillStyle = stretches(c, 720, o.lit.map((_, i) => (i === k ? 1 : 0)), cuts);
+    c.fillStyle = stretches(c, 720, o.lit.map((_, i) => (i === k ? 1 : 0)), cuts, SEAM[o.pal]);
     c.fillRect(0, 0, 720, 480);
+    const far = haze(cv);
+    c.globalCompositeOperation = 'lighter';
+    for (let left = FLASH[o.pal]; left > 0; left--) {
+      c.globalAlpha = Math.min(1, left);
+      c.drawImage(far[far.length - 1], 0, 0, 720, 480);
+    }
+    far.forEach(drop);
     return cv;
   });
 }

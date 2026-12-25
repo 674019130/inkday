@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './dates';
-import { monthDays, readWindows, seenOn, shiftMonth } from './windows';
+import { WEATHERS, monthDays, readWindows, seenOn, shiftMonth } from './windows';
 
 const year = Array.from({ length: 365 }, (_, i) => addDays('2026-01-01', i));
 
@@ -17,6 +17,10 @@ describe('days that were never noted', () => {
     expect(same).toBeGreaterThan(200);
   });
 
+  it('never look out on a place that was added later, so a calendar already looked at stays as it was', () => {
+    expect(new Set(year.map(k => seenOn({}, k)[0]))).toEqual(new Set(['summer', 'storm']));
+  });
+
   it('are seen at every hour', () => {
     const nights = year.map(k => seenOn({}, k)[1]);
     expect(nights.filter(n => n < 0.2).length).toBeGreaterThan(50);
@@ -26,6 +30,11 @@ describe('days that were never noted', () => {
 
 it('a noted day keeps its own view', () => {
   expect(seenOn({ '2026-12-23': ['storm', 0.5] }, '2026-12-23')).toEqual(['storm', 0.5]);
+});
+
+it('keeps a day noted under each of the places', () => {
+  const kept = Object.fromEntries(WEATHERS.map((w, i) => [`2026-12-0${i + 1}`, [w, 0.5]]));
+  expect(readWindows(JSON.stringify(kept))).toEqual(kept);
 });
 
 it('ignores anything stored that is not a view', () => {

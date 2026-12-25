@@ -34,13 +34,14 @@ export async function organize(text: string, viewDay: string): Promise<OrganizeR
 }
 
 /** Writes the accepted items. One undo step takes every day back to how it was. `close` puts the preview away, in the same
-    redraw that writes them out. */
-export function adopt(items: OrganizedItem[], viewDay: string, close?: () => void): number {
+    redraw that writes them out. Taken out of a note, `from.notes` is what that said before and `from.lines` is where they
+    stood in it. */
+export function adopt(items: OrganizedItem[], viewDay: string, close?: () => void, from?: { notes: string; lines: HTMLElement[] }): number {
   const rows = place(items, viewDay, () => crypto.randomUUID());
   if (!rows.length) { close?.(); return 0; }
   const added: Array<[Task[], Task]> = [], jobs: Job[] = [];
-  const lines = typeof document === 'undefined' ? [] : $$('.org-main');
-  const notesBefore = new Map<string, string>();
+  const lines = from?.lines ?? (typeof document === 'undefined' ? [] : $$('.org-main'));
+  const notesBefore = new Map<string, string>(from ? [[viewDay, from.notes]] : []);
   const dates = [...new Set(rows.map((r) => r.date))];
   const fresh = dates.filter((date) => !S.vault.days[date]);
   for (const date of dates) {
@@ -77,11 +78,11 @@ export function adopt(items: OrganizedItem[], viewDay: string, close?: () => voi
       const i = list.indexOf(t);
       if (i >= 0) list.splice(i, 1);
     }
-    for (const [date, notes] of notesBefore) S.vault.days[date].notes = notes;
+    for (const [date, notes] of notesBefore) ensureDay(date).notes = notes;
     // A day this created goes away again, file included, instead of staying behind as an empty template.
     for (const date of fresh) if (isEmptyDay(S.vault.days[date])) delete S.vault.days[date];
     emit();
-    dates.forEach((date) => touch(dayPath(date)));
+    new Set([...dates, ...notesBefore.keys()]).forEach((date) => touch(dayPath(date)));
   });
   adoptMentions(dates);
   const away = dates.filter((d) => d !== viewDay).length;

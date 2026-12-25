@@ -4,10 +4,11 @@ import { useSyncExternalStore } from 'react';
 import type { Backend, Commit } from '../backend/types';
 import type { Day, Lang, Person, SecKey, St, Task, Vault, WorkKind } from '../core/model';
 import { todayKey } from '../core/dates';
+import { WEATHERS, type Weather } from '../core/windows';
 import type { Trouble } from '../core/trouble';
 
 export type View = 'records' | 'today' | 'days' | 'board' | 'lists' | 'keeps' | 'people' | 'git' | 'settings' | 'about';
-export type Pal = 'base' | 'summer' | 'storm';
+export type Pal = 'base' | Weather;
 /** `sky`: light and dark follow the time of day outside. */
 export type Theme = 'sky' | 'system' | 'light' | 'dark';
 export type SyncMode = 0 | 1 | 2;
@@ -43,7 +44,7 @@ export interface UIState {
   /** The month on show in the calendar of days, `YYYY-MM`. */
   month: string;
   /** The day is laid out as a list to work on. Asked for each time: a day is told as a sentence, and left alone it is one
-      again (ui/Rest.tsx). */
+      again (ui/Rest.tsx) unless `settings.rest` is off. */
   list: boolean;
   /** Nobody has touched anything for a while: the window shows the day as a sentence (ui/Rest.tsx). */
   rest: boolean;
@@ -77,8 +78,10 @@ export interface Settings {
   skyBack?: boolean;
   /** The sidebar stays open. */
   side?: boolean;
-  /** Left alone, the window turns into the day's sentence. */
+  /** Left alone, the window turns into the day's sentence, and a list along with it. */
   rest?: boolean;
+  /** On the day page the notes sit beside the things to do rather than under them. */
+  beside?: boolean;
 }
 
 export interface AppState {
@@ -104,7 +107,7 @@ const s0 = saved();
 const params = new URLSearchParams(location.search);
 /** A storm unless something else was chosen. 雨后 was a sky until 2.3.0, and whoever had it gets the storm. public/theme.js
     reads all of this the same way. */
-const PALS: Pal[] = ['base', 'summer', 'storm'];
+export const PALS: readonly Pal[] = ['base', ...WEATHERS];
 const asPal = (p: string | null | undefined): Pal => PALS.find(x => x === p) ?? 'storm';
 const pal0 = asPal(s0.pal);
 /** A sky that was there before skies followed the clock starts following it. */
@@ -149,6 +152,7 @@ export const S: AppState = {
     skyBack: s0.skyBack,
     side: s0.side ?? false,
     rest: s0.rest ?? true,
+    beside: params.has('beside') || (s0.beside ?? false),
   },
   undo: [],
   drafts: {},

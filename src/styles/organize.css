@@ -54,10 +54,20 @@
 .org-x:hover { color: var(--ink-2); background: var(--fill-2); }
 @keyframes org-in { from { opacity: 0; translate: 0 3px; } }
 
-/* ---------- top of the day ---------- */
-.day-tools { display: flex; align-items: flex-start; gap: 12px; }
-.day-tools > .org-bar { flex: 1; min-width: 0; }
-.day-tools > .seg { margin-right: -8px; }
+/* ---------- heard in a note (ui/Heard.tsx) ---------- */
+.heard { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; min-height: var(--h-md); margin: 0 0 4px; font: 400 var(--fs-item)/var(--h-sm) var(--font); color: var(--ink-2); cursor: default; -webkit-user-select: none; user-select: none; transition: opacity var(--d1) var(--ease); }
+.heard:empty { display: none; }
+.heard.is-old { opacity: 0.45; }
+.heard-it { display: inline-flex; align-items: center; gap: 6px; animation: heard-in 320ms cubic-bezier(0.34, 1.5, 0.64, 1) backwards; }
+.heard-it:nth-child(2) { animation-delay: 50ms; } .heard-it:nth-child(3) { animation-delay: 100ms; } .heard-it:nth-child(n + 4) { animation-delay: 150ms; }
+.heard-it .sticker { flex: none; width: 20px; height: 20px; }
+.heard-it .org-tx { flex: 0 1 auto; }
+.heard-it .org-chips { margin: 0; gap: 8px; }
+.heard-it .org-chips small { line-height: inherit; }
+.heard-go { display: inline-flex; align-items: center; gap: 8px; height: var(--h-sm); margin: 0 -8px; padding: 0 8px; border-radius: var(--r-md); font: 600 var(--fs-ui)/1 var(--font); color: var(--cue); transition: background-color var(--d1) var(--ease), scale var(--spring); }
+.heard-go:hover { background: var(--over); }
+.heard-go:active { background: var(--pressed); scale: var(--press); }
+@keyframes heard-in { from { opacity: 0; scale: 0.7; } }
 
 /* ---------- stream ---------- */
 .stream { --st: 28px; margin: 8px 0 40px; font: 600 var(--st)/1.5 var(--font); letter-spacing: -0.012em; color: var(--ink-3); }

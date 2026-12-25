@@ -18,7 +18,7 @@
 .vt-scene::view-transition-old(root), .vt-scene::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .vt-drift::view-transition-old(root), .vt-drift::view-transition-new(root) { animation-duration: 2.4s; animation-timing-function: ease-in-out; }
 .vt-scene::view-transition-group(scene), .vt-scene::view-transition-old(scene), .vt-scene::view-transition-new(scene) { animation: none; }
-:is(.vt-dusk, .vt-rain)::view-transition-new(root) { mask: linear-gradient(to bottom, #000 40%, transparent 60%) 0 100% / 100% 250% no-repeat; }
+:is(.vt-dusk, .vt-rain, .vt-mist)::view-transition-new(root) { mask: linear-gradient(to bottom, #000 40%, transparent 60%) 0 100% / 100% 250% no-repeat; }
 .vt-dawn::view-transition-new(root) { mask: linear-gradient(to top, #000 40%, transparent 60%) 0 0 / 100% 250% no-repeat; }
 /* never size 0: an empty mask layer is dropped and the new look would show at once */
 .vt-summer::view-transition-new(root) { mask: radial-gradient(closest-side, #000 72%, transparent) -9px -9px / 1px 1px no-repeat; }
@@ -105,9 +105,9 @@
 @keyframes flap { to { scale: 1 0.3; } }
 
 /* ---------- after rain: a cloud bank rides the edge, rain falls, a rainbow is left behind ---------- */
-.sc-rain { --cloud: rgb(236 242 246 / 0.9); --fog: rgb(226 234 240 / 0.32); --drop: rgb(64 112 140 / 0.42); }
-[data-theme="dark"] .sc-rain { --cloud: rgb(44 58 74 / 0.85); --fog: rgb(30 42 56 / 0.4); --drop: rgb(200 232 250 / 0.42); }
-.sc-rain .sc-band { background: linear-gradient(to bottom, transparent, var(--fog) 30%, var(--fog) 46%, transparent 70%); }
+:is(.sc-rain, .sc-mist) { --cloud: rgb(236 242 246 / 0.9); --fog: rgb(226 234 240 / 0.32); --drop: rgb(64 112 140 / 0.42); }
+[data-theme="dark"] :is(.sc-rain, .sc-mist) { --cloud: rgb(44 58 74 / 0.85); --fog: rgb(30 42 56 / 0.4); --drop: rgb(200 232 250 / 0.42); }
+:is(.sc-rain, .sc-mist) .sc-band { background: linear-gradient(to bottom, transparent, var(--fog) 30%, var(--fog) 46%, transparent 70%); }
 .sc-puff {
   left: var(--x); top: var(--y); width: var(--w); height: calc(var(--w) * 0.42);
   margin-left: calc(var(--w) / -2); margin-top: calc(var(--w) * -0.21); border-radius: 50%;
@@ -115,6 +115,12 @@
   animation: puff var(--reveal) linear both;
 }
 @keyframes puff { from { translate: -2vw 0; scale: 0.9; } to { translate: 3vw 0; scale: 1.08; } }
+.sc-flake {
+  left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, #fff 20%, rgb(255 255 255 / 0.5) 55%, transparent);
+  animation: flake 1500ms linear var(--d) forwards;
+}
+@keyframes flake { 20% { opacity: var(--a); } 100% { opacity: 0; translate: var(--dx) 22vh; } }
 .sc-drop {
   left: var(--x); top: -10vh; width: 1.3px; height: var(--l); border-radius: 1px; rotate: 11deg;
   background: linear-gradient(to bottom, transparent, var(--drop));

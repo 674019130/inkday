@@ -1,5 +1,5 @@
 /* Inkday design tokens.
-   Colors resolve per theme (light / dark) and weather palette (base / summer 盛夏 / storm 风暴);
+   Colors resolve per theme (light / dark) and weather palette (base / summer 盛夏 / storm 风暴 / shade 树影 / lake 水边 / snow 落雪);
    every token lives on :root so derived tokens (--light-on, --hm*) pick up the final palette. */
 :root {
   --font: "Inkday Han", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
@@ -176,5 +176,36 @@
   --mote: #ffdc8a; --mote-2: #bfe9fb;
 }
 :root[data-pal="storm"][data-theme="dark"] { --eve: #4b515d; --eve-up: #575e6b; }
+
+/* 树影, 水边, 落雪: each takes its page, its writing and one accent from the photo. --eve is the page as evening begins,
+   --deep in the middle of the night; the first accent is by day, the second by night. */
+:root[data-pal="shade"] {
+  --day: #fbf9f5; --eve: #4c545e; --deep: #131b25; --lit: #e6edf9; --by-day: #36543f; --by-night: #a9c6f6;
+  --glow-a: #ffe7bb77; --glow-b: #cfdccf66; --glow-c: #dfe3ea66;
+}
+:root[data-pal="lake"] {
+  --day: #f7faf9; --eve: #46525a; --deep: #101b1f; --lit: #e2f3f0; --by-day: #14595a; --by-night: #93dccd;
+  --glow-a: #cfece677; --glow-b: #bfdadb66; --glow-c: #fbf2c866;
+}
+:root[data-pal="snow"] {
+  --day: #fafafc; --eve: #434f63; --deep: #111c30; --lit: #e6edfb; --by-day: #33528c; --by-night: #adc6ff;
+  --glow-a: #dfe4f677; --glow-b: #cbd6ee66; --glow-c: #ffe2c466;
+}
+:root:is([data-pal="shade"], [data-pal="lake"], [data-pal="snow"]):not([data-theme="dark"]) {
+  --canvas: var(--day); --accent: var(--by-day); --accent-soft: var(--by-day);
+  --ink: #1d2226; --ink-2: #363f46; --ink-3: #3f4a52; --ink-4: #b9c3ca;
+  --mote: #fff; --mote-2: #fff;
+}
+:root:is([data-pal="shade"], [data-pal="lake"], [data-pal="snow"])[data-theme="dark"] {
+  --canvas: color-mix(in oklab, var(--eve) calc(var(--dusk) * 100%), var(--deep));
+  --surface: color-mix(in oklab, color-mix(in oklab, var(--eve), #fff 6%) calc(var(--dusk) * 100%), color-mix(in oklab, var(--deep), #fff 5%));
+  --ink: var(--lit); --ink-2: color-mix(in oklab, var(--lit), var(--deep) 14%);
+  --ink-3: color-mix(in oklab, color-mix(in oklab, var(--lit), var(--deep) 6%) calc(var(--dusk) * 100%), color-mix(in oklab, var(--lit), var(--deep) 30%));
+  --ink-4: color-mix(in oklab, #aeb8c3 calc(var(--dusk) * 100%), #45454b);
+  --accent: var(--by-night); --accent-ink: var(--deep); --accent-sub: color-mix(in oklab, var(--deep) 72%, transparent); --accent-soft: var(--by-night);
+  --cue: color-mix(in oklab, #cfe4ff calc(var(--dusk) * 100%), #70b8ff);
+  --glow-a: color-mix(in oklab, var(--by-night) 22%, transparent); --glow-b: #28211199; --glow-c: color-mix(in oklab, var(--eve) 40%, transparent);
+  --mote: #ffdfa0; --mote-2: var(--lit);
+}
 /* dusk itself is thin enough to write on: less of it lies over the view than of the night */
-:root:is([data-pal="summer"], [data-pal="storm"])[data-theme="dark"] { --sky-veil: calc(24% - 6% * var(--dusk)); --veil-mid: calc(16% - 4% * var(--dusk)); --veil-end: calc(28% - 2% * var(--dusk)); }
+:root:not([data-pal="base"])[data-theme="dark"] { --sky-veil: calc(24% - 6% * var(--dusk)); --veil-mid: calc(16% - 4% * var(--dusk)); --veil-end: calc(28% - 2% * var(--dusk)); }

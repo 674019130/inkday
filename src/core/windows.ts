@@ -3,10 +3,12 @@
    same one every time. */
 import { addDays, isKey } from './dates';
 
-export type Weather = 'summer' | 'storm';
+export const WEATHERS = ['summer', 'storm', 'shade', 'lake', 'snow'] as const;
+export type Weather = (typeof WEATHERS)[number];
 export type Seen = readonly [weather: Weather, night: number];
 export type Windows = Record<string, Seen>;
 
+/** A made-up day is only given these two: a calendar already looked at must not change when a place is added. */
 const SKIES: Weather[] = ['summer', 'storm'];
 /** Days are mostly written in the evening, so most of the made-up ones are seen after sunset. */
 const HOURS = [0.62, 0, 0.85, 0.5, 1, 0.08, 0.7];
@@ -36,7 +38,7 @@ export function readWindows(raw: string | null): Windows {
   try { data = JSON.parse(raw || '{}'); } catch { return {}; }
   if (!data || typeof data !== 'object') return {};
   return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Array.isArray(v) && v[0] === 'rain' ? ['storm', v[1]] : v] as const).filter(([k, v]) =>
-    isKey(k) && Array.isArray(v) && SKIES.includes(v[0]) && typeof v[1] === 'number' && v[1] >= 0 && v[1] <= 1)) as Windows;
+    isKey(k) && Array.isArray(v) && WEATHERS.includes(v[0]) && typeof v[1] === 'number' && v[1] >= 0 && v[1] <= 1)) as Windows;
 }
 
 /** `YYYY-MM` moved by `n` months. */

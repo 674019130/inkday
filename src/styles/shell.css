@@ -99,7 +99,7 @@
 :root[data-theme="dark"] .window:has(.backdrop) .scroller { --pick: rgb(255 255 255 / 0.09); --tag-l: calc(0.8 + 0.07 * var(--dusk)); --hush: color-mix(in oklab, #0c1018 45%, var(--canvas)); }
 :root[data-theme="dark"] .window:has(.backdrop) .week button:not(.is-sel, .is-today) span { color: var(--ink-2); }
 /* on a wide window the lamps along the shore end up behind these words; a dark breath around each keeps them apart */
-:root[data-theme="dark"] .window:has(.backdrop) :is(.pg-sub, .pg-sub *, .day-tools, .day-tools button:not(.is-on), .sec-label, .task) { text-shadow: 0 0 3px color-mix(in oklab, var(--hush) 70%, transparent), 0 0 12px var(--hush); }
+:root[data-theme="dark"] .window:has(.backdrop) :is(.pg-sub, .pg-sub *, .part-h, .part-h button:not(.is-on), .sec-label, .task) { text-shadow: 0 0 3px color-mix(in oklab, var(--hush) 70%, transparent), 0 0 12px var(--hush); }
 :root[data-theme="dark"] .window:has(.backdrop) .pg-sub { color: var(--ink); }
 :root[data-theme="dark"] .window:has(.backdrop) .pg-title h1 { text-shadow: 0 0 16px color-mix(in oklab, var(--canvas) 60%, transparent); }
 .booting .main, .booting .toolbar { animation: ink-arrive 240ms ease-out both; }
@@ -148,8 +148,8 @@
 }
 /* a blue sheet over a night sky is the brightest thing in the window */
 [data-theme="dark"] .nav-pill { background: rgb(255 255 255 / 0.09); }
-/* a rainy window keeps its colours for the lamps */
-[data-pal="storm"] .sidebar { --icon-c: 0.045; }
+/* a window with little colour in it keeps what there is for the lamps */
+:is([data-pal="storm"], [data-pal="shade"], [data-pal="lake"], [data-pal="snow"]) .sidebar { --icon-c: 0.045; }
 .row {
   position: relative;
   display: flex; align-items: center; gap: 8px;
@@ -320,6 +320,8 @@
 /* One column for every page: the same left edge, the same right edge. Only a window with real room to
    spare lets the board grow, and then only to the right. */
 .page { --page-x: clamp(40px, 6vw - 8px, 64px); width: 100%; max-width: 900px; margin: 0 auto; padding: 32px var(--page-x) 160px; }
+/* the same on every day, blank ones too, so the date holds still from one to the next */
+.page.beside { max-width: 1180px; }
 @media (min-width: 1400px) {
   .page.xwide { width: auto; max-width: 1080px; margin-left: calc((100% - 900px) / 2); }
 }

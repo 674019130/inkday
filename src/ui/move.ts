@@ -28,7 +28,7 @@ const find = (id: string) => $(`#page [data-id="${CSS.escape(id)}"], #page [data
 const holderOf = (el: Element) => (el.matches('.st-it') && el.closest('.stream > span > *')) || el.querySelector('.line, .backlog-txt') || el;
 /** The dot of day `k` in the strip over the page. */
 export const cellOf = (k: string) => $(`#page .week [data-day="${k}"]`);
-const onPage = (r: DOMRect) => r.width > 0 && r.bottom > -innerHeight && r.top < innerHeight * 2;
+const onPage = (r: Pick<DOMRect, 'width' | 'top' | 'bottom'>) => r.width > 0 && r.bottom > -innerHeight && r.top < innerHeight * 2;
 
 /** As it looks right now, wherever its copies have got to. */
 function seen(el: Element, box = false): Piece {
@@ -53,7 +53,7 @@ function unitsOf(live: boolean) {
   return out;
 }
 
-const REST = '#page :is(.tasks > [data-id], .card[data-id], .card-f, .notes, .day-later, .dcard:not(.notes) > .sec-label, .day-body > .backlog, .col-day, .backlog-row[data-task])';
+const REST = '#page :is(.tasks > [data-id], .card[data-id], .card-f, .notes, .day-later, .dcard > .sec-label, .col-day, .backlog-row[data-task])';
 const sliding = new WeakMap<Element, Animation>();
 const keyOf = (e: HTMLElement): unknown => e.dataset.id ?? (e.dataset.task ? 'task ' + e.dataset.task : e.matches('.col-day') ? e.closest('.col')?.className.replace('is-drop-over', '').trim() + e.textContent! : e);
 const restOf = () => new Map($$(REST).map(e => [keyOf(e), { e, r: e.getBoundingClientRect() }] as const));
@@ -156,8 +156,8 @@ function hop(c: Cast, a: Piece, b: Piece, wait: number, into?: () => void) {
 }
 
 /** What makes room slides over, the sentence line by line even when it changes size. */
-function slide(u: Unit, was: Piece) {
-  const c = cast(u.el), opt = { duration: FLY, easing: SLIDE, fill: 'both' as const };
+function slide(u: Pick<Unit, 'el' | 'piece'>, was: Piece, delay = 0) {
+  const c = cast(u.el), opt = { duration: FLY, delay, easing: SLIDE, fill: 'both' as const };
   for (const { to, from } of runs(was.glyphs, u.piece.glyphs)) {
     const g = to[0], e = letters(c, to), end = `translate(${g.x}px, ${g.y}px)`;
     e.style.transformOrigin = '0 0';
@@ -168,14 +168,15 @@ function slide(u: Unit, was: Piece) {
     e.style.transformOrigin = '0 0';
     e.animate([{ transform: `translate(${f.x}px, ${f.y}px) scale(${f.w / p.w})` }, { transform: `translate(${p.x}px, ${p.y}px)` }], opt);
   });
-  until(c, FLY);
+  until(c, FLY + delay);
+  return c;
 }
 
 /** Lines, cards and whatever stands below glide to their new place. */
 function settle(was: ReturnType<typeof restOf>, now: ReturnType<typeof restOf>, delay: number) {
   const by = new Map<Element, number>();
   for (const [k, { e, r }] of now) {
-    const o = was.get(k)?.r, host = e.matches('.backlog-row') ? by.get(e.closest('.day-later, .backlog')!) ?? 0 : 0;
+    const o = was.get(k)?.r, host = e.matches('.backlog-row') ? by.get(e.closest('.day-later')!) ?? 0 : 0;
     // a line that was not there before shows up once the others have made way
     if (!o && onPage(r) && !e.matches('.col-day')) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 160, fill: 'backwards' });
     if (!o || (!onPage(o) && !onPage(r))) continue;
@@ -259,4 +260,36 @@ export function travel(jobs: Job[], mutate: () => void): Set<string> {
   // a moment to see the dot take it in
   if (up.size) void landed().then(() => setTimeout(() => { if (!casts.size) $('.day-more.is-shown')?.classList.remove('is-shown'); }, 350));
   return up;
+}
+
+/** The day turns from a sentence into a list, or back. Every thing keeps its words, which glide to where they are read
+    next, and its sticker hops into the box or out of it. */
+export function recast(mutate: () => void) {
+  if (typeof document === 'undefined' || document.hidden || reduced() || document.documentElement.classList.contains('vt-page')) return mutate();
+  const look = (live: boolean) => new Map($$('#page :is(.st-it, .tasks > .task)[data-id]').map(el => {
+    const hold = holderOf(el) as HTMLElement, lead = $('.sticker, :scope > .box', el)!, piece = live ? seen(hold) : pieceOf(hold), own = piece.pics.find(p => p.el === lead), r = lead.getBoundingClientRect();
+    return [el.dataset.id!, { hold, piece, lead: own ?? { el: lead, x: r.x, y: r.y, w: r.width, h: r.height } }] as const;
+  }));
+  const was = look(true), rest = restOf();
+  for (const { hold } of was.values()) casts.get(hold)?.stop();
+  flushSync(mutate);
+  $$(REST).forEach(e => { sliding.get(e)?.cancel(); sliding.delete(e); });
+  const now = look(false);
+  settle(rest, restOf(), 0);
+  let i = 0;
+  for (const [id, { hold, piece, lead }] of now) {
+    const o = was.get(id);
+    if (!o || !onPage({ width: o.lead.w, top: o.lead.y, bottom: o.lead.y + o.lead.h }) || !onPage(hold.getBoundingClientRect())) continue;
+    const delay = Math.min(200, i++ * 24), into = !lead.el.matches('.sticker'), pic = into ? o.lead : lead;
+    const from = pair(o.piece.glyphs.filter(g => g.own), piece.glyphs.filter(g => g.own)).map(p => (p.born || !p.a ? { ...p.b, ch: '' } : p.a));
+    const c = slide({ el: hold, piece: { glyphs: piece.glyphs, pics: piece.pics.filter(p => p.el !== lead.el) } }, { glyphs: from, pics: [] }, delay);
+    if (!pic.el.matches('.sticker')) continue;
+    const a = mid(o.lead), b = mid(lead), high = Math.min(44, 18 + Math.abs(b.y - a.y) * 0.16), box = (into ? lead : o.lead).w / pic.w;
+    picture(c, pic).animate(Array.from({ length: 19 }, (_, n) => {
+      const t = n / 18, q = t * t * (3 - 2 * t), s = into ? lerp(1, box, q) : lerp(box, 1, q);
+      return { transform: `translate(${lerp(a.x, b.x, q) - pic.w / 2}px, ${lerp(a.y, b.y, q) - pic.h / 2 - high * Math.sin(Math.PI * t)}px) scale(${s})`, opacity: into ? clamp((1 - t) * 6) : clamp(t * 6) };
+    }), { duration: FLY, delay, fill: 'both' });
+  }
+  // the words that lead into them come up once these have made way
+  for (const e of $$('#page .stream > span > *, #page .st-clear')) if (!e.querySelector('[data-id]')) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 220, fill: 'backwards' });
 }

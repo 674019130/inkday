@@ -3,6 +3,10 @@
 .set-group { display: flex; flex-direction: column; gap: 4px; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 32px; padding: 10px 0; }
 .set-row.stack { flex-direction: column; align-items: stretch; gap: 12px; }
+/* the skies are six, more than a narrow window has room for beside their name */
+.set-row:has(.pal-i) { flex-wrap: wrap; row-gap: 8px; }
+.set-row:has(.pal-i) > .set-l { flex: 1 1 180px; }
+.set-row:has(.pal-i) > .seg { flex: 0 1 auto; flex-wrap: wrap; margin-left: calc(var(--set-ic) - 12px); }
 .set-l { display: grid; row-gap: 4px; min-width: 0; }
 .set-l:has(> .ico) { grid-template-columns: var(--set-ic) minmax(0, 1fr); }
 .set-l > .ico { width: var(--ic-lg); font-size: var(--ic-lg); line-height: 20px; color: var(--ink-2); }
@@ -19,6 +23,9 @@
 .pal-i { width: 12px; height: 12px; border-radius: 50%; background: #2f6bdf; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); }
 .pal-i.summer { background: conic-gradient(#1f6fff 0 50%, #ffb627 0 75%, #ec3326 0); }
 .pal-i.storm { background: conic-gradient(#4d626f 0 50%, #7fb3ad 0 75%, #f0a03c 0); }
+.pal-i.shade { background: conic-gradient(#8d9aa0 0 50%, #ffe3b0 0 75%, #4d6358 0); }
+.pal-i.lake { background: conic-gradient(#4f7479 0 50%, #f6ecb8 0 75%, #a9c6c4 0); }
+.pal-i.snow { background: conic-gradient(#d5d9ea 0 50%, #ff9836 0 75%, #35507c 0); }
 
 .g-remote { display: flex; align-items: center; gap: 8px; height: var(--h-md); color: var(--ink-3); }
 .g-remote > i { font-size: var(--ic-lg); }

@@ -16,7 +16,8 @@ import { WIDE, type Ink, type Picture } from './Paper';
 
 /** Each weather at noon and at midnight, thinned to a wash of water colour. Days when everything got done are lit by the sun
     instead, high or low. */
-const LIGHT: Record<Weather, [string, string]> = { summer: ['#9fd8ff', '#bdbbff'], storm: ['#ffdcb0', '#c3cbe4'] };
+const LIGHT: Record<Weather, [string, string]> = { summer: ['#9fd8ff', '#bdbbff'], storm: ['#ffdcb0', '#c3cbe4'],
+  shade: ['#ffe6bd', '#c2cde6'], lake: ['#c8e6de', '#b7d3d2'], snow: ['#dce2f6', '#b6c5ea'] };
 const SUN: [string, string] = ['#ffeb9a', '#ffcfae'];
 export const PAPER = '#fff';
 export function lightOn(d: PaperDay): string {

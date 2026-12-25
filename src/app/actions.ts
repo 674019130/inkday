@@ -22,7 +22,8 @@ import { scheduleSync } from './sync';
 import { toast } from '../ui/toast';
 import { $, $$, afterPaint, flip, growIn, leaveTask, ping, reduced, restart, shake } from '../ui/fx';
 import { pop, ready, streak } from '../ui/cheer';
-import { cellOf, travel } from '../ui/move';
+import { cellOf, travel, recast } from '../ui/move';
+import { inPlace } from '../ui/motion';
 const emitLeave = (id: string) => {
   if (typeof document === 'undefined') { emit(); return; }
   leaveTask(id, emit);
@@ -888,10 +889,11 @@ export function toggleHeat(force?: boolean) {
 }
 /** The day as a list, for as long as somebody is working on it. */
 export function toggleList(on = !S.ui.list) {
-  if (S.ui.view !== 'today') go('today');
+  const away = S.ui.view !== 'today';
   S.ui.list = on;
   S.ui.adding = null;
-  emit();
+  if (away) return go('today');
+  recast(() => inPlace(emit));
 }
 export function setFocus(id: string | null, scroll = true) {
   S.ui.focus = id;

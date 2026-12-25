@@ -204,8 +204,8 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .dcard:has(.tasks:empty) { margin-bottom: 20px; }
 .dcard.first { position: relative; }
 .dcard.first .tasks { gap: 4px; }
-.dcard.notes p { margin-bottom: 8px; font: 400 var(--fs-read)/31px var(--font); text-wrap: pretty; }
-.dcard.notes .n-doc { max-width: 42em; }
+.part.notes p { margin-bottom: 8px; font: 400 var(--fs-read)/31px var(--font); text-wrap: pretty; }
+.part.notes .n-doc { max-width: 42em; }
 .card-f { display: flex; align-items: center; justify-content: space-between; height: var(--h-md); margin-top: 4px; }
 .card-f .sec-count { font: 500 var(--fs-meta)/1 var(--font); color: var(--ink-3); }
 
@@ -216,7 +216,7 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 
 .empty .hint:hover { background: var(--fill-2); color: var(--ink); }
 .empty .hint:active { scale: var(--press); }
-.empty .backlog { align-self: stretch; }
+.empty .day-later { align-self: stretch; }
 
 .done-mark { display: none; font-size: var(--ic); color: oklch(0.72 0.15 150); }
 .dcard.first.all-done .done-mark { display: inline-block; }
@@ -391,7 +391,6 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .quiet-add:hover { background: var(--over); color: var(--ink); }
 .quiet-add:active { background: var(--pressed); scale: var(--press); }
 
-.backlog { margin-bottom: 32px; font-size: var(--fs-ui); color: var(--ink-3); }
 .backlog-sum {
   display: inline-flex; align-items: center; gap: var(--mark-gap);
   padding: 0 var(--row-x); margin-left: calc(-1 * var(--row-x)); border-radius: var(--r-md);
@@ -518,13 +517,26 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 }
 .day-head:is(:hover, .is-open, :has(.day-more :focus-visible)) .day-more, .day-more:is(.is-shown, .is-kept) { opacity: 1; pointer-events: auto; }
 
-.quiet .sec-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Two parts under two plain titles, one under the other or side by side (`beside`). There they stack again by themselves
+   once the page is too narrow for both, without asking how wide it is. */
+.part { min-width: 0; }
+.part-h { display: flex; align-items: center; gap: 4px; min-height: var(--h-sm); margin-bottom: 8px; color: var(--ink-3); }
+.part-h h2 { margin-right: 8px; font: var(--t-label); color: var(--ink-2); }
+.part-n { margin-left: 8px; font: 500 var(--fs-meta)/1 var(--font); font-variant-numeric: tabular-nums; }
+.part-h:has(+ :is(.dcard, .say)) { margin-bottom: 16px; }
+.part .stream { margin-top: 0; margin-bottom: 28px; }
+.part.notes { margin-top: 48px; }
+.beside .parts { display: flex; flex-wrap: wrap; gap: 48px 64px; }
+.beside .part { flex: 1.35 1 420px; }
+.beside .part.notes { flex: 1 1 300px; margin-top: 0; }
+.beside .stream { --st: 26px; }
+.beside .stream[data-size="xl"] { --st: 34px; }
+.beside .stream[data-size="l"] { --st: 29px; }
+.beside .stream[data-size="s"] { --st: 22px; }
 .day-later { margin: 0 0 28px; font-size: var(--fs-ui); color: var(--ink-3); }
-.later-row { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.day-later > .org-bar { margin: 8px 0 4px; }
 .later {
   display: inline-flex; align-items: center; gap: 6px;
-  height: var(--h-sm); margin: 0 -8px; padding: 0 8px; border-radius: var(--r-md); font: 500 var(--fs-ui)/1.4 var(--font); color: var(--ink-3);
+  height: var(--h-sm); padding: 0 8px; border-radius: var(--r-md); font: 500 var(--fs-ui)/1.4 var(--font); color: var(--ink-3);
   transition: background-color var(--d1) var(--ease), color var(--d1) var(--ease), scale var(--spring);
 }
 .later > .ico { font-size: var(--ic); }
@@ -546,5 +558,5 @@ button.hc:hover { z-index: 2; scale: 1.2; }
 .ask .line { line-height: 1.3; }
 .ask .t-ed { caret-color: var(--bar); }
 .blank-more { margin-top: 32px; padding-left: 16px; opacity: 0; transition: opacity 640ms var(--ease); }
-:is([data-awake] .blank-more, .blank-more:is(:hover, :focus-within, .is-on, :has([aria-expanded="true"]))) { opacity: 1; transition-duration: var(--d3); }
+:is([data-awake] .blank-more, .blank-more:is(:hover, :focus-within, :has([aria-expanded="true"]))) { opacity: 1; transition-duration: var(--d3); }
 .blank-more .notes-ed { min-height: calc(var(--nlh) * 2); }

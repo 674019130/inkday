@@ -22,6 +22,8 @@ const KEY = 'inkday:share';
 const remembered = (): { mode: Mode; sky: SkyId | null } => {
   try {
     const x = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    // 雨后 gave its place to 起风
+    if (x.pick === 'rain') x.pick = 'breeze';
     return { mode: [0, 1, 2].includes(x.mode) ? x.mode : PICTURE, sky: SKIES.some((s) => s.id === x.pick) ? x.pick : null };
   } catch {
     return { mode: PICTURE, sky: null };

@@ -10,14 +10,14 @@ import { DollShape, Wordmark } from './Brand';
 import { Sticker, lean } from './Sticker';
 import summerDay from '../assets/sky/summer-day.jpg';
 import summerNight from '../assets/sky/summer-night.jpg';
-import rainDay from '../assets/sky/rain-day.jpg';
-import rainDayClear from '../assets/sky/rain-day-clear.jpg';
+import curtainDay from '../assets/sky/curtain-day.jpg';
+import curtainDayClear from '../assets/sky/curtain-day-clear.jpg';
 import rainNight from '../assets/sky/rain-night.jpg';
 import rainNightClear from '../assets/sky/rain-night-clear.jpg';
 import stormDay from '../assets/sky/storm-day.jpg';
 import stormNight from '../assets/sky/storm-night.jpg';
 
-export type SkyId = 'dawn' | 'day' | 'night' | 'rain' | 'storm' | 'squall' | 'gale';
+export type SkyId = 'dawn' | 'day' | 'night' | 'breeze' | 'storm' | 'squall' | 'gale';
 interface SkyDef {
   id: SkyId;
   zh: string;
@@ -41,7 +41,7 @@ export const SKIES: readonly SkyDef[] = [
   { id: 'dawn', zh: '晨光', en: 'Dawn', dark: false, at: [0.5, 0.5], zoom: 1, doll: 0.76, dots: ['#a9d0ff', '#ffd3b0'] },
   { id: 'day', zh: '晴天', en: 'Clear day', dark: false, src: [summerDay, summerDay], at: [0.72, 0.04], zoom: 1.3, doll: 0.24, dots: ['#2f86ea', '#bfe3ff'] },
   { id: 'night', zh: '夏夜', en: 'Summer night', dark: true, src: [summerNight, summerNight], at: [0.7, 0.02], zoom: 1.2, doll: 0.24, dots: ['#171c4d', '#8d8cf0'] },
-  { id: 'rain', zh: '雨后', en: 'After rain', dark: false, src: [rainDay, rainDayClear], at: [0.55, 0.1], zoom: 1.15, doll: 0.76, dots: ['#6d8c94', '#d3e4e2'] },
+  { id: 'breeze', zh: '起风', en: 'A breeze', dark: false, src: [curtainDay, curtainDayClear], at: [0.78, 0.02], zoom: 1.12, doll: 0.24, dots: ['#8d8a96', '#efd3cd'] },
   { id: 'storm', zh: '雨夜', en: 'Rainy night', dark: true, src: [rainNight, rainNightClear], at: [0.72, 0.06], zoom: 1.15, lift: 0.42, doll: 0.24, dots: ['#0f2430', '#5f8a95'] },
   { id: 'squall', zh: '风暴', en: 'Storm', dark: false, src: [stormDay, stormDay], at: [0.46, 0], zoom: 1.3, doll: 0.76, dots: ['#7f8c93', '#e9c48c'] },
   { id: 'gale', zh: '风暴夜', en: 'Stormy night', dark: true, src: [stormNight, stormNight], at: [0.46, 0], zoom: 1.3, doll: 0.76, dots: ['#16222a', '#e08a2e'] },

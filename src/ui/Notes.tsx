@@ -14,6 +14,7 @@ import { parseMd, schema, toMd } from './editor/markdown';
 import { itemView, plugins } from './editor/setup';
 import { follow } from './editor/tokens';
 import { cx, Icon, vars } from './bits';
+import { heard, useHeard } from './Heard';
 
 const stored = (md: string) => (md ? md + '\n' : '');
 
@@ -29,6 +30,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
       click that changes nothing from rewriting `* item` as `- item`; comparing against `raw` lets a
       store update that only echoes our own write leave the caret alone. */
   const saved = useRef({ raw: '', md: '' });
+  const { host: under, hooks, hint } = useHeard(date, view);
   const notes = S.vault.days[date]?.notes ?? '';
 
   /* A layout effect: the note is on screen in the first frame, and on the way out the editor still
@@ -40,7 +42,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
     const doc = parseMd(raw);
     saved.current = { raw, md: toMd(doc) };
     const v = new EditorView(el, {
-      state: EditorState.create({ doc, plugins: plugins(date) }),
+      state: EditorState.create({ doc, plugins: [heard(under, hooks), ...plugins(date)] }),
       attributes: { class: 'n-doc', spellcheck: 'false', 'aria-label': L('随记', 'Notes') },
       markViews: {link:linkView},
       handlePaste(view,e){
@@ -110,7 +112,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
       v.destroy();
       view.current = null;
     };
-  }, [date]);
+  }, [date, under, hooks]);
 
   /* Undo from the app, a sync pull or another window can change the note underneath us. */
   useEffect(() => {
@@ -156,7 +158,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
     <div
       ref={host}
       className={cx('notes-ed', empty && 'is-empty')}
-      style={vars({ '--ph': JSON.stringify(empty ? L('或者，先随手写几句…', 'Or just scribble a few lines…') : L('今天有什么想说的…', 'Anything on your mind…')) })}
+      style={vars({ '--ph': JSON.stringify(empty ? L('或者，先随手写几句…', 'Or just scribble a few lines…') : L('写什么都行…', 'Anything on your mind…')) })}
       onKeyDownCapture={e => {
         const state = view.current?.state;
         if (!state || e.nativeEvent.isComposing || !e.metaKey || !e.shiftKey || e.key !== 'Enter') return;
@@ -174,6 +176,7 @@ export function NotesEditor({ date, empty }: { date: string; empty?: boolean }) 
         toEnd();
       }}
     />
+    {hint}
     <label className="attach-pick" onMouseDown={e => e.preventDefault()}><Icon n="attach" />{L('添加附件','Attach files')}<input type="file" multiple onChange={e=>{
       const files=Array.from(e.target.files??[]);
       if(files.length&&view.current)void attach(view.current,files);

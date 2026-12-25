@@ -1,6 +1,6 @@
 /* Changes that redraw the whole page crossfade instead of cutting over in one frame: moving to
-   another page or day, a day going from blank to its first thing and back, and a day turning
-   from a sentence into a list and back. The page area is
+   another page or day, a day going from blank to its first thing and back, and a sentence giving
+   way to a list because one of its things is being written in. The page area is
    captured as one view-transition image; the sidebar and the rest of the window update at once. */
 import { flushSync } from 'react-dom';
 import { S, asList, blankDay, onDeliver } from '../app/store';
@@ -14,6 +14,13 @@ export function skipTurn() {
   return !!turning;
 }
 
+let bare = false;
+/** For a redraw that moves its own things about (ui/move.ts). */
+export function inPlace(redraw: () => void) {
+  bare = true;
+  try { redraw(); } finally { bare = false; }
+}
+
 export function pageMotion() {
   let last = shape();
   // between starting a transition and its redraw, other changes wait for that redraw, so the
@@ -21,6 +28,7 @@ export function pageMotion() {
   let pending = false;
   onDeliver(notify => {
     if (pending) { last = shape(); return; }
+    if (bare) { last = shape(); return notify(); }
     const now = shape(), [wasReady, nav] = last.split('|');
     if (now === last) return notify();
     last = now;

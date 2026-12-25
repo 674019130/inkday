@@ -125,13 +125,13 @@ export function Backdrop() {
 
   if (!now) return null;
   const left = now.lit.length ? 1 - now.lit.reduce((a, b) => a + (b === 1 ? 1 : 0), 0) / now.lit.length : 1;
-  const wet = sky.pal !== 'summer' && (s.ui.view === 'today' || s.ui.rest);
+  const falls = (sky.pal === 'storm' || sky.pal === 'snow') && (s.ui.view === 'today' || s.ui.rest);
   return <>
     <div className="backdrop" aria-hidden>
       <div className="bd-soft" ref={soft} />
       <div className="bd-sharp" ref={sharp} />
       <div className="bd-flare" ref={glow} />
-      {wet && <div className="bd-rain"><Rain amount={left} /></div>}
+      {falls && <div className="bd-rain"><Rain key={sky.pal} amount={left} snow={sky.pal === 'snow'} /></div>}
     </div>
     <div className="veil" aria-hidden><i /><i><b ref={syncVeil} /></i></div>
   </>;

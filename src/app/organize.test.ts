@@ -11,6 +11,7 @@ const { adopt, organize } = await import('./organize');
 const { dayPath } = await import('../core/files');
 
 const TODAY = '2026-12-18';
+const b = () => S.backend!;
 const DAY = [
   '# 2026-12-18 周五',
   '',
@@ -74,5 +75,20 @@ it('preview first, then one write that keeps the file and one undo that restores
   await flush();
   expect(await b.readFile(dayPath(TODAY))).toBe(DAY);
   expect(await b.readFile(dayPath('2026-12-19'))).toBeNull();
+  expect(S.vault.days['2026-12-19']).toBeUndefined();
+});
+
+it('what is taken out of a note comes back with it in one undo', async () => {
+  const note = '早上下雨，记得明天下午三点看牙医';
+  const items = (await organize(note, TODAY))!.items.filter(i => i.bucket !== 'note');
+  expect(items).toHaveLength(1);
+  adopt(items, TODAY, () => { S.vault.days[TODAY].notes = '早上下雨'; }, { notes: note, lines: [] });
+  await flush();
+  expect(await b().readFile(dayPath(TODAY))).toMatch(/## 随记\n早上下雨\n/);
+  expect(await b().readFile(dayPath('2026-12-19'))).toContain('看牙医 15:00');
+  runUndo();
+  await flush();
+  expect(S.vault.days[TODAY].notes).toBe(note);
+  expect(await b().readFile(dayPath(TODAY))).toContain(note);
   expect(S.vault.days['2026-12-19']).toBeUndefined();
 });

@@ -1,5 +1,5 @@
 import { BackupSetting, DesktopSettings } from '../DeskTools';
-import { L, saveSettings, useApp, type Pal, type Theme, type SyncMode } from '../../app/store';
+import { L, PALS, saveSettings, useApp, type Pal, type Theme, type SyncMode } from '../../app/store';
 import { choosePal, chooseTheme } from '../../app/look';
 import { disconnect, setMode } from '../../app/sync';
 import { placeOf } from '../../core/trouble';
@@ -23,8 +23,7 @@ export function SettingsPage() {
     : engine.state === 'error' ? L('识别暂时用不了', 'Not available right now') : undefined;
   const { remote } = s.sync, place = placeOf(remote ?? '');
   const themes: Theme[] = ['sky', 'system', 'light', 'dark'];
-  const pals: Pal[] = ['base', 'summer', 'storm'];
-  const palName = (p: Pal) => ({ base: L('默认', 'Plain'), summer: L('盛夏', 'Midsummer'), storm: L('风暴', 'Storm') })[p];
+  const palName = (p: Pal) => ({ base: L('留白', 'Plain'), summer: L('盛夏', 'Midsummer'), storm: L('风暴', 'Storm'), shade: L('树影', 'Leaf light'), lake: L('水边', 'Lakeside'), snow: L('落雪', 'Snowfall') })[p];
   const change = async () => {
     const { switchVault } = await import('../../main-boot');
     await switchVault();
@@ -47,12 +46,16 @@ export function SettingsPage() {
             <Seg label={L('外观', 'Appearance')} items={[L('跟着天色', 'With the sky'), L('跟随系统', 'System'), L('浅色', 'Light'), L('深色', 'Dark')]} value={themes.indexOf(st.theme)} onPick={i => chooseTheme(themes[i])} />
           </section>
           <section className="set-row" data-enter="">
-            <div className="set-l"><Icon n="cloud" /><b>{L('天气', 'Weather')}</b><small>{L('每做完一件重点，窗外就亮一盏灯', 'Every priority you finish lights a lamp outside')}</small></div>
-            <Seg label={L('天气主题', 'Weather palette')} value={pals.indexOf(st.pal)} onPick={i => choosePal(pals[i])}
-              items={pals.map(p => ({ label: palName(p), node: <><i className={`pal-i ${p}`} />{palName(p)}</> }))} />
+            <div className="set-l"><Icon n="cloud" /><b>{L('天气', 'Weather')}</b><small>{L('每做完一件重点，窗外就亮一点', 'Every priority you finish brings a little more light')}</small></div>
+            <Seg label={L('天气主题', 'Weather palette')} value={PALS.indexOf(st.pal)} onPick={i => choosePal(PALS[i])}
+              items={PALS.map(p => ({ label: palName(p), node: <><i className={`pal-i ${p}`} />{palName(p)}</> }))} />
           </section>
           <section className="set-row" data-enter="">
-            <div className="set-l"><Icon n="sentence" /><b>{L('停下来时', 'When you pause')}</b><small>{L('两分钟没动，今天就变成一句话', 'After two still minutes, today becomes one sentence')}</small></div>
+            <div className="set-l"><Icon n="notebook" /><b>{L('随记放在', 'Notes go')}</b></div>
+            <Seg label={L('随记放在', 'Notes go')} items={[L('下面', 'Below'), L('旁边', 'Beside')]} value={st.beside ? 1 : 0} onPick={i => saveSettings({ beside: i === 1 })} />
+          </section>
+          <section className="set-row" data-enter="">
+            <div className="set-l"><Icon n="sentence" /><b>{L('停下来时', 'When you pause')}</b><small>{L('两分钟没动，今天就变成一句话，清单也是', 'After two still minutes, today becomes one sentence. So does a list')}</small></div>
             <input type="checkbox" role="switch" className="switch" aria-label={L('停下来时，今天变成一句话', 'Today becomes one sentence when you pause')} checked={st.rest !== false} onChange={e => saveSettings({ rest: e.target.checked })} />
           </section>
         </div>

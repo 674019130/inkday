@@ -3,7 +3,7 @@
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   var s = read('inkday.settings'), sun = read('inkday.sun');
   var q = new URLSearchParams(location.search), root = document.documentElement;
-  var known = function (p) { return p === 'base' || p === 'summer' ? p : 'storm'; };
+  var known = function (p) { return ['base', 'summer', 'shade', 'lake', 'snow'].indexOf(p) < 0 ? 'storm' : p; };
   var kept = known(s.pal), pal = q.has('pal') ? known(q.get('pal')) : kept;
   var t = q.get('t') || (!s.look && kept !== 'base' ? 'sky' : s.theme) || 'system';
   var now = new Date(), at = q.get('at'), min = now.getHours() * 60 + now.getMinutes();

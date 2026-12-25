@@ -416,5 +416,18 @@ export function finish(res: OrganizeResult, req: OrganizeRequest): OrganizeResul
       },
     ];
   });
-  return { ...res, items };
+  return { ...res, items: joined(items) };
 }
+
+const HOURS = /^(?:上午|下午|早上|早晨|中午|傍晚|晚上|夜里)$/;
+/** "明天下午记得给妈妈打电话" is cut in two at 记得; a part of the day on its own goes back to what it is about. */
+const joined = (items: OrganizedItem[]) => items.reduceRight<OrganizedItem[]>((out, it) => {
+  const next = out[0];
+  if (!next || it.bucket === 'note' || next.bucket === 'note' || !HOURS.test(it.text) || !it.sourceSpan || it.sourceSpan[1] !== next.sourceSpan?.[0]) return [it, ...out];
+  const n = it.text.length;
+  return [{
+    ...next, text: it.text + next.text, targetDate: next.targetDate ?? it.targetDate, timeExpr: next.timeExpr ?? it.timeExpr,
+    bucket: it.bucket === 'first' ? 'first' : next.bucket, sourceSpan: [it.sourceSpan[0], next.sourceSpan[1]],
+    entities: next.entities?.map(e => ({ ...e, start: e.start + n, end: e.end + n })),
+  }, ...out.slice(1)];
+}, []);

@@ -1,20 +1,20 @@
 /* Changing the look plays a short scene instead of a crossfade. Night falls from the top with the
    sun setting ahead of it; morning rises from the bottom with the sun; rain rolls in under a cloud
-   bank and leaves a rainbow; summer blooms out of where you clicked; the plain page spreads like a
+   bank and leaves a rainbow; the quiet places come out of a bank of mist; summer blooms out of where you clicked; the plain page spreads like a
    drop of ink. The new look is revealed through a moving mask on the view-transition image, and a
    decorative layer (.scene, styles/scene.css) uses the same duration and easing so its actors ride
    the moving edge. Any click, key or scroll skips straight to the end. */
 import { flushSync } from 'react-dom';
 import type { Pal } from '../app/store';
 
-export type SceneKind = 'dusk' | 'dawn' | 'rain' | 'summer' | 'ink';
+export type SceneKind = 'dusk' | 'dawn' | 'rain' | 'mist' | 'summer' | 'ink';
 export interface Look { dark: boolean; pal: Pal }
 type Curve = readonly [number, number, number, number];
 type Pt = { x: number; y: number };
 
 /** Weather wins over day and night: a new palette is the bigger change of scenery. */
 export function sceneFor(from: Look, to: Look): SceneKind | null {
-  if (from.pal !== to.pal) return to.pal === 'storm' ? 'rain' : to.pal === 'base' ? 'ink' : to.pal;
+  if (from.pal !== to.pal) return ({ base: 'ink', storm: 'rain', summer: 'summer', shade: 'mist', lake: 'mist', snow: 'mist' } as const)[to.pal];
   if (from.dark !== to.dark) return to.dark ? 'dusk' : 'dawn';
   return null;
 }
@@ -46,6 +46,7 @@ const PLAN: Record<SceneKind, { reveal: number; life: number; lead: number }> = 
   dusk: { reveal: 1150, life: 2100, lead: 0 },
   dawn: { reveal: 1150, life: 2150, lead: 0 },
   rain: { reveal: 1250, life: 2300, lead: 0 },
+  mist: { reveal: 1250, life: 2100, lead: 0 },
   summer: { reveal: 1050, life: 1900, lead: 0 },
   ink: { reveal: 900, life: 1650, lead: 220 },
 };
@@ -62,6 +63,9 @@ const i = (cls: string, vars: Record<string, string | number> = {}, inner = '') 
 const farthest = (o: Pt, w: number, h: number) => Math.max(Math.hypot(o.x, o.y), Math.hypot(w - o.x, o.y), Math.hypot(o.x, h - o.y), Math.hypot(w - o.x, h - o.y));
 const BIRD = '<svg viewBox="0 0 24 10"><path d="M1 7Q6 1 12 7Q18 1 23 7"/></svg>';
 
+/** The cloud riding the edge of a sweep. */
+const bank = () => Array.from({ length: 9 }, (_, n) => i('sc-puff', { x: `${n * 12.5 - 2 + rnd(-3, 3)}vw`, y: `${50 + rnd(-7, 5)}%`, w: `${rnd(26, 40)}vw` })).join('');
+
 interface Ctx { o: Pt; w: number; h: number; size: number; dark: boolean; pal: Pal; reveal: number }
 
 /** When a radial reveal reaches a point, in ms. */
@@ -74,8 +78,8 @@ const ART: Record<SceneKind, (c: Ctx) => string> = {
       const y = 72 * Math.random() ** 1.35, big = n % 8 === 0;
       s += i(big ? 'sc-star big' : 'sc-star', { x: `${rnd(2, 98)}vw`, y: `${y}vh`, s: `${big ? rnd(9, 13) : rnd(1.4, 2.8)}px`, d: ms(passDown(y / 100) * c.reveal + rnd(40, 200)), t: `${rnd(0.9, 1.8).toFixed(2)}s` });
     }
-    // the midsummer night photo has its own moon, and a storm lets none through
-    return s + (c.pal === 'summer' || c.pal === 'storm' ? '' : i('sc-moon', { d: ms(passDown(0.13) * c.reveal) })) + i('sc-shoot');
+    // a photo has its own moon, or none that could be seen
+    return s + (c.pal === 'base' ? i('sc-moon', { d: ms(passDown(0.13) * c.reveal) }) : '') + i('sc-shoot');
   },
   dawn: c => {
     let s = '';
@@ -88,13 +92,20 @@ const ART: Record<SceneKind, (c: Ctx) => string> = {
     return s;
   },
   rain: c => {
-    let puffs = '';
-    for (let n = 0; n < 9; n++) puffs += i('sc-puff', { x: `${n * 12.5 - 2 + rnd(-3, 3)}vw`, y: `${50 + rnd(-7, 5)}%`, w: `${rnd(26, 40)}vw` });
-    let s = i('sc-band', {}, puffs);
+    let s = i('sc-band', {}, bank());
     const from = passDown(0.05) * c.reveal;
     for (let n = 0; n < 64; n++) s += i('sc-drop', { x: `${rnd(-2, 122)}vw`, l: `${rnd(34, 72)}px`, t: ms(rnd(520, 760)), d: ms(rnd(from, c.reveal + 150)) });
     for (let n = 0; n < 9; n++) s += i('sc-ripple', { x: `${rnd(6, 94)}vw`, y: `${rnd(90, 98)}vh`, d: ms(passDown(0.95) * c.reveal + rnd(-250, 450)) });
     return c.dark || c.pal === 'storm' ? s : s + i('sc-bow');
+  },
+  mist: c => {
+    let s = i('sc-band', {}, bank());
+    if (c.pal !== 'snow') return s;
+    for (let n = 0; n < 46; n++) {
+      const y = rnd(-6, 78), big = n % 5 === 0;
+      s += i('sc-flake', { x: `${rnd(-2, 104)}vw`, y: `${y}vh`, s: `${big ? rnd(7, 11) : rnd(2.5, 5)}px`, a: rnd(0.5, 0.95).toFixed(2), dx: `${rnd(-70, -16)}px`, d: ms(passDown(Math.max(0, y) / 100) * c.reveal + rnd(-60, 160)) });
+    }
+    return s;
   },
   summer: c => {
     let s = i('sc-glow');
@@ -129,7 +140,7 @@ const ART: Record<SceneKind, (c: Ctx) => string> = {
 };
 
 /* ---------- running a scene ---------- */
-const KINDS: SceneKind[] = ['dusk', 'dawn', 'rain', 'summer', 'ink'];
+const KINDS: SceneKind[] = ['dusk', 'dawn', 'rain', 'mist', 'summer', 'ink'];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (n: number) => new Promise(r => setTimeout(r, n));
 const lookNow = (): Look => { const d = document.documentElement.dataset; return { dark: d.theme === 'dark', pal: (d.pal as Pal) || 'base' }; };
@@ -166,7 +177,7 @@ function reveal(kind: SceneKind, c: Ctx) {
   const root = document.documentElement, { lead } = PLAN[kind];
   const on = (pseudo: 'old' | 'new', curve: string, duration = c.reveal): KeyframeAnimationOptions =>
     ({ duration, delay: lead, easing: curve, fill: 'both', pseudoElement: `::view-transition-${pseudo}(root)` });
-  if (kind === 'dusk' || kind === 'rain') root.animate({ maskPosition: ['0 100%', '0 0'] }, on('new', cssCurve(SWEEP)));
+  if (kind === 'dusk' || kind === 'rain' || kind === 'mist') root.animate({ maskPosition: ['0 100%', '0 0'] }, on('new', cssCurve(SWEEP)));
   else if (kind === 'dawn') root.animate({ maskPosition: ['0 0', '0 100%'] }, on('new', cssCurve(SWEEP)));
   else if (kind === 'summer') {
     const S = c.size, { x, y } = c.o;

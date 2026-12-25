@@ -30,7 +30,7 @@ Every day is one Markdown file with the same three parts:
 - **Notes**: whatever is on your mind
 
 The rest of the app is built from those files. A board shows what is in progress across days, people you `@mention` get
-a timeline, `#tags` become lists, and each most important thing you finish lights a lamp outside the window.
+a timeline, `#tags` become lists, and each most important thing you finish brings a little more light outside the window.
 
 Your journal is a folder of Markdown files. Inkday commits every change to Git and, if you add a remote, keeps
 a copy there for you. Nothing leaves your Mac unless you point it at a remote.
@@ -47,11 +47,12 @@ a copy there for you. Nothing leaves your Mac unless you point it at a remote.
 - **Going back**: every save is a stroke on a line of days. Drag the sun along it and the sentence of that day turns back into what it was. Bring back that page or the whole journal
 - **Export**: <kbd>⌘⇧E</kbd> writes a week, a month, a year or everything on a sheet of paper hanging in the sky. Save it as a PDF with text you can search, or as Markdown
 - **Share a day**: <kbd>⌘⇧C</kbd> turns the whole day into one sentence and copies it as formatted text, with emoji, or as a picture card with seven skies, a storm by default
-- **A sentence by default**: today reads as one sentence, and clicking a part of it ticks it off. Press <kbd>L</kbd> for a list when you want to edit line by line; left alone, it turns back
+- **A sentence by default**: today reads as one sentence, and clicking a part of it ticks it off. Press <kbd>L</kbd>, or use the switch beside the heading, for a list when you want to edit line by line; left alone, it turns back
+- **Write first, sort later**: mention something to do in a note and a quiet hint appears below it. <kbd>⌘↵</kbd> moves it out of the note and into the things to do; ignore it and it stays a sentence. Notes go below or beside, as you choose in Settings
 - **Finishing answers back**: the pen crosses the words in one stroke, the sticker turns into a sun and more lights come on across the water. Finish everything and the rain stops
-- **A view outside**: palms in a storm (the default) and a midsummer sea, each with light that follows the clock from morning to deep night. A plain theme without photos, and a fixed light or dark look, are there too
+- **A view outside**: palms in a storm (the default), a midsummer sea, leaf shadows on a wall, a misty lakeside and a persimmon tree in the snow, each with light that follows the clock from morning to deep night. A plain theme without photos, and a fixed light or dark look, are there too
 - **A month of windows**: All days is a calendar where each day shows what was outside while you wrote it. Click one to open it
-- **Pausing**: after two still minutes, today becomes one sentence by the window. Touch anything to come back, or turn it off in Settings
+- **Pausing**: after two still minutes, today becomes one sentence by the window, and so does a list. Touch anything to come back. Turn it off in Settings and nothing changes by itself
 - **Keyboard first**: <kbd>⌘K</kbd> search, <kbd>J</kbd>/<kbd>K</kbd> to move, <kbd>Space</kbd> to change state, <kbd>L</kbd> for sentence or list, <kbd>?</kbd> for every shortcut
 - **Chinese and English** interface
 
@@ -68,7 +69,7 @@ a copy there for you. Nothing leaves your Mac unless you point it at a remote.
 
 ## Install
 
-1. Download `Inkday_2.3.1_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
+1. Download `Inkday_2.4.0_universal.dmg` from the [latest release](https://github.com/674019130/inkday/releases/latest).
 2. Open it and drag **Inkday** into **Applications**.
 3. The app is not notarized yet, so the first launch needs one extra step. Either right-click Inkday in Applications and
    choose **Open**, or run:
@@ -160,6 +161,6 @@ design/brand    logo, wordmark, app icon and social card (rules in docs/BRAND.md
 
 ## License
 
-[MIT](LICENSE). Icons and stickers are drawn for Inkday and ship under the same license. The sea, city and
-storm skies were made with an AI image model and edited for the app. Math rendering by
+[MIT](LICENSE). Icons and stickers are drawn for Inkday and ship under the same license. The views outside
+and on picture cards were made with an AI image model and edited for the app. Math rendering by
 [KaTeX](https://katex.org) (MIT).

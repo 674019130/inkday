@@ -14,7 +14,7 @@ import { Seg } from './Seg';
 
 const NEXT: Record<OrganizeBucket, OrganizeBucket> = { first: 'second', second: 'note', note: 'first' };
 const GROUPS: OrganizeBucket[] = ['first', 'second', 'note'];
-const groupName = (b: OrganizeBucket) => (b === 'first' ? L('最重要', 'Most important') : b === 'second' ? L('次重要', 'Also') : L('随记', 'Notes'));
+const groupName = (b: OrganizeBucket) => (b === 'first' ? L('想做的', 'Want to') : b === 'second' ? L('别忘了', 'Don’t forget') : L('随记', 'Notes'));
 
 function dayWord(k: string) {
   if (k === S.today) return L('今天', 'Today');
@@ -31,7 +31,7 @@ function repeatWord(it: OrganizedItem) {
   return L(`每 ${n} ${unit}`, `Every ${n} ${unit}s`);
 }
 
-function Chips({ it, day }: { it: OrganizedItem; day: string }) {
+export function Chips({ it, day }: { it: OrganizedItem; day: string }) {
   const chips = [
     it.targetDate && it.targetDate !== day && dayWord(it.targetDate),
     it.alarm && it.alarm + (it.endTime ? '–' + it.endTime : ''),
@@ -197,9 +197,9 @@ export function OrganizeBox({ day, variant, onDone, onClose }: { day: string; va
 
 /** The day as a sentence, or for now as a list. */
 export function ViewToggle() {
-  const { ui } = useApp();
+  const { ui, settings } = useApp();
   return (
     <Seg label={L('显示方式', 'View')} value={ui.list ? 1 : 0} onPick={i => toggleList(i === 1)}
-      items={[{ label: L('一句话', 'Sentence'), node: <><Icon n="sentence" />{L('一句话', 'Sentence')}</> }, { label: L('清单', 'List'), node: <><Icon n="list" />{L('清单', 'List')}</>, tip: L('放着不动，会回到一句话', 'Left alone, it is a sentence again'), kbd: 'L' }]} />
+      items={[{ label: L('一句话', 'Sentence'), node: <><Icon n="sentence" />{L('一句话', 'Sentence')}</> }, { label: L('清单', 'List'), node: <><Icon n="list" />{L('清单', 'List')}</>, tip: settings.rest !== false ? L('放着不动，会回到一句话', 'Left alone, it is a sentence again') : L('勾选、改字、调整顺序', 'Tick, edit and reorder'), kbd: 'L' }]} />
   );
 }

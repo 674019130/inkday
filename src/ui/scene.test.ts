@@ -12,6 +12,9 @@ describe('sceneFor', () => {
     expect(sceneFor({ dark: true, pal: 'storm' }, { dark: true, pal: 'summer' })).toBe('summer');
     expect(sceneFor({ dark: false, pal: 'summer' }, { dark: false, pal: 'base' })).toBe('ink');
   });
+  it('brings the quiet places in with a bank of mist', () => {
+    for (const pal of ['shade', 'lake', 'snow'] as const) expect(sceneFor({ dark: false, pal: 'storm' }, { dark: false, pal })).toBe('mist');
+  });
   it('plays nothing when the look is unchanged', () => {
     expect(sceneFor({ dark: true, pal: 'summer' }, { dark: true, pal: 'summer' })).toBeNull();
   });

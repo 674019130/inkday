@@ -22,17 +22,18 @@ import { headOf, SKIES, type HeadArt, type SkyId } from './shareCard';
 import { toast } from './toast';
 
 /** Paper is white, so only skies that are bright melt into it. */
-const BRIGHT: SkyId[] = ['dawn', 'day', 'rain', 'squall'];
+const BRIGHT: SkyId[] = ['dawn', 'day', 'breeze', 'squall'];
 const KEY = 'inkday:export';
 interface Choice { text: boolean; span: Span; sky: SkyId; notes: boolean }
 function remembered(): Choice {
   let x: Partial<Choice> = {};
   try { x = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { /* start afresh */ }
+  if ((x.sky as string) === 'rain') x.sky = 'breeze';
   return {
     text: x.text === true,
     span: SPANS.includes(x.span as Span) ? x.span! : 'month',
     // until one is picked, it hangs in the weather the app is showing
-    sky: BRIGHT.includes(x.sky!) ? x.sky! : ({ base: 'dawn', summer: 'day', storm: 'squall' } as const)[S.settings.pal],
+    sky: BRIGHT.includes(x.sky!) ? x.sky! : ({ base: 'dawn', summer: 'day', storm: 'squall', shade: 'breeze', lake: 'breeze', snow: 'breeze' } as const)[S.settings.pal],
     notes: x.notes !== false,
   };
 }

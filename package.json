@@ -1,7 +1,7 @@
 {
   "name": "inkday",
   "private": true,
-  "version": "2.3.1",
+  "version": "2.4.0",
   "description": "A calm daily journal for macOS: three things that matter, plain Markdown, synced with Git.",
   "license": "MIT",
   "type": "module",

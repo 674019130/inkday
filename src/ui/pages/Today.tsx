@@ -4,7 +4,7 @@ import { activeTasks, dayProgress, heatLevel, heatStart, heatStats, heatVal } fr
 import { addDays, dayNum, fmtMonthDay, fmtShort, fmtWeekday, toDate } from '../../core/dates';
 import { S, L, asList, blankDay, emit, useApp } from '../../app/store';
 import { useThings } from '../../app/share';
-import { carryOver, carryable, go, moveTaskSec, plainOf, setStatus, toggleHeat, toggleList } from '../../app/actions';
+import { carryOver, carryable, go, moveTaskSec, plainOf, setStatus, toggleHeat } from '../../app/actions';
 import { Box, Pie, cx, vars, Icon } from '../bits';
 import { AddInput, TaskRow, clearDayDragId, getDayDragId } from '../Task';
 import { DatePop } from '../DatePop';
@@ -364,7 +364,7 @@ function Block({ sec, label, list, date }: { sec: SecKey; label: string; list: T
         if (dragId) moveTaskSec(dragId, sec);
       }}
     >
-      <Icon n="add" />{sec === 'first' ? L('重点任务', 'Priority task') : L('任务', 'Task')}
+      <Icon n="add" />{label}
     </button>
   );
   const countable = list.filter(t => !t.forwarded);
@@ -399,7 +399,7 @@ function Block({ sec, label, list, date }: { sec: SecKey; label: string; list: T
         moveTaskSec(dragId, sec);
       }}
     >
-      <h2 className="sec-label">{label}{sec === 'first' && <Icon n="check-circle" solid className="done-mark" />}{countable.length > 0 && <span className="sec-count num">{countable.filter(t => t.st === 2).length}/{countable.length}</span>}</h2>
+      <h2 className="sec-label">{label}{sec === 'first' && <Icon n="check-circle" solid className="done-mark" />}</h2>
       <ul className={`tasks ${sec}`} data-sec={sec}>
         {list.map(t => <TaskRow key={t.id} t={t} date={date} sec={sec} />)}
         {adding && <AddInput date={date} sec={sec} onClose={() => { S.ui.adding = null; emit(); }} />}
@@ -480,23 +480,17 @@ function Backlog({ today, carry }: { today: string; carry: ReturnType<typeof car
   );
 }
 
-/** What is left from earlier days, one press away, in a row with whatever else can wait. Opening it re-renders none of the
-    lines: they come in ready-made. */
-function Waiting({ n, list, children }: { n: number; list: React.ReactNode; children?: React.ReactNode }) {
+/** What is left from earlier days, one press away. Opening it re-renders none of the lines: they come in ready-made. */
+function Waiting({ n, list }: { n: number; list: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <>
-      <div className="later-row">
-        {n > 0 && (
-          <button type="button" className="backlog-sum" aria-expanded={open} aria-controls="backlog" onClick={() => setOpen(!open)}>
-            <Icon n="chevron-right" />
-            <span>{L(`之前还有 ${n} 件在排队`, `${n} still waiting from earlier`)}</span>
-          </button>
-        )}
-        {children}
-      </div>
-      {n > 0 && <Fold open={open} id="backlog">{list}</Fold>}
-    </>
+    <div className="day-later">
+      <button type="button" className="backlog-sum" aria-expanded={open} aria-controls="backlog" onClick={() => setOpen(!open)}>
+        <Icon n="chevron-right" />
+        <span>{L(`之前还有 ${n} 件在排队`, `${n} still waiting from earlier`)}</span>
+      </button>
+      <Fold open={open} id="backlog">{list}</Fold>
+    </div>
   );
 }
 
@@ -510,7 +504,7 @@ function Ask({ k, text }: { k: string; text: string }) {
 
 /** What a day of so many lines takes, in pixels: the more there is to read, the higher up it starts. */
 const heightOf = (first: Task[], second: Task[]) =>
-  first.reduce((n, t) => n + 46 + t.subs.length * 28, 0) + second.reduce((n, t) => n + 32 + t.subs.length * 28, 0) + (first.length && second.length ? 190 : 130);
+  first.reduce((n, t) => n + 46 + t.subs.length * 28, 0) + second.reduce((n, t) => n + 32 + t.subs.length * 28, 0) + (first.length && second.length ? 230 : 170);
 
 export function TodayPage() {
   const s = useApp();
@@ -526,8 +520,7 @@ export function TodayPage() {
   // Read ahead, so the sentence and the share card open with their pauses and pictures in place.
   useThings(k);
   const carry = k === today ? carryable(k) : [];
-  const queue = <Backlog today={k} carry={carry} />;
-  const backlog = carry.length > 0 && <div className="backlog"><Waiting n={carry.length} list={queue} /></div>;
+  const later = carry.length > 0 && <Waiting n={carry.length} list={<Backlog today={k} carry={carry} />} />;
   const emptyHint = isFuture
     ? L('这天最要紧的是什么？', 'What matters most that day?')
     : isPast
@@ -540,8 +533,9 @@ export function TodayPage() {
   const dayTitleRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const dayPopOpen = Boolean(ui.dayPicker);
+  const live = [...first, ...second].filter(t => !t.forwarded);
   // a day whose things have all been carried on has nothing left to say, so it is always a list
-  const some = [...first, ...second].some(t => !t.forwarded), stream = some && !asList();
+  const some = live.length > 0, stream = some && !asList();
   // the sentence has no rows to add to, so "new task" goes to the line that sorts what it is told
   const adding = stream && ui.adding?.date === k;
   useEffect(() => {
@@ -554,16 +548,6 @@ export function TodayPage() {
   const setDayPopOpen = (open: boolean) => { S.ui.dayPicker = open; emit(); };
   const setSorting = (on: boolean) => { S.ui.sorting = on; emit(); };
   const title = quiet ? L(`${fmtMonthDay(k, lang)}，${fmtWeekday(k, lang)}`, `${fmtWeekday(k, lang)}, ${fmtMonthDay(k, lang)}`) : fmtMonthDay(k, lang);
-  // what can wait: seen when it is looked for
-  const later = (
-    <div className="day-later">
-      <Waiting n={carry.length} list={queue}>
-        {!ui.sorting && <button type="button" className="later" onClick={() => setSorting(true)}><Icon n="sparkles" />{L('一句话整理', 'Sort it out')}</button>}
-        {some && <button type="button" className="later" data-kbd="L" data-tip={ui.list ? L('放着不动，也会回到一句话', 'Left alone, it goes back by itself') : L('勾选、改字、调整顺序', 'Tick, edit and reorder')} onClick={() => toggleList()}><Icon n={ui.list ? 'sentence' : 'list'} />{ui.list ? L('换成一句话', 'As a sentence') : L('换成清单', 'As a list')}</button>}
-      </Waiting>
-      {ui.sorting && <OrganizeBox key={k} day={k} variant="bar" onClose={() => setSorting(false)} />}
-    </div>
-  );
   return (
     <>
       <Head
@@ -602,15 +586,11 @@ export function TodayPage() {
         right={quiet ? <DayMore /> : <WeekStrip />}
       />
       <Heat bodyRef={bodyRef} />
-      <div className={cx('day-body', quiet && 'quiet')} ref={bodyRef}>
-        {!quiet && <div className="day-tools" data-enter="">
-          <OrganizeBox key={k} day={k} variant="bar" />
-          {some && <ViewToggle />}
-        </div>}
+      <div className="day-body" ref={bodyRef}>
         {empty && quiet ? (
           <div className="blank" data-enter="">
             <Ask k={k} text={emptyHint} />
-            <div className={cx('blank-more', ui.sorting && 'is-on')}>
+            <div className="blank-more">
               <NotesEditor date={k} empty />
               {later}
             </div>
@@ -619,26 +599,35 @@ export function TodayPage() {
           <div className="empty" data-enter="">
             <div className="art"><Icon n={isFuture ? 'sunrise' : 'moon-stars'} className="draw" /></div>
             <button type="button" className="hint" onClick={() => { S.ui.adding = { sec: 'first', date: k }; emit(); }}><kbd>N</kbd>{emptyHint}</button>
-            {backlog}
+            {later}
             <NotesEditor date={k} empty />
           </div>
         ) : (
-          <>
-            {!stream && <Say k={'day:' + k} />}
-            {stream ? (
-              <Stream key={'stream:' + k} date={k} />
-            ) : (
-              <>
-                <Block sec="first" label={L('最重要的事', 'Most important')} list={first} date={k} />
-                <Block sec="second" label={L('次重要的事', 'Also')} list={second} date={k} />
-              </>
-            )}
-            {quiet ? later : backlog}
-            <section className="block dcard notes" data-enter="">
-              <h2 className="sec-label">{L('随记', 'Notes')}</h2>
+          <div className="parts">
+            <section className="part" aria-labelledby="part-todo" data-enter="">
+              <header className="part-h">
+                <h2 id="part-todo">{isPast ? L('这天的事', 'That day') : L('要做的事', 'To do')}</h2>
+                {some && <ViewToggle />}
+                {stream && !ui.sorting && <button type="button" className="later" data-kbd="N" data-tip={L('一口气说完也行，会分好', 'Say it all in one go, it gets sorted')} onClick={() => setSorting(true)}><Icon n="add" />{L('加一件', 'Add')}</button>}
+                {some && <span className="part-n">{live.filter(t => t.st === 2).length} / {live.length}</span>}
+              </header>
+              {stream ? (
+                <Stream key={'stream:' + k} date={k} />
+              ) : (
+                <>
+                  <Say k={'day:' + k} />
+                  <Block sec="first" label={isPast ? L('最重要的事', 'Most important') : L('想做的', 'Want to')} list={first} date={k} />
+                  <Block sec="second" label={isPast ? L('次重要的事', 'Also') : L('别忘了', 'Don’t forget')} list={second} date={k} />
+                </>
+              )}
+              {stream && ui.sorting && <OrganizeBox key={k} day={k} variant="bar" onClose={() => setSorting(false)} />}
+              {later}
+            </section>
+            <section className="part notes" aria-labelledby="part-notes" data-enter="">
+              <header className="part-h"><h2 id="part-notes">{L('随记', 'Notes')}</h2></header>
               <NotesEditor date={k} />
             </section>
-          </>
+          </div>
         )}
       </div>
     </>

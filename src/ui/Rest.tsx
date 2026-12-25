@@ -52,9 +52,9 @@ function useIdle() {
     const look = () => {
       const left = IDLE - (performance.now() - last);
       if (left > 0) return arm(left);
-      if (!covered() && !midway()) {
-        if (S.settings.rest !== false && !document.hidden) { startRest(); settled = 0; }
-        else retell();
+      if (S.settings.rest !== false && !covered() && !midway()) {
+        if (document.hidden) retell();
+        else { startRest(); settled = 0; }
       }
       arm(AGAIN);
     };
@@ -107,7 +107,7 @@ function fit(el: HTMLElement) {
 
 export function Rest() {
   const s = useApp();
-  const { today, vault, ui: { rest: on, nav }, settings: { lang, pal } } = s;
+  const { today, vault, ui: { rest: on, nav }, settings: { lang, pal, beside } } = s;
   const box = useRef<HTMLDivElement>(null);
   const [was, setWas] = useState(on), [leaving, setLeaving] = useState(false);
   useIdle();
@@ -148,7 +148,7 @@ export function Rest() {
   const d = vault.days[today], day = fmtMonthDay(today, lang), week = fmtWeekday(today, lang);
   const some = [...d?.first ?? [], ...d?.second ?? []].some(t => !t.forwarded);
   return (
-    <div className={cx('rest', leaving && 'out')} aria-hidden="true">
+    <div className={cx('rest', leaving && 'out', beside && 'beside')} aria-hidden="true">
       <div className="rest-in" ref={box} inert>
         <span>{L(`${day}，${week}`, `${week}, ${day}`)}</span>
         {some ? <Stream date={today} /> : <p className="stream">{L('今天最要紧的是什么？', 'What matters most today?')}</p>}

@@ -16,7 +16,7 @@ import { DaysPage } from './pages/Days';
 const PAGES = { records: RecordsPage, today: TodayPage, days: DaysPage, board: BoardPage, lists: ListsPage, keeps: KeepsPage, people: PeoplePage, git: GitPage, settings: SettingsPage, about: AboutPage };
 
 export function Page() {
-  const { ui } = useApp();
+  const { ui, settings } = useApp();
   const ref = useRef<HTMLDivElement>(null);
   const boot = useRef(true);
   useLayoutEffect(() => {
@@ -35,7 +35,7 @@ export function Page() {
   }, [ui.nav]);
   const P = PAGES[ui.view] ?? TodayPage;
   return (
-    <div ref={ref} key={ui.nav} id="page" className={cx('page', ['records', 'lists', 'git', 'board', 'people', 'settings'].includes(ui.view) && 'wide', ui.view === 'board' && 'xwide')}>
+    <div ref={ref} key={ui.nav} id="page" className={cx('page', ['records', 'lists', 'git', 'board', 'people', 'settings'].includes(ui.view) && 'wide', ui.view === 'board' && 'xwide', ui.view === 'today' && settings.beside && 'beside')}>
       <P />
     </div>
   );

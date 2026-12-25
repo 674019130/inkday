@@ -18,6 +18,7 @@
 .rest.out { opacity: 0; cursor: auto; transition: opacity 260ms var(--ease); animation: none; }
 @keyframes rest-in { from { opacity: 0; } }
 .rest-in { position: absolute; left: max(clamp(40px, 6vw - 8px, 64px), 50% - 386px); width: min(820px, 100% - 80px); }
+.rest.beside .rest-in { left: max(clamp(40px, 6vw - 8px, 64px), 50% - 526px); }
 .rest-in > span { display: block; margin-bottom: 12px; font: 500 var(--fs-item)/20px var(--font); letter-spacing: 0.01em; color: color-mix(in oklab, var(--ink) 80%, transparent); }
 .rest .stream, .rest .stream[data-size] { --st: var(--told); margin: 0; line-height: 1.42; letter-spacing: -0.015em; text-wrap: pretty; }
 .window:has(.backdrop) .rest-in { text-shadow: 0 1px 22px color-mix(in oklab, var(--canvas) 55%, transparent); }
